@@ -19,6 +19,12 @@ const WALL_HALF = 0.25;
 const PLAYER_RADIUS = 0.32;
 const WALK_SPEED = 2.6;
 const RUN_SPEED = 5.0;
+const TIME_LIMIT = 180;               // seconds: 180s extraction window
+const SHARD_SCORE = 100;
+const DOOR_SCORE = 20;
+const EXTRACTION_SCORE = 500;
+const TIME_BONUS_PER_SECOND = 5;
+const SHARD_PICK_RANGE = 3.4;
 const SPAWN_CELL = [3, 3];
 const SPAWN_B = [9, 9];
 const SHARD_DEFS = [
@@ -35,15 +41,19 @@ const ui = {
   loaderDetail: $('loader-detail'), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
   objectiveDetail: $('objective-detail'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
   compassArrow: $('compass-arrow'), compassLabel: $('compass-label'), shardCounter: $('shard-counter'),
-  doorCounter: $('door-counter'), timer: $('timer'), prompt: $('prompt'), toast: $('toast'), pause: $('pause'),
-  win: $('win'), winTime: $('win-time'), winShards: $('win-shards'), winDoors: $('win-doors'),
+  doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'), toast: $('toast'), pause: $('pause'),
+  win: $('win'), winTime: $('win-time'), winShards: $('win-shards'), winDoors: $('win-doors'), winScore: $('win-score'),
   winCopy: $('win-copy'), resumeButton: $('resume-button'), replayButton: $('replay-button'),
+  lose: $('lose'), loseCopy: $('lose-copy'), loseScore: $('lose-score'), loseShards: $('lose-shards'), loseDoors: $('lose-doors'), retryButton: $('retry-button'),
 };
 
 const state = {
   ready: false,
-  mode: 'loading', // loading | playing | paused | extracting | won
+  mode: 'loading', // loading | playing | paused | extracting | won | lost
   elapsed: 0,
+  score: 0,
+  finalScore: 0,
+  scoreApplied: false,
   layout: null,
   renderer: null,
   scene: null,
@@ -67,6 +77,10 @@ const state = {
   pointerId: null,
   lastPointerX: 0,
   lastPointerY: 0,
+  pointerStartX: 0,
+  pointerStartY: 0,
+  pointerStartTime: 0,
+  pointerMoved: false,
   doors: new Map(),
   shards: [],
   shardCount: 0,
@@ -92,6 +106,10 @@ const state = {
   spells: [],
   spellSign: 1,
   glowTexture: null,
+  pickables: [],
+  pickHitCache: null,
+  raycaster: null,
+  pointerNdc: new THREE.Vector2(),
 };
 
 /* ---------- small helpers ---------- */
@@ -714,6 +732,7 @@ function setDoorOpen(id, open, options = {}) {
   door.target = open ? 1 : 0;
   if (open && door.rec.group !== 'phase3_evac' && !state.openedDoors.has(id)) {
     state.openedDoors.add(id);
+    addScore(DOOR_SCORE);
     updateHud();
   }
   return true;
@@ -726,6 +745,16 @@ function updateDoors(dt) {
     door.raw = clamp(door.raw + dir * dt / door.duration, 0, 1);
     applyDoorPose(door);
   }
+}
+
+function doorInRange(door) {
+  if (!door || !state.playerRoot) return false;
+  const interaction = door.rec.interaction;
+  if (!interaction || !interaction.center_m) return false;
+  const center = B(interaction.center_m[0], interaction.center_m[1], interaction.center_m[2] || 0);
+  const distance = Math.hypot(state.playerRoot.position.x - center.x, state.playerRoot.position.z - center.z);
+  const threshold = Math.max(1.8, Number(interaction.radius_m) || 1.6) + 0.35;
+  return distance <= threshold;
 }
 
 function findNearestDoor() {
@@ -753,11 +782,22 @@ function doorPrompt(door) {
   const rec = door.rec;
   if (rec.group === 'phase3_evac') {
     if (state.shardCount < SHARD_DEFS.length) {
-      return { text: 'E · 撤离门被灰幕封锁：还需 ' + (SHARD_DEFS.length - state.shardCount) + ' 枚余烬核心', locked: true };
+      return { text: 'E / 点击 · 撤离门被灰幕封锁：还需 ' + (SHARD_DEFS.length - state.shardCount) + ' 枚余烬核心', locked: true };
     }
-    return { text: 'E · 通过撤离门离开灰幕回廊', locked: false };
+    return { text: 'E / 点击 · 通过撤离门离开灰幕回廊', locked: false };
   }
-  return { text: 'E · ' + (door.open ? '关闭 ' : '开启 ') + rec.name_zh, locked: false };
+  return { text: 'E / 点击 · ' + (door.open ? '关闭 ' : '开启 ') + rec.name_zh, locked: false };
+}
+
+function nearestShardInPickRange() {
+  if (!state.playerRoot) return null;
+  let best = null, bestDistance = Infinity;
+  for (const shard of state.shards) {
+    if (shard.collected) continue;
+    const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.z - shard.position.z);
+    if (distance <= SHARD_PICK_RANGE && distance < bestDistance) { best = shard; bestDistance = distance; }
+  }
+  return best;
 }
 
 function updatePrompt() {
@@ -767,6 +807,15 @@ function updatePrompt() {
   }
   const door = findNearestDoor();
   if (!door) {
+    const shard = nearestShardInPickRange();
+    if (shard) {
+      const text = '点击核心 / 靠近 · 拾取 ' + shard.def.name + '的余烬核心';
+      state.promptText = text;
+      if (ui.prompt.textContent !== text) ui.prompt.textContent = text;
+      ui.prompt.classList.remove('locked');
+      ui.prompt.hidden = false;
+      return;
+    }
     ui.prompt.hidden = true;
     state.promptText = '';
     return;
@@ -778,10 +827,8 @@ function updatePrompt() {
   ui.prompt.hidden = false;
 }
 
-function interact() {
-  if (state.mode !== 'playing') return;
-  const door = findNearestDoor();
-  if (!door) return;
+function interactWithDoor(door) {
+  if (!door || state.mode !== 'playing') return;
   if (door.rec.group === 'phase3_evac') {
     if (state.shardCount < SHARD_DEFS.length) {
       showToast('撤离门尚未开启：还需 ' + (SHARD_DEFS.length - state.shardCount) + ' 枚余烬核心');
@@ -805,6 +852,12 @@ function interact() {
   }
 }
 
+function interact() {
+  if (state.mode !== 'playing') return;
+  const door = findNearestDoor();
+  if (door) interactWithDoor(door);
+}
+
 /* ---------- objective / shards ---------- */
 function setupShards() {
   const material = new THREE.MeshStandardMaterial({
@@ -824,6 +877,9 @@ function setupShards() {
     blending: THREE.AdditiveBlending,
   });
   const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffd39e, transparent: true, opacity: 0.8, depthWrite: false });
+  // Larger invisible hit sphere for mouse picking (colorWrite=false draws nothing).
+  const hitGeometry = new THREE.SphereGeometry(0.44, 8, 6);
+  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
   SHARD_DEFS.forEach((def, index) => {
     const group = new THREE.Group();
     group.name = 'EmberCore_' + (index + 1);
@@ -842,6 +898,10 @@ function setupShards() {
     beam.position.y = 4.25;
     beam.renderOrder = 4;
     group.add(beam);
+    const hit = new THREE.Mesh(hitGeometry, hitMaterial);
+    hit.position.y = 1.25;
+    hit.userData.ashenShardIndex = index;
+    group.add(hit);
     state.scene.add(group);
     state.shards.push({
       def,
@@ -850,10 +910,70 @@ function setupShards() {
       crystal,
       ring,
       beam,
+      hit,
       position: base,
       collected: false,
     });
   });
+}
+
+function setupPicking() {
+  state.raycaster = new THREE.Raycaster();
+  const meshes = new Set();
+  state.mazeScene.traverse((obj) => { if (obj.isMesh) meshes.add(obj); });
+  // Label door leaf meshes so a ray hit can be mapped back to its door record.
+  for (const door of state.doors.values()) {
+    for (const leaf of door.leaves) {
+      leaf.node.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.userData.ashenDoorId = door.rec.id;
+        meshes.add(obj);
+      });
+    }
+  }
+  for (const shard of state.shards) if (shard.hit) meshes.add(shard.hit);
+  state.pickables = Array.from(meshes);
+}
+
+/**
+ * Textbook 3.9 picking: convert the click (HTML pixel coordinates) to NDC, cast a ray
+ * from the camera, and use the nearest hit to map back to a shard or door. Walls and
+ * props are part of the raycast set, so pick-through-wall is not possible.
+ */
+function handlePick(clientX, clientY) {
+  if (state.mode !== 'playing' || !state.raycaster) return false;
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return false;
+  state.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  state.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  state.raycaster.setFromCamera(state.pointerNdc, state.camera);
+  const hits = state.raycaster.intersectObjects(state.pickables, false);
+  if (!hits.length) return false;
+  const obj = hits[0].object;
+  const shardIndex = obj.userData.ashenShardIndex;
+  if (shardIndex != null) {
+    const shard = state.shards[shardIndex];
+    if (!shard || shard.collected) return false;
+    const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.z - shard.position.z);
+    if (distance > SHARD_PICK_RANGE) {
+      showToast('距离太远，靠近核心后再点击拾取');
+      return false;
+    }
+    collectShard(shard);
+    return true;
+  }
+  const doorId = obj.userData.ashenDoorId;
+  if (doorId) {
+    const door = state.doors.get(doorId);
+    if (!door) return false;
+    if (!doorInRange(door)) {
+      showToast('距离太远，靠近门后再操作');
+      return false;
+    }
+    interactWithDoor(door);
+    return true;
+  }
+  return false;
 }
 
 function collectShard(shard) {
@@ -861,9 +981,10 @@ function collectShard(shard) {
   shard.collected = true;
   shard.group.visible = false;
   state.shardCount += 1;
+  addScore(SHARD_SCORE);
   updateHud();
   const remaining = SHARD_DEFS.length - state.shardCount;
-  showToast('取得余烬核心 · ' + shard.def.name + '（' + state.shardCount + ' / ' + SHARD_DEFS.length + '）' + (remaining ? '' : ' · 撤离门已解除封锁'), 2800);
+  showToast('取得余烬核心 · ' + shard.def.name + '（+' + SHARD_SCORE + ' 分 · ' + state.shardCount + ' / ' + SHARD_DEFS.length + '）' + (remaining ? '' : ' · 撤离门已解除封锁'), 2800);
 }
 
 function updateShards(dt, time) {
@@ -912,7 +1033,7 @@ function updateObjectiveUi() {
   let nextIndex = state.shards.findIndex((item) => !item.collected);
   if (state.shardCount >= total) {
     title = '撤离灰幕回廊';
-    detail = '核心已集齐，撤离门的封锁已经解除。前往最近的撤离门并按 E 完成撤离。';
+    detail = '核心已集齐，撤离门的封锁已经解除。前往最近的撤离门并按 E 或点击完成撤离。';
   } else if (state.shardCount === 0) {
     detail = '先找到匠坊院，打开铁门，在露天锻炉旁取出第一枚核心。跟着罗盘和光柱前进。';
   } else if (state.shardCount === 1) {
@@ -950,10 +1071,23 @@ function updateCompass() {
   ui.compassLabel.textContent = target.label;
 }
 
+function addScore(points) {
+  if (!Number.isFinite(points)) return;
+  state.score += points;
+  if (ui.scoreCounter) ui.scoreCounter.textContent = String(state.score);
+}
+
+function refreshTimerDisplay() {
+  const remaining = Math.max(0, TIME_LIMIT - state.elapsed);
+  ui.timer.textContent = fmtTime(remaining);
+  ui.timer.classList.toggle('urgent', remaining <= 30);
+}
+
 function updateHud() {
+  if (ui.scoreCounter) ui.scoreCounter.textContent = String(state.score);
   updateObjectiveUi();
   updateCompass();
-  ui.timer.textContent = fmtTime(state.elapsed);
+  refreshTimerDisplay();
 }
 
 /* ---------- win / extraction ---------- */
@@ -979,16 +1113,53 @@ function showVictory() {
   if (state.victoryShown) return;
   state.victoryShown = true;
   state.mode = 'won';
-  const doorRec = state.extractionDoorId ? state.layout.interactive_doors.find((d) => d.id === state.extractionDoorId) : null;
-  if (ui.winCopy) {
-    ui.winCopy.textContent = (doorRec ? doorRec.name_zh + '在身后合拢。' : '灰幕在身后合拢。') + '余烬的核心仍在长廊里微微发亮。';
+  let timeBonus = 0;
+  if (!state.scoreApplied) {
+    state.scoreApplied = true;
+    timeBonus = Math.max(0, Math.floor(TIME_LIMIT - state.elapsed)) * TIME_BONUS_PER_SECOND;
+    addScore(EXTRACTION_SCORE + timeBonus);
+    state.finalScore = state.score;
   }
+  const doorRec = state.extractionDoorId ? state.layout.interactive_doors.find((d) => d.id === state.extractionDoorId) : null;
+  ui.winScore.textContent = String(state.finalScore || state.score);
   ui.winTime.textContent = fmtTime(state.elapsed);
   ui.winShards.textContent = state.shardCount + ' / ' + SHARD_DEFS.length;
   ui.winDoors.textContent = String(state.openedDoors.size);
+  if (ui.winCopy) {
+    ui.winCopy.textContent = (doorRec ? doorRec.name_zh + '在身后合拢。' : '灰幕在身后合拢。') + '余烬的核心仍在长廊里微微发亮。撤离奖励 +' + EXTRACTION_SCORE + '，剩余时间奖励 +' + timeBonus + '。';
+  }
   ui.prompt.hidden = true;
   setHidden(ui.win, false);
   const replay = ui.replayButton; if (replay) replay.focus({ preventScroll: true });
+}
+
+function triggerLose() {
+  if (state.mode !== 'playing') return;
+  state.mode = 'lost';
+  state.elapsed = TIME_LIMIT;
+  state.keys.clear();
+  state.dragging = false;
+  state.pointerId = null;
+  state.pointerMoved = false;
+  ui.stage.classList.remove('dragging');
+  ui.prompt.hidden = true;
+  if (state.locomotion) {
+    const loco = state.actions[state.locomotion];
+    if (loco) loco.fadeOut(0.2);
+    state.locomotion = null;
+  }
+  if (state.attacking) {
+    state.attacking = false;
+    if (state.attackAction) state.attackAction.fadeOut(0.15);
+    state.attackAction = null;
+  }
+  if (ui.loseCopy) ui.loseCopy.textContent = '撤离窗口已经关闭，灰幕重新吞没了长廊。下一次，要在倒计时结束前离开。';
+  ui.loseScore.textContent = String(state.score);
+  ui.loseShards.textContent = state.shardCount + ' / ' + SHARD_DEFS.length;
+  ui.loseDoors.textContent = String(state.openedDoors.size);
+  refreshTimerDisplay();
+  setHidden(ui.lose, false);
+  ui.retryButton?.focus({ preventScroll: true });
 }
 
 /* ---------- pause ---------- */
@@ -1010,6 +1181,7 @@ function resumeGame() {
 }
 ui.resumeButton?.addEventListener('click', resumeGame);
 ui.replayButton?.addEventListener('click', () => window.location.reload());
+ui.retryButton?.addEventListener('click', () => window.location.reload());
 
 /* ---------- input ---------- */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
@@ -1061,6 +1233,10 @@ function bindInput() {
     state.pointerId = event.pointerId;
     state.lastPointerX = event.clientX;
     state.lastPointerY = event.clientY;
+    state.pointerStartX = event.clientX;
+    state.pointerStartY = event.clientY;
+    state.pointerStartTime = performance.now();
+    state.pointerMoved = false;
     dom.setPointerCapture?.(event.pointerId);
     ui.stage.classList.add('dragging');
     state.renderer.domElement.focus?.();
@@ -1071,16 +1247,25 @@ function bindInput() {
     const dy = event.clientY - state.lastPointerY;
     state.lastPointerX = event.clientX;
     state.lastPointerY = event.clientY;
+    if (Math.hypot(event.clientX - state.pointerStartX, event.clientY - state.pointerStartY) > 5) state.pointerMoved = true;
     state.yaw -= dx * 0.0026;
     state.pitch = clamp(state.pitch + dy * 0.0021, 0.055, 0.92);
   });
   const stopDrag = (event) => {
-    if (state.pointerId != null && event.pointerId !== state.pointerId) return;
+    if (event && state.pointerId != null && event.pointerId !== state.pointerId) return;
     state.dragging = false;
     state.pointerId = null;
     ui.stage.classList.remove('dragging');
   };
-  dom.addEventListener('pointerup', stopDrag);
+  dom.addEventListener('pointerup', (event) => {
+    if (state.pointerId != null && event.pointerId !== state.pointerId) return;
+    const dx = event.clientX - state.pointerStartX;
+    const dy = event.clientY - state.pointerStartY;
+    const isClick = !state.pointerMoved && Math.hypot(dx, dy) <= 5 && performance.now() - state.pointerStartTime <= 650;
+    const x = event.clientX, y = event.clientY;
+    stopDrag(event);
+    if (isClick) handlePick(x, y);
+  });
   dom.addEventListener('pointercancel', stopDrag);
   dom.addEventListener('lostpointercapture', stopDrag);
   dom.addEventListener('wheel', (event) => {
@@ -1193,17 +1378,21 @@ function frame(now) {
   state.lastTime = now;
   const dt = clamp(Number.isFinite(dtRaw) ? dtRaw : 0, 0, 0.05);
   if (state.mode === 'playing') {
-    state.elapsed += dt;
-    updatePlayer(dt);
-    updateDoors(dt);
-    if (state.mixer) state.mixer.update(dt);
-    updateShards(dt, state.elapsed);
-    updatePrompt();
-    positionSun();
-    if (now - state.lastHudUpdate > 180) {
-      ui.timer.textContent = fmtTime(state.elapsed);
-      updateCompass();
-      state.lastHudUpdate = now;
+    if (state.elapsed >= TIME_LIMIT) {
+      triggerLose();
+    } else {
+      state.elapsed += dt;
+      updatePlayer(dt);
+      updateDoors(dt);
+      if (state.mixer) state.mixer.update(dt);
+      updateShards(dt, state.elapsed);
+      updatePrompt();
+      positionSun();
+      if (now - state.lastHudUpdate > 180) {
+        refreshTimerDisplay();
+        updateCompass();
+        state.lastHudUpdate = now;
+      }
     }
   } else if (state.mode === 'extracting' || state.mode === 'won') {
     state.elapsed += state.mode === 'extracting' ? dt : 0;
@@ -1214,10 +1403,10 @@ function frame(now) {
       if (state.extractionTimer > 1.15) showVictory();
     }
     positionSun();
-  } else if (state.mode === 'paused') {
+  } else if (state.mode === 'paused' || state.mode === 'lost') {
     // keep the current frame; do not advance simulation time
   }
-  if (state.mode !== 'paused' && state.mode !== 'loading') {
+  if (state.mode !== 'paused' && state.mode !== 'loading' && state.mode !== 'lost') {
     updateAsh(dt);
     updateSpells(dt);
   }
@@ -1251,6 +1440,7 @@ async function init() {
   setupHero(assets.hero);
   setupDoors(state.mazeScene);
   setupShards();
+  setupPicking();
   createAshParticles();
   positionSun(true);
   state.lastTime = performance.now();
@@ -1281,10 +1471,23 @@ async function init() {
     collectShard(index) { collectShard(state.shards[index]); return state.shardCount; },
     collectAll() { for (const s of state.shards) collectShard(s); return state.shardCount; },
     castSpell() { return castEmberSpell(); },
+    pickAt(x, y) { return handlePick(x, y); },
+    setTimeLeft(seconds) { const left = Math.max(0, Number(seconds) || 0); state.elapsed = clamp(TIME_LIMIT - left, 0, TIME_LIMIT); updateHud(); return TIME_LIMIT - state.elapsed; },
+    projectShard(index) {
+      const shard = state.shards[index];
+      if (!shard || shard.collected) return null;
+      state.camera.updateMatrixWorld();
+      shard.crystal.updateWorldMatrix(true, false);
+      const pos = new THREE.Vector3();
+      shard.crystal.getWorldPosition(pos);
+      const ndc = pos.clone().project(state.camera);
+      const rect = state.renderer.domElement.getBoundingClientRect();
+      return { x: rect.left + (ndc.x * 0.5 + 0.5) * rect.width, y: rect.top + (-ndc.y * 0.5 + 0.5) * rect.height, ndc: { x: ndc.x, y: ndc.y, z: ndc.z } };
+    },
     setCamera(yaw, pitch, dist) { if (Number.isFinite(yaw)) state.yaw = yaw; if (Number.isFinite(pitch)) state.pitch = clamp(pitch, 0.055, 0.92); if (Number.isFinite(dist)) state.camDist = clamp(dist, 3.1, 7.6); },
     getStats() {
       const info = state.renderer.info.render;
-      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash }; 
+      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length }; 
     },
     getTarget() { return nextObjectiveTarget(); },
   };

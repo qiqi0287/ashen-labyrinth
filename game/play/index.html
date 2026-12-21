@@ -46,9 +46,10 @@
       </div>
 
       <div class="hud-card stats-card">
+        <div class="stat-row"><span>分数</span><strong id="score-counter">0</strong></div>
         <div class="stat-row"><span>核心</span><strong id="shard-counter">0 / 3</strong></div>
         <div class="stat-row"><span>已开门</span><strong id="door-counter">0</strong></div>
-        <div class="stat-row"><span>用时</span><strong id="timer">00:00</strong></div>
+        <div class="stat-row"><span>剩余</span><strong id="timer">03:00</strong></div>
       </div>
     </header>
 
@@ -60,6 +61,7 @@
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
         <span><kbd>Shift</kbd> 奔跑</span>
         <span>鼠标拖动 / <kbd>←</kbd><kbd>→</kbd> 视角</span>
+        <span>点击 拾取 / 开门</span>
         <span><kbd>E</kbd> 交互</span>
         <span><kbd>F</kbd> 余烬法术</span>
         <span><kbd>Esc</kbd> 暂停</span>
@@ -87,12 +89,30 @@
         <h2>撤离成功</h2>
         <p id="win-copy">灰幕退向身后，余烬在长廊尽头重新亮起。</p>
         <div class="win-stats">
+          <div><span>最终得分</span><strong id="win-score">0</strong></div>
           <div><span>通关用时</span><strong id="win-time">00:00</strong></div>
           <div><span>余烬核心</span><strong id="win-shards">3 / 3</strong></div>
           <div><span>开启的门</span><strong id="win-doors">0</strong></div>
         </div>
         <div class="menu-actions">
           <button type="button" id="replay-button" class="btn primary">再走一次</button>
+          <a class="btn ghost" href="../">返回开始界面</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="lose" class="overlay menu-overlay lose-overlay" hidden>
+      <div class="menu-card lose-card">
+        <p class="eyebrow">THE ASH CLOSES IN</p>
+        <h2>撤离失败</h2>
+        <p id="lose-copy">灰幕合拢，长廊里的余烬被重新吞没。下一次，要在倒计时结束前离开。</p>
+        <div class="win-stats lose-stats">
+          <div><span>得分</span><strong id="lose-score">0</strong></div>
+          <div><span>余烬核心</span><strong id="lose-shards">0 / 3</strong></div>
+          <div><span>开启的门</span><strong id="lose-doors">0</strong></div>
+        </div>
+        <div class="menu-actions">
+          <button type="button" id="retry-button" class="btn primary">再试一次</button>
           <a class="btn ghost" href="../">返回开始界面</a>
         </div>
       </div>

@@ -87,7 +87,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
 .btn.primary:hover{filter:brightness(1.07)}
 .win-overlay{background:radial-gradient(circle at 50% 45%,rgba(68,35,18,.38),rgba(4,6,9,.86) 68%)}
 .win-card{border-color:rgba(255,181,111,.34)}
-.win-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1.15rem 0 .25rem}
+.lose-overlay{background:radial-gradient(circle at 50% 45%,rgba(86,24,28,.42),rgba(4,6,9,.9) 68%)}
+.lose-card{border-color:rgba(255,142,142,.38)}
+.lose-card .eyebrow{color:var(--danger)}
+.lose-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#timer.urgent{color:var(--danger);text-shadow:0 0 14px rgba(255,142,142,.45)}
+.win-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.15rem 0 .25rem}
 .win-stats div{display:grid;gap:.3rem;padding:.78rem .45rem;border:1px solid var(--line);background:rgba(255,255,255,.025)}
 .win-stats span{color:var(--muted);font-size:.7rem;letter-spacing:.1em}
 .win-stats strong{font-size:1rem;font-variant-numeric:tabular-nums}
@@ -101,6 +106,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
   .controls-hint{font-size:.66rem;gap:.25rem .55rem}
   .perf-note{display:none}
   .prompt{bottom:5.2rem}
+  .win-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lose-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:520px){
   .hud-top{grid-template-columns:minmax(0,1fr)}
