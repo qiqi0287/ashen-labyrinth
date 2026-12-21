@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { setupEnvironment, updateEnvironment } from './environment.js';
 
 /* 灰幕回廊 · 余烬试炼
  * 浏览器端 WebGL 小游戏：Dania LOD3 角色 + DaniaMaze_v2 迷宫。
@@ -11,22 +12,27 @@ const MAZE_GLB_URL = new URL('../../tools/dania-maze/DaniaMaze_v2.glb', import.m
 const LAYOUT_URL = new URL('../../tools/dania-maze/data/maze_layout_v2.json', import.meta.url).href;
 const HERO_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v3_LOD3.glb', import.meta.url).href;
 
-const CELL_M = 3;
+// v3 gameplay world: the authored v2 maze is scaled 2x on X/Z and 1.4x on Y in-game.
+// Corridors therefore keep a 5.5m clear width (2x of v2), walls become ~5m high,
+// and every prop/landmark becomes proportionally larger. Player and character keep real scale.
+const CELL_M = 6;
+const MAZE_SCALE_XZ = 2;
+const MAZE_SCALE_Y = 1.4;
 const GRID_COLS = 32;
 const GRID_ROWS = 32;
 const MAZE_M = CELL_M * GRID_COLS;
-const WALL_HALF = 0.25;
+const WALL_HALF = 0.5;
 const PLAYER_RADIUS = 0.32;
 const WALK_SPEED = 2.6;
 const RUN_SPEED = 5.0;
-const TIME_LIMIT = 180;               // seconds: 180s extraction window
+const TIME_LIMIT = 300;               // seconds: enlarged map 2x line scale -> 5-minute window
 const SHARD_SCORE = 100;
 const DOOR_SCORE = 20;
 const EXTRACTION_SCORE = 500;
 const TIME_BONUS_PER_SECOND = 5;
 const SHARD_PICK_RANGE = 3.4;
 const SPAWN_CELL = [3, 3];
-const SPAWN_B = [9, 9];
+const SPAWN_B = [18, 18];
 const SHARD_DEFS = [
   { cell: [11, 10], name: '匠坊院', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
   { cell: [16, 7], name: '南侧回廊', detail: '穿过匠坊院东拱门，沿南侧回廊继续寻找。' },
@@ -34,23 +40,67 @@ const SHARD_DEFS = [
 ];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const SUN_OFFSET = new THREE.Vector3(-30, 52, 24);
+const FIRST_PERSON_EYE = 1.62;
+const SETTINGS_KEY = 'ashen.settings';
+const DEFAULT_SETTINGS = { defaultView: 'third', sensitivity: 1, quality: 'auto' };
+function readSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
+  catch { return { ...DEFAULT_SETTINGS }; }
+}
+const settings = readSettings();
+const ITEMS = {
+  white_eye: {
+    name: '白眼',
+    description: '异色的瞳片，似乎能看穿灰幕的缝隙。暂无使用效果。',
+    icon: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
+  },
+};
+const CHEST_LOOT = [{ id: 'white_eye', weight: 1, qty: 1 }];
+const CHEST_INTERACT_RANGE = 2.7;
+const CHEST_GLOW_SECONDS = 2.2;
+const CHEST_DEFS = [
+  { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
+  { id: 'chest_workshop', name: '匠坊院宝箱', zone: 'workshop_court', pos_m: [35.8, 29.2] },
+  { id: 'chest_quench', name: '淬火井院宝箱', zone: 'quench_court', pos_m: [76.4, 58.8] },
+  { id: 'chest_muster', name: '堆场院宝箱', zone: 'muster_yard', pos_m: [71.0, 18.0] },
+  { id: 'chest_high', name: '高台宝箱', zone: 'muster_yard', pos_m: [68.6, 18.45], elevated: true },
+];
+const PLATFORM_CONFIG = {
+  center_m: [68.6, 18.45],
+  size: 3.2,
+  height: 2.2,
+  stairs: { run: 2.64, width: 1.5, steps: 11 },
+};
 
 const $ = (id) => document.getElementById(id);
 const ui = {
   stage: $('stage'), loader: $('loader'), loaderProgress: $('loader-progress'), loaderFill: $('loader-progress-fill'),
   loaderDetail: $('loader-detail'), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
-  objectiveDetail: $('objective-detail'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
-  compassArrow: $('compass-arrow'), compassLabel: $('compass-label'), shardCounter: $('shard-counter'),
+  objectiveDetail: $('objective-detail'), objectiveDistance: $('objective-distance'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
+  shardCounter: $('shard-counter'), weaponName: $('weapon-name'),
   doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'), toast: $('toast'), pause: $('pause'),
   win: $('win'), winTime: $('win-time'), winShards: $('win-shards'), winDoors: $('win-doors'), winScore: $('win-score'),
   winCopy: $('win-copy'), resumeButton: $('resume-button'), replayButton: $('replay-button'),
   lose: $('lose'), loseCopy: $('lose-copy'), loseScore: $('lose-score'), loseShards: $('lose-shards'), loseDoors: $('lose-doors'), retryButton: $('retry-button'),
+  hotbarLabel: $('hotbar-label'), hotbarSlots: Array.from(document.querySelectorAll('#hotbar .hotbar-slot')),
+  backpack: $('backpack'), backpackHotbar: $('backpack-hotbar'), backpackItems: $('backpack-items'), backpackCloseButton: $('backpack-close'),
 };
 
 const state = {
   ready: false,
-  mode: 'loading', // loading | playing | paused | extracting | won | lost
+  mode: 'loading', // loading | playing | paused | inventory | extracting | won | lost
   elapsed: 0,
+  viewMode: settings.defaultView === 'first' ? 'first' : 'third',
+  fpPitch: 0,
+  cameraSnap: true,
+  inventory: Object.create(null),
+  hotbar: [null, null, null, null],
+  hotbarSelected: 0,
+  chests: [],
+  chestById: new Map(),
+  solids: [],
+  playerGroundY: 0,
+  platform: null,
   score: 0,
   finalScore: 0,
   scoreApplied: false,
@@ -107,14 +157,17 @@ const state = {
   spellSign: 1,
   glowTexture: null,
   pickables: [],
-  pickHitCache: null,
   raycaster: null,
   pointerNdc: new THREE.Vector2(),
+  environment: null,
 };
 
 /* ---------- small helpers ---------- */
 function B(x, y, z = 0) {
   return new THREE.Vector3(x, z, -y);
+}
+function layoutPoint(centerM) {
+  return B(centerM[0] * MAZE_SCALE_XZ, centerM[1] * MAZE_SCALE_XZ, centerM[2] || 0);
 }
 function cellCenter(cell) {
   return B((cell[0] + 0.5) * CELL_M, (cell[1] + 0.5) * CELL_M, 0);
@@ -159,7 +212,7 @@ function segmentDistance(px, py, x1, y1, x2, y2) {
  * Closed interior door edges are blockers until opened. Boundary evacuation gates are not
  * grid edges and are handled by the interaction/win check instead.
  */
-function collidesAt(px, pz, radius = PLAYER_RADIUS) {
+function collidesAt(px, pz, radius = PLAYER_RADIUS, footY = null) {
   if (!state.layout) return true;
   const bx = px;
   const by = -pz;
@@ -212,10 +265,90 @@ function collidesAt(px, pz, radius = PLAYER_RADIUS) {
     const bx2 = type === 'v' ? ix * CELL_M : (ix + 1) * CELL_M;
     const by1 = type === 'v' ? iy * CELL_M : iy * CELL_M;
     const by2 = type === 'v' ? (iy + 1) * CELL_M : iy * CELL_M;
-    if (segmentDistance(bx, by, bx1, by1, bx2, by2) < radius + 0.14) return true;
+    if (segmentDistance(bx, by, bx1, by1, bx2, by2) < radius + 0.14 * MAZE_SCALE_XZ) return true;
+  }
+
+  // Solid buildings, room landmarks, crates and ruins (all except the wall grid).
+  for (const solid of state.solids) {
+    if (footY != null) {
+      const lo = solid.yMin == null ? 0 : solid.yMin;
+      const hi = solid.yMax == null ? 100 : solid.yMax;
+      if (footY >= hi - 0.12) continue;
+      if (footY + 1.7 < lo) continue;
+    }
+    if (solid.type === 'box') {
+      const nx = clamp(px, solid.minX, solid.maxX);
+      const nz = clamp(pz, solid.minZ, solid.maxZ);
+      const dx = px - nx, dz = pz - nz;
+      if (dx * dx + dz * dz < radius * radius) return true;
+    } else if (solid.type === 'circle') {
+      const dx = px - solid.x, dz = pz - solid.z;
+      const rr = radius + solid.r;
+      if (dx * dx + dz * dz < rr * rr) return true;
+    }
   }
   return false;
 }
+
+function setupStaticColliders() {
+  const layout = state.layout;
+  if (!layout) return;
+  const solids = [];
+  const rectToBox = (rect, yMax) => ({
+    type: 'box',
+    minX: rect[0] * MAZE_SCALE_XZ,
+    maxX: rect[2] * MAZE_SCALE_XZ,
+    minZ: -rect[3] * MAZE_SCALE_XZ,
+    maxZ: -rect[1] * MAZE_SCALE_XZ,
+    yMin: 0,
+    yMax,
+  });
+  for (const feature of layout.room_features || []) {
+    if (feature.footprint_rect_m) solids.push({ ...rectToBox(feature.footprint_rect_m, (Number(feature.height_m) || 5) * MAZE_SCALE_Y), tag: 'room:' + feature.id });
+  }
+  for (const landmark of layout.landmarks || []) {
+    if (landmark.footprint_rect_m) solids.push({ ...rectToBox(landmark.footprint_rect_m, (Number(landmark.height_m) || 10) * MAZE_SCALE_Y), tag: 'landmark:' + landmark.id });
+  }
+  const lootRadius = { supply_crate: 0.42, drop_pod: 0.68, ring_cache: 0.4, armory_locker: 0.62, plaza_cache: 0.48, hive_relic: 0.42, vault_seal_south: 0.62, vault_seal_north: 0.62, dead_end_cache: 0.42 };
+  for (const point of (layout.loot && layout.loot.points) || []) {
+    if (!point.pos_m) continue;
+    solids.push({
+      type: 'circle',
+      x: point.pos_m[0] * MAZE_SCALE_XZ,
+      z: -point.pos_m[1] * MAZE_SCALE_XZ,
+      r: (lootRadius[point.kind] || 0.4) * MAZE_SCALE_XZ,
+      yMin: 0,
+      yMax: 2.2,
+      tag: 'loot:' + point.id,
+    });
+  }
+  for (const wall of (layout.ruin && layout.ruin.collapsed_walls) || []) {
+    if (!wall.center_m) continue;
+    const yaw = (Number(wall.yaw_deg) || 0) * Math.PI / 180;
+    const halfL = (Number(wall.length_m) || 1.5) * 0.5 * MAZE_SCALE_XZ;
+    const halfT = (Number(wall.thickness_m) || 0.45) * 0.5 * MAZE_SCALE_XZ;
+    const sx = Math.abs(Math.cos(yaw)) * halfL + Math.abs(Math.sin(yaw)) * halfT;
+    const sy = Math.abs(Math.sin(yaw)) * halfL + Math.abs(Math.cos(yaw)) * halfT;
+    const cx = wall.center_m[0] * MAZE_SCALE_XZ;
+    const cz = -wall.center_m[1] * MAZE_SCALE_XZ;
+    solids.push({ type: 'box', minX: cx - sx, maxX: cx + sx, minZ: cz - sy, maxZ: cz + sy, yMin: 0, yMax: (Number(wall.nominal_top_m) || 2.3) * MAZE_SCALE_Y, tag: 'ruin:' + wall.id });
+  }
+  for (const debris of (layout.ruin && layout.ruin.debris_fields) || []) {
+    if (!debris.center_m) continue;
+    solids.push({
+      type: 'circle',
+      x: debris.center_m[0] * MAZE_SCALE_XZ,
+      z: -debris.center_m[1] * MAZE_SCALE_XZ,
+      r: (Number(debris.radius_m) || 0.4) * 0.55 * MAZE_SCALE_XZ,
+      yMin: 0,
+      yMax: 0.9,
+      tag: 'debris:' + debris.id,
+    });
+  }
+  state.solids = solids;
+  console.info('[ashen] solid colliders', solids.length, '(buildings, landmarks, crate props, ruins)');
+}
+
 
 function doorEdgeBlockDistance(bx, by, edge) {
   if (!edge || edge[0] === 'boundary') return Infinity;
@@ -234,7 +367,8 @@ function onResize() {
 
 function initRenderer() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  state.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const qualityCap = settings.quality === 'high' ? 2.0 : settings.quality === 'balanced' ? 1.0 : 1.5;
+  state.pixelRatio = Math.min(window.devicePixelRatio || 1, qualityCap);
   renderer.setPixelRatio(state.pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -249,7 +383,7 @@ function initRenderer() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111820);
-  scene.fog = new THREE.Fog(0x111820, 42, 165);
+  scene.fog = new THREE.Fog(0x111820, 62, 230);
   state.scene = scene;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -257,7 +391,7 @@ function initRenderer() {
   scene.environmentIntensity = 0.28;
   pmrem.dispose();
 
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.08, 240);
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.08, 340);
   camera.position.set(9, 3.0, -2.5);
   state.camera = camera;
 
@@ -266,9 +400,10 @@ function initRenderer() {
 
   const sun = new THREE.DirectionalLight(0xffd6b0, 2.35);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = settings.quality === 'balanced' ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   const sc = sun.shadow.camera;
-  sc.left = -30; sc.right = 30; sc.top = 30; sc.bottom = -30; sc.near = 1; sc.far = 130;
+  sc.left = -38; sc.right = 38; sc.top = 38; sc.bottom = -38; sc.near = 1; sc.far = 180;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
@@ -316,7 +451,7 @@ async function loadAssets() {
   // connections / tunnels than two simultaneous 20-30 MB transfers.
   const maze = await loadGlb(MAZE_GLB_URL, (fraction) => {
     mazeProgress = fraction;
-    refresh('加载灰幕回廊 v2 · ' + Math.round(mazeProgress * 100) + '%');
+    refresh('加载灰幕回廊 · 扩域 · ' + Math.round(mazeProgress * 100) + '%');
   });
   mazeProgress = 1;
   refresh('迷宫就绪 · 正在加载达妮娅 LOD3…');
@@ -331,6 +466,7 @@ async function loadAssets() {
 
 function setupMaze(mazeGltf) {
   const root = mazeGltf.scene;
+  root.scale.set(MAZE_SCALE_XZ, MAZE_SCALE_Y, MAZE_SCALE_XZ);
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = true;
@@ -358,6 +494,7 @@ function setupHero(heroGltf) {
   state.facing = Math.PI;
   state.scene.add(root);
   state.playerRoot = root;
+  state.playerVisual = visual;
 
   root.updateMatrixWorld(true);
   const bbox = new THREE.Box3().setFromObject(visual);
@@ -403,6 +540,26 @@ function setupHero(heroGltf) {
     state.locomotion = 'idle';
   }
   console.info('[ashen] hero clips', anims.map((c) => c.name).join(', '));
+}
+
+function updateViewVisuals() {
+  if (state.playerVisual) state.playerVisual.visible = state.viewMode !== 'first';
+  document.body.classList.toggle('view-first', state.viewMode === 'first');
+}
+
+function toggleView(nextMode) {
+  if (state.mode !== 'playing' && state.mode !== 'paused') return state.viewMode;
+  state.viewMode = nextMode === 'first' || nextMode === 'third'
+    ? nextMode
+    : (state.viewMode === 'first' ? 'third' : 'first');
+  if (state.viewMode === 'first') {
+    state.fpPitch = 0;
+    state.pitch = clamp(state.pitch, 0.055, 0.92);
+  }
+  state.cameraSnap = true;
+  updateViewVisuals();
+  showToast(state.viewMode === 'first' ? '第一人称视角' : '第三人称跟随视角', 1400);
+  return state.viewMode;
 }
 
 /* ---------- animation control ---------- */
@@ -751,10 +908,18 @@ function doorInRange(door) {
   if (!door || !state.playerRoot) return false;
   const interaction = door.rec.interaction;
   if (!interaction || !interaction.center_m) return false;
-  const center = B(interaction.center_m[0], interaction.center_m[1], interaction.center_m[2] || 0);
+  const center = layoutPoint(interaction.center_m);
   const distance = Math.hypot(state.playerRoot.position.x - center.x, state.playerRoot.position.z - center.z);
-  const threshold = Math.max(1.8, Number(interaction.radius_m) || 1.6) + 0.35;
+  const threshold = (Math.max(1.8, Number(interaction.radius_m) || 1.6) + 0.35) * MAZE_SCALE_XZ;
   return distance <= threshold;
+}
+
+function doorInteractionDistance(door) {
+  if (!door || !state.playerRoot) return Infinity;
+  const interaction = door.rec.interaction;
+  if (!interaction || !interaction.center_m) return Infinity;
+  const center = layoutPoint(interaction.center_m);
+  return Math.hypot(state.playerRoot.position.x - center.x, state.playerRoot.position.z - center.z);
 }
 
 function findNearestDoor() {
@@ -766,9 +931,9 @@ function findNearestDoor() {
   for (const door of state.doors.values()) {
     const interaction = door.rec.interaction;
     if (!interaction || !interaction.center_m) continue;
-    const center = B(interaction.center_m[0], interaction.center_m[1], interaction.center_m[2] || 0);
+    const center = layoutPoint(interaction.center_m);
     const distance = Math.hypot(px - center.x, pz - center.z);
-    const threshold = Math.max(1.8, Number(interaction.radius_m) || 1.6) + 0.35;
+    const threshold = (Math.max(1.8, Number(interaction.radius_m) || 1.6) + 0.35) * MAZE_SCALE_XZ;
     if (distance <= threshold && distance < bestDistance) {
       best = door;
       bestDistance = distance;
@@ -800,31 +965,44 @@ function nearestShardInPickRange() {
   return best;
 }
 
+function pickInteractionTarget() {
+  const door = findNearestDoor();
+  const doorDistance = door ? doorInteractionDistance(door) : Infinity;
+  const chestResult = findNearestChest();
+  const chest = chestResult ? chestResult.chest : null;
+  const chestDistance = chestResult ? chestResult.distance : Infinity;
+  if (chest && chestDistance <= doorDistance) return { type: 'chest', chest };
+  if (door) return { type: 'door', door };
+  return null;
+}
+
 function updatePrompt() {
   if (state.mode !== 'playing') {
     ui.prompt.hidden = true;
     return;
   }
-  const door = findNearestDoor();
-  if (!door) {
-    const shard = nearestShardInPickRange();
-    if (shard) {
-      const text = '点击核心 / 靠近 · 拾取 ' + shard.def.name + '的余烬核心';
-      state.promptText = text;
-      if (ui.prompt.textContent !== text) ui.prompt.textContent = text;
-      ui.prompt.classList.remove('locked');
-      ui.prompt.hidden = false;
-      return;
-    }
-    ui.prompt.hidden = true;
-    state.promptText = '';
+  const target = pickInteractionTarget();
+  if (target) {
+    const prompt = target.type === 'chest'
+      ? { text: 'E / 点击 · 开启宝箱', locked: false }
+      : doorPrompt(target.door);
+    state.promptText = prompt.text;
+    if (ui.prompt.textContent !== prompt.text) ui.prompt.textContent = prompt.text;
+    ui.prompt.classList.toggle('locked', prompt.locked);
+    ui.prompt.hidden = false;
     return;
   }
-  const prompt = doorPrompt(door);
-  state.promptText = prompt.text;
-  if (ui.prompt.textContent !== prompt.text) ui.prompt.textContent = prompt.text;
-  ui.prompt.classList.toggle('locked', prompt.locked);
-  ui.prompt.hidden = false;
+  const shard = nearestShardInPickRange();
+  if (shard) {
+    const text = '点击核心 / 靠近 · 拾取 ' + shard.def.name + '的余烬核心';
+    state.promptText = text;
+    if (ui.prompt.textContent !== text) ui.prompt.textContent = text;
+    ui.prompt.classList.remove('locked');
+    ui.prompt.hidden = false;
+    return;
+  }
+  ui.prompt.hidden = true;
+  state.promptText = '';
 }
 
 function interactWithDoor(door) {
@@ -854,8 +1032,10 @@ function interactWithDoor(door) {
 
 function interact() {
   if (state.mode !== 'playing') return;
-  const door = findNearestDoor();
-  if (door) interactWithDoor(door);
+  const target = pickInteractionTarget();
+  if (!target) return;
+  if (target.type === 'chest') openChest(target.chest);
+  else interactWithDoor(target.door);
 }
 
 /* ---------- objective / shards ---------- */
@@ -917,6 +1097,380 @@ function setupShards() {
   });
 }
 
+/* ---------- treasure chests ---------- */
+let chestMaterials = null;
+let chestGoldTexture = null;
+let chestRayTexture = null;
+
+function makeChestTextures() {
+  if (chestGoldTexture) return;
+  const gold = document.createElement('canvas');
+  gold.width = 256; gold.height = 256;
+  const gctx = gold.getContext('2d');
+  const rg = gctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  rg.addColorStop(0, 'rgba(255,246,208,1)');
+  rg.addColorStop(0.18, 'rgba(255,207,108,.95)');
+  rg.addColorStop(0.48, 'rgba(255,158,54,.42)');
+  rg.addColorStop(1, 'rgba(255,120,20,0)');
+  gctx.fillStyle = rg; gctx.fillRect(0, 0, 256, 256);
+  // radial rays around the base
+  gctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    gctx.save(); gctx.translate(128, 128); gctx.rotate(a);
+    const len = i % 2 ? 88 : 120;
+    const line = gctx.createLinearGradient(14, 0, len, 0);
+    line.addColorStop(0, 'rgba(255,236,170,.8)'); line.addColorStop(1, 'rgba(255,171,64,0)');
+    gctx.strokeStyle = line; gctx.lineWidth = i % 3 === 0 ? 6 : 3;
+    gctx.beginPath(); gctx.moveTo(18, 0); gctx.lineTo(len, 0); gctx.stroke();
+    gctx.restore();
+  }
+  chestGoldTexture = new THREE.CanvasTexture(gold);
+  chestGoldTexture.colorSpace = THREE.SRGBColorSpace;
+
+  const ray = document.createElement('canvas');
+  ray.width = 64; ray.height = 256;
+  const rctx = ray.getContext('2d');
+  const vertical = rctx.createLinearGradient(0, 256, 0, 0);
+  vertical.addColorStop(0, 'rgba(255,229,154,.92)');
+  vertical.addColorStop(0.32, 'rgba(255,186,82,.5)');
+  vertical.addColorStop(1, 'rgba(255,147,45,0)');
+  rctx.fillStyle = vertical; rctx.fillRect(0, 0, 64, 256);
+  rctx.globalCompositeOperation = 'destination-in';
+  const side = rctx.createLinearGradient(0, 0, 64, 0);
+  side.addColorStop(0, 'rgba(0,0,0,0)'); side.addColorStop(0.5, 'rgba(0,0,0,1)'); side.addColorStop(1, 'rgba(0,0,0,0)');
+  rctx.fillStyle = side; rctx.fillRect(0, 0, 64, 256);
+  chestRayTexture = new THREE.CanvasTexture(ray);
+  chestRayTexture.colorSpace = THREE.SRGBColorSpace;
+}
+
+function makeChestMaterials() {
+  if (chestMaterials) return chestMaterials;
+  chestMaterials = {
+    wood: new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.68, metalness: 0.04 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x26160c, roughness: 0.8, metalness: 0.02 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xc79a4a, roughness: 0.34, metalness: 0.82, emissive: 0x2a1704, emissiveIntensity: 0.3 }),
+    goldDark: new THREE.MeshStandardMaterial({ color: 0x7f5a2b, roughness: 0.48, metalness: 0.72 }),
+    innerGlow: new THREE.MeshBasicMaterial({ color: 0xffc35a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+  };
+  return chestMaterials;
+}
+
+function createChestModel() {
+  makeChestTextures();
+  const m = makeChestMaterials();
+  const group = new THREE.Group();
+  const hitMeshes = [];
+  const addMesh = (parent, geometry, material, x, y, z, hit = true) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    if (hit) hitMeshes.push(mesh);
+    return mesh;
+  };
+  // feet and body
+  for (const fx of [-0.48, 0.48]) for (const fz of [-0.3, 0.3]) {
+    addMesh(group, new THREE.BoxGeometry(0.14, 0.1, 0.14), m.goldDark, fx, 0.05, fz);
+  }
+  addMesh(group, new THREE.BoxGeometry(1.16, 0.46, 0.74), m.woodDark, 0, 0.31, 0);
+  addMesh(group, new THREE.BoxGeometry(1.22, 0.1, 0.8), m.goldDark, 0, 0.53, 0);
+  addMesh(group, new THREE.BoxGeometry(1.18, 0.07, 0.78), m.wood, 0, 0.08, 0);
+  // front/back planks
+  for (const z of [-0.383, 0.383]) {
+    addMesh(group, new THREE.BoxGeometry(1.0, 0.32, 0.025), m.wood, 0, 0.3, z);
+  }
+  // vertical metal straps and corner caps
+  for (const x of [-0.47, 0.47]) {
+    addMesh(group, new THREE.BoxGeometry(0.075, 0.52, 0.8), m.gold, x, 0.31, 0);
+    addMesh(group, new THREE.BoxGeometry(0.09, 0.11, 0.84), m.gold, x, 0.53, 0);
+  }
+  // lock plate and keyhole (front +Z)
+  addMesh(group, new THREE.BoxGeometry(0.2, 0.2, 0.045), m.gold, 0, 0.32, 0.4);
+  addMesh(group, new THREE.BoxGeometry(0.045, 0.095, 0.02), m.woodDark, 0, 0.32, 0.43);
+  addMesh(group, new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), m.woodDark, 0, 0.36, 0.43).rotation.x = Math.PI / 2;
+  // inner golden glow slab (hidden until opened)
+  const innerGlow = addMesh(group, new THREE.BoxGeometry(1.02, 0.025, 0.62), m.innerGlow, 0, 0.49, 0, false);
+  innerGlow.castShadow = false; innerGlow.receiveShadow = false; innerGlow.visible = false;
+
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(0, 0.58, -0.39);
+  group.add(lidPivot);
+  addMesh(lidPivot, new THREE.BoxGeometry(1.22, 0.17, 0.8), m.wood, 0, 0.085, 0.39);
+  addMesh(lidPivot, new THREE.BoxGeometry(1.27, 0.065, 0.84), m.goldDark, 0, 0.18, 0.39);
+  for (const x of [-0.47, 0.47]) {
+    addMesh(lidPivot, new THREE.BoxGeometry(0.075, 0.21, 0.83), m.gold, x, 0.09, 0.39);
+  }
+  addMesh(lidPivot, new THREE.BoxGeometry(0.2, 0.045, 0.83), m.gold, 0, 0.215, 0.39);
+  // lower gold hinge caps
+  for (const x of [-0.47, 0.47]) addMesh(group, new THREE.BoxGeometry(0.1, 0.1, 0.1), m.goldDark, x, 0.6, -0.34);
+
+  // Gold glow effect from the chest base
+  const glow = new THREE.Group();
+  glow.position.y = 0.02;
+  glow.visible = false;
+  group.add(glow);
+  const groundMat = new THREE.MeshBasicMaterial({ map: chestGoldTexture, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.renderOrder = 3;
+  glow.add(ground);
+  const beamMat = new THREE.MeshBasicMaterial({ map: chestRayTexture, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const beams = new THREE.Group();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 2.9), beamMat);
+    beam.position.set(Math.sin(a) * 0.26, 1.46, Math.cos(a) * 0.26);
+    beam.rotation.y = a;
+    beam.renderOrder = 4;
+    beams.add(beam);
+  }
+  glow.add(beams);
+  const light = new THREE.PointLight(0xffbf5a, 0, 11, 2);
+  light.position.y = 0.55;
+  group.add(light);
+
+  return { group, lidPivot, hitMeshes, innerGlow, glow, ground, groundMat, beamMat, beams, light };
+}
+
+/* ---------- raised platform + stairs ---------- */
+function setupPlatform() {
+  const base = layoutPoint(PLATFORM_CONFIG.center_m);
+  const half = PLATFORM_CONFIG.size * 0.5;
+  const height = PLATFORM_CONFIG.height;
+  const stairs = PLATFORM_CONFIG.stairs;
+  const platform = {
+    x: base.x,
+    z: base.z,
+    half,
+    height,
+    stairs: {
+      run: stairs.run,
+      width: stairs.width,
+      steps: stairs.steps,
+      xMin: base.x - half - stairs.run,
+      xMax: base.x - half,
+    },
+  };
+  state.platform = platform;
+
+  const group = new THREE.Group();
+  group.name = 'HighPlatform';
+  group.position.set(base.x, 0, base.z);
+  state.scene.add(group);
+
+  const stone = new THREE.MeshStandardMaterial({ color: 0x5e5952, roughness: 0.92, metalness: 0.04 });
+  const stoneDark = new THREE.MeshStandardMaterial({ color: 0x34302d, roughness: 0.94, metalness: 0.04 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x4b2d1b, roughness: 0.74, metalness: 0.03 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9b7a42, roughness: 0.36, metalness: 0.8, emissive: 0x2b1a05, emissiveIntensity: 0.3 });
+  const ember = new THREE.MeshBasicMaterial({ color: 0xffb56f, toneMapped: false });
+  const add = (geo, mat, x, y, z) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  // Solid stone dais
+  add(new THREE.BoxGeometry(3.0, height - 0.18, 3.0), stoneDark, 0, (height - 0.18) * 0.5, 0);
+  add(new THREE.BoxGeometry(3.2, 0.18, 3.2), stone, 0, height - 0.09, 0);
+  // Ember trim around the top edge
+  const trimY = height + 0.004;
+  add(new THREE.BoxGeometry(3.22, 0.025, 0.08), ember, 0, trimY, 1.56);
+  add(new THREE.BoxGeometry(3.22, 0.025, 0.08), ember, 0, trimY, -1.56);
+  add(new THREE.BoxGeometry(0.08, 0.025, 3.22), ember, 1.56, trimY, 0);
+  add(new THREE.BoxGeometry(0.08, 0.025, 3.22), ember, -1.56, trimY, 0);
+  // Step blocks, rising toward +X (platform is to the east)
+  const stepRun = stairs.run / stairs.steps;
+  const stepRise = height / stairs.steps;
+  const stepWidth = stairs.width;
+  const xMin = -half - stairs.run;
+  for (let i = 0; i < stairs.steps; i++) {
+    const top = (i + 1) * stepRise;
+    const cx = xMin + (i + 0.5) * stepRun;
+    add(new THREE.BoxGeometry(stepRun + 0.008, top, stepWidth), i % 3 === 0 ? stone : stoneDark, cx, top * 0.5, 0);
+    if (i % 2 === 0) add(new THREE.BoxGeometry(stepRun + 0.012, 0.022, stepWidth + 0.02), metal, cx, top + 0.012, 0);
+  }
+  // Rails on the platform (all sides except the stair gap on -X)
+  const railMat = metal;
+  const post = (x, z, h = 0.95) => add(new THREE.BoxGeometry(0.07, h, 0.07), railMat, x, height + h * 0.5, z);
+  const beam = (x1, y1, z1, x2, y2, z2, t = 0.055) => {
+    const a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2);
+    const dir = b.clone().sub(a);
+    const len = dir.length();
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(t, t, len, 6), railMat);
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(Y_AXIS, dir.clone().normalize());
+    mesh.castShadow = true;
+    group.add(mesh);
+  };
+  for (const [x, z] of [[-1.52, -1.52], [1.52, -1.52], [-1.52, 1.52], [1.52, 1.52], [0, -1.52], [0, 1.52], [1.52, 0]]) post(x, z);
+  // Stair-side posts stay at the top only, leaving the middle gap open
+  post(-1.52, -1.52); post(-1.52, 1.52);
+  for (const y of [height + 0.52, height + 0.92]) {
+    beam(-1.52, y, -1.52, 1.52, y, -1.52);
+    beam(-1.52, y, 1.52, 1.52, y, 1.52);
+    beam(1.52, y, -1.52, 1.52, y, 1.52);
+  }
+  // Stair hand rails: two sloped rails
+  const railBottomY = stepRise * 0.55 + 0.92;
+  const railTopY = height + 0.92;
+  for (const z of [-stepWidth * 0.5 - 0.02, stepWidth * 0.5 + 0.02]) {
+    beam(xMin, railBottomY, z, -half, railTopY, z, 0.045);
+    beam(xMin, railBottomY - 0.78, z, -half, railTopY - 0.78, z, 0.035);
+    for (let i = 0; i <= 5; i++) {
+      const t = i / 5;
+      const px = xMin + ( -half - xMin) * t;
+      const yBase = railBottomY - 0.78 + (railTopY - railBottomY) * t;
+      beam(px, yBase, z, px, yBase + 0.78, z, 0.035);
+    }
+  }
+  // A small ember brazier at the top east corner
+  add(new THREE.CylinderGeometry(0.16, 0.2, 0.1, 14), metal, 1.15, height + 0.33, -1.15);
+  add(new THREE.CylinderGeometry(0.03, 0.035, 0.62, 8), metal, 1.15, height + 0.27, -1.15);
+  const emberOrb = add(new THREE.SphereGeometry(0.11, 12, 8), ember, 1.15, height + 0.54, -1.15);
+  emberOrb.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.userData.noPick = true; } });
+  const brazierLight = new THREE.PointLight(0xffb15c, 2.2, 7.5, 2);
+  brazierLight.position.set(1.15, height + 0.65, -1.15);
+  group.add(brazierLight);
+  state.platformLight = brazierLight;
+  const glowGeo = new THREE.PlaneGeometry(1.8, 1.8);
+  const glowMat = new THREE.MeshBasicMaterial({ map: chestGoldTexture, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const halo = new THREE.Mesh(glowGeo, glowMat);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.set(1.15, height + 0.02, -1.15);
+  group.add(halo);
+  console.info('[ashen] high platform + stairs at', base.x.toFixed(2), base.z.toFixed(2), 'height', height);
+}
+
+function groundHeightAt(px, pz) {
+  const p = state.platform;
+  if (!p) return 0;
+  if (px >= p.x - p.half && px <= p.x + p.half && pz >= p.z - p.half && pz <= p.z + p.half) return p.height;
+  const s = p.stairs;
+  if (px >= s.xMin && px <= s.xMax && pz >= p.z - s.width * 0.5 && pz <= p.z + s.width * 0.5) {
+    return p.height * clamp((px - s.xMin) / s.run, 0, 1);
+  }
+  return 0;
+}
+
+function setupChests() {
+  makeChestTextures();
+  for (const def of CHEST_DEFS) {
+    const base = layoutPoint(def.pos_m);
+    const zone = (state.layout.zones || []).find((z) => z.id === def.zone);
+    const center = zone ? layoutPoint(zone.center_m) : base;
+    const yaw = Math.atan2(center.x - base.x, center.z - base.z);
+    const baseY = def.elevated && state.platform ? state.platform.height : 0;
+    const model = createChestModel();
+    model.group.position.set(base.x, baseY, base.z);
+    model.group.rotation.y = yaw;
+    model.group.name = def.id;
+    state.scene.add(model.group);
+    const chest = {
+      id: def.id,
+      name: def.name,
+      def,
+      group: model.group,
+      lidPivot: model.lidPivot,
+      hitMeshes: model.hitMeshes,
+      innerGlow: model.innerGlow,
+      glow: { group: model.glow, ground: model.ground, groundMat: model.groundMat, beamMat: model.beamMat, beams: model.beams, light: model.light },
+      opened: false,
+      age: 0,
+      lootGiven: false,
+      collected: false,
+    };
+    state.chests.push(chest);
+    state.chestById.set(chest.id, chest);
+    state.solids.push({ type: 'circle', x: base.x, z: base.z, r: 0.78, yMin: baseY, yMax: baseY + 1.3, tag: 'chest:' + chest.id });
+    for (const mesh of chest.hitMeshes) mesh.userData.ashenChestId = chest.id;
+  }
+  console.info('[ashen] chests', state.chests.length);
+}
+
+function rollChestLoot(chest) {
+  const total = CHEST_LOOT.reduce((sum, entry) => sum + entry.weight, 0);
+  let roll = Math.random() * total;
+  for (const entry of CHEST_LOOT) {
+    roll -= entry.weight;
+    if (roll <= 0) return { id: entry.id, name: ITEMS[entry.id].name, qty: entry.qty || 1 };
+  }
+  return { id: CHEST_LOOT[0].id, name: ITEMS[CHEST_LOOT[0].id].name, qty: 1 };
+}
+
+function chestInRange(chest) {
+  if (!chest || !state.playerRoot) return false;
+  const pos = chest.group.position;
+  const player = state.playerRoot.position;
+  if (Math.abs(player.y - pos.y) > 1.9) return false;
+  return Math.hypot(player.x - pos.x, player.z - pos.z) <= CHEST_INTERACT_RANGE;
+}
+
+function findNearestChest() {
+  if (!state.playerRoot) return null;
+  let best = null, bestDist = Infinity;
+  for (const chest of state.chests) {
+    if (chest.opened) continue;
+    const pos = chest.group.position;
+    const d = Math.hypot(state.playerRoot.position.x - pos.x, state.playerRoot.position.z - pos.z);
+    if (d <= CHEST_INTERACT_RANGE && Math.abs(state.playerRoot.position.y - pos.y) <= 1.9 && d < bestDist) {
+      best = chest; bestDist = d;
+    }
+  }
+  return best ? { chest: best, distance: bestDist } : null;
+}
+
+function openChest(chest) {
+  if (!chest || chest.opened) return false;
+  chest.opened = true;
+  chest.age = 0;
+  chest.lootGiven = false;
+  chest.innerGlow.visible = true;
+  chest.glow.group.visible = true;
+  chest.glow.groundMat.opacity = 0;
+  chest.glow.beamMat.opacity = 0;
+  chest.glow.light.intensity = 0;
+  chest.glow.beams.children.forEach((beam) => { beam.material = chest.glow.beamMat; });
+  return true;
+}
+
+function updateChests(dt) {
+  for (const chest of state.chests) {
+    if (!chest.opened) continue;
+    chest.age += dt;
+    const lidT = Math.min(1, chest.age / 0.55);
+    const lidEase = lidT * lidT * (3 - 2 * lidT);
+    chest.lidPivot.rotation.x = -1.18 * lidEase;
+    const t = chest.age;
+    if (t < CHEST_GLOW_SECONDS + 0.15) {
+      const grow = Math.min(1, t / 0.32);
+      const fade = 1 - clamp((t - 1.0) / 1.15, 0, 1);
+      const intensity = grow * fade;
+      const groundScale = 0.6 + grow * 1.05;
+      chest.glow.ground.scale.setScalar(groundScale);
+      chest.glow.groundMat.opacity = 0.92 * intensity;
+      chest.glow.beamMat.opacity = 0.72 * intensity;
+      chest.glow.beams.scale.set(0.8 + 0.35 * grow, 0.5 + 0.65 * grow, 0.8 + 0.35 * grow);
+      chest.glow.light.intensity = 8.5 * intensity;
+      chest.glow.group.visible = true;
+      chest.innerGlow.material.opacity = 0.85;
+    } else {
+      chest.glow.group.visible = false;
+      chest.glow.light.intensity = 0;
+      chest.innerGlow.visible = false;
+    }
+    if (!chest.lootGiven && chest.age >= 0.28) {
+      chest.lootGiven = true;
+      const loot = rollChestLoot(chest);
+      giveItem(loot.id, loot.qty);
+      showToast('宝箱开启 · 获得 ' + loot.name + ' ×' + loot.qty + '（按 B 打开背包）', 2600);
+    }
+  }
+}
+
 function setupPicking() {
   state.raycaster = new THREE.Raycaster();
   const meshes = new Set();
@@ -932,6 +1486,7 @@ function setupPicking() {
     }
   }
   for (const shard of state.shards) if (shard.hit) meshes.add(shard.hit);
+  for (const chest of state.chests) for (const mesh of chest.hitMeshes) meshes.add(mesh);
   state.pickables = Array.from(meshes);
 }
 
@@ -960,6 +1515,17 @@ function handlePick(clientX, clientY) {
       return false;
     }
     collectShard(shard);
+    return true;
+  }
+  const chestId = obj.userData.ashenChestId;
+  if (chestId) {
+    const chest = state.chestById.get(chestId);
+    if (!chest || chest.opened) return false;
+    if (!chestInRange(chest)) {
+      showToast('距离太远，靠近宝箱后再打开');
+      return false;
+    }
+    openChest(chest);
     return true;
   }
   const doorId = obj.userData.ashenDoorId;
@@ -1005,7 +1571,7 @@ function nearestEvacGate() {
   let best = null, bestDist = Infinity;
   for (const rec of state.layout.interactive_doors) {
     if (rec.group !== 'phase3_evac') continue;
-    const center = rec.interaction && rec.interaction.center_m ? B(rec.interaction.center_m[0], rec.interaction.center_m[1], 0) : B(rec.portal.center_m[0], rec.portal.center_m[1], 0);
+    const center = rec.interaction && rec.interaction.center_m ? layoutPoint(rec.interaction.center_m) : layoutPoint(rec.portal.center_m);
     const dist = Math.hypot(state.playerRoot.position.x - center.x, state.playerRoot.position.z - center.z);
     if (dist < bestDist) { best = { rec, center, dist }; bestDist = dist; }
   }
@@ -1035,7 +1601,7 @@ function updateObjectiveUi() {
     title = '撤离灰幕回廊';
     detail = '核心已集齐，撤离门的封锁已经解除。前往最近的撤离门并按 E 或点击完成撤离。';
   } else if (state.shardCount === 0) {
-    detail = '先找到匠坊院，打开铁门，在露天锻炉旁取出第一枚核心。跟着罗盘和光柱前进。';
+    detail = '先找到匠坊院，打开铁门，在露天锻炉旁取出第一枚核心。跟着光柱前进。';
   } else if (state.shardCount === 1) {
     detail = '从匠坊院东拱门进入南侧回廊，沿长廊继续向南。';
   } else if (state.shardCount === 2) {
@@ -1051,24 +1617,127 @@ function updateObjectiveUi() {
   if (nextIndex < 0) nextIndex = total;
 }
 
-function updateCompass() {
+function updateObjectiveDistance() {
   if (!state.playerRoot) return;
   const target = nextObjectiveTarget();
   if (!target) {
-    ui.compassLabel.textContent = '正在确认方向';
+    if (ui.objectiveDistance) ui.objectiveDistance.textContent = '直线距离 -- m';
     return;
   }
   const dx = target.position.x - state.playerRoot.position.x;
   const dz = target.position.z - state.playerRoot.position.z;
-  const forwardX = -Math.sin(state.yaw);
-  const forwardZ = -Math.cos(state.yaw);
-  const rightX = Math.cos(state.yaw);
-  const rightZ = -Math.sin(state.yaw);
-  const fx = dx * forwardX + dz * forwardZ;
-  const rx = dx * rightX + dz * rightZ;
-  const angle = Math.atan2(rx, fx) * 180 / Math.PI;
-  ui.compassArrow.style.transform = 'translate(-50%, -50%) rotate(' + angle.toFixed(1) + 'deg)';
-  ui.compassLabel.textContent = target.label;
+  const distance = Math.hypot(dx, dz);
+  const label = state.shardCount < SHARD_DEFS.length ? '下一枚余烬核心' : '撤离门';
+  if (ui.objectiveDistance) ui.objectiveDistance.textContent = label + ' · 直线 ' + Math.round(distance) + ' m';
+}
+
+function itemCount(id) {
+  return Number(state.inventory[id] || 0);
+}
+
+function renderInventoryUi() {
+  if (ui.hotbarLabel) {
+    const selectedId = state.hotbar[state.hotbarSelected];
+    ui.hotbarLabel.textContent = selectedId ? ITEMS[selectedId].name + ' · 快捷道具' : '快捷道具 · 空';
+  }
+  ui.hotbarSlots.forEach((el, index) => {
+    const itemId = state.hotbar[index];
+    el.classList.toggle('selected', index === state.hotbarSelected);
+    el.setAttribute('aria-pressed', index === state.hotbarSelected ? 'true' : 'false');
+    const content = el.querySelector('.slot-content');
+    if (!content) return;
+    if (itemId && ITEMS[itemId]) {
+      content.innerHTML = ITEMS[itemId].icon + '<span class="slot-count">×' + itemCount(itemId) + '</span>';
+      el.title = ITEMS[itemId].name + ' ×' + itemCount(itemId);
+    } else {
+      content.innerHTML = '<span class="hotbar-empty">空</span>';
+      el.title = '';
+    }
+  });
+  if (ui.backpackHotbar) {
+    ui.backpackHotbar.innerHTML = state.hotbar.map((itemId, index) => {
+      const head = '<strong>槽位 ' + (index + 1) + (index === state.hotbarSelected ? ' · 当前' : '') + '</strong>';
+      if (!itemId || !ITEMS[itemId]) return '<div class="backpack-item"><span class="bp-meta">' + head + '<span>空</span></span></div>';
+      return '<div class="backpack-item"><span class="bp-icon">' + ITEMS[itemId].icon + '</span><span class="bp-meta">' + head + '<span>' + ITEMS[itemId].name + ' ×' + itemCount(itemId) + '</span></span></div>';
+    }).join('');
+  }
+  if (ui.backpackItems) {
+    const owned = Object.keys(ITEMS).filter((id) => itemCount(id) > 0);
+    if (!owned.length) {
+      ui.backpackItems.innerHTML = '<div class="backpack-empty">背包还是空的。打开宝箱可以找到道具。</div>';
+    } else {
+      ui.backpackItems.innerHTML = owned.map((id) => {
+        const item = ITEMS[id];
+        return '<button type="button" class="backpack-item" data-item="' + id + '"><span class="bp-icon">' + item.icon + '</span><span class="bp-meta"><strong>' + item.name + ' ×' + itemCount(id) + '</strong><span>' + item.description + '</span></span></button>';
+      }).join('');
+      ui.backpackItems.querySelectorAll('button[data-item]').forEach((button) => {
+        button.addEventListener('click', () => assignItemToHotbar(button.dataset.item));
+      });
+    }
+  }
+}
+
+function assignItemToHotbar(id) {
+  if (!ITEMS[id] || itemCount(id) <= 0) return;
+  const target = state.hotbarSelected;
+  if (state.hotbar[target] === id) {
+    showToast(ITEMS[id].name + ' 已经在快捷栏 ' + (target + 1), 1400);
+    return;
+  }
+  const existing = state.hotbar.indexOf(id);
+  state.hotbar[target] = id;
+  if (existing >= 0 && existing !== target) state.hotbar[existing] = null;
+  renderInventoryUi();
+  showToast(ITEMS[id].name + ' → 快捷栏 ' + (target + 1), 1400);
+}
+
+function giveItem(id, quantity = 1) {
+  if (!ITEMS[id]) return false;
+  const before = itemCount(id);
+  state.inventory[id] = before + quantity;
+  if (before === 0 && !state.hotbar.includes(id)) {
+    const free = state.hotbar.indexOf(null);
+    if (free >= 0) state.hotbar[free] = id;
+  }
+  renderInventoryUi();
+  showToast('获得道具 · ' + ITEMS[id].name + ' ×' + quantity + '（按 B 打开背包）', 2300);
+  return true;
+}
+
+function selectHotbar(slot) {
+  if (!Number.isInteger(slot) || slot < 0 || slot > 3) return;
+  state.hotbarSelected = slot;
+  renderInventoryUi();
+  const id = state.hotbar[slot];
+  if (state.mode === 'playing') {
+    showToast(id ? '快捷栏 ' + (slot + 1) + ' · ' + ITEMS[id].name + ' ×' + itemCount(id) : '快捷栏 ' + (slot + 1) + ' 为空', 1300);
+  }
+}
+
+function openBackpack() {
+  if (state.mode !== 'playing') return;
+  state.mode = 'inventory';
+  state.keys.clear();
+  state.dragging = false;
+  state.pointerId = null;
+  ui.stage.classList.remove('dragging');
+  setHidden(ui.prompt, true);
+  renderInventoryUi();
+  setHidden(ui.backpack, false);
+  ui.backpackCloseButton?.focus({ preventScroll: true });
+}
+
+function closeBackpack() {
+  if (state.mode !== 'inventory') return;
+  setHidden(ui.backpack, true);
+  state.mode = 'playing';
+  state.lastTime = performance.now();
+  state.lastHudUpdate = 0;
+}
+
+function toggleBackpack() {
+  if (state.mode === 'inventory') closeBackpack();
+  else if (state.mode === 'playing') openBackpack();
 }
 
 function addScore(points) {
@@ -1086,7 +1755,7 @@ function refreshTimerDisplay() {
 function updateHud() {
   if (ui.scoreCounter) ui.scoreCounter.textContent = String(state.score);
   updateObjectiveUi();
-  updateCompass();
+  updateObjectiveDistance();
   refreshTimerDisplay();
 }
 
@@ -1182,6 +1851,8 @@ function resumeGame() {
 ui.resumeButton?.addEventListener('click', resumeGame);
 ui.replayButton?.addEventListener('click', () => window.location.reload());
 ui.retryButton?.addEventListener('click', () => window.location.reload());
+ui.backpackCloseButton?.addEventListener('click', closeBackpack);
+ui.hotbarSlots.forEach((el, index) => el.addEventListener('click', () => selectHotbar(index)));
 
 /* ---------- input ---------- */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
@@ -1191,6 +1862,13 @@ function bindInput() {
       if (MOVE_KEYS.has(event.code)) event.preventDefault();
       return;
     }
+    if (state.mode === 'inventory') {
+      if (event.code === 'Escape' || event.code === 'KeyB') {
+        event.preventDefault();
+        closeBackpack();
+      }
+      return;
+    }
     if (event.code === 'Escape') {
       event.preventDefault();
       if (state.mode === 'paused') resumeGame();
@@ -1198,6 +1876,21 @@ function bindInput() {
       return;
     }
     if (state.mode !== 'playing') return;
+    if (event.code === 'KeyZ') {
+      event.preventDefault();
+      toggleView();
+      return;
+    }
+    if (event.code === 'KeyB') {
+      event.preventDefault();
+      openBackpack();
+      return;
+    }
+    if (/^Digit[1-4]$/.test(event.code)) {
+      event.preventDefault();
+      selectHotbar(Number(event.code.slice(-1)) - 1);
+      return;
+    }
     if (event.code === 'KeyE') {
       event.preventDefault();
       interact();
@@ -1248,8 +1941,13 @@ function bindInput() {
     state.lastPointerX = event.clientX;
     state.lastPointerY = event.clientY;
     if (Math.hypot(event.clientX - state.pointerStartX, event.clientY - state.pointerStartY) > 5) state.pointerMoved = true;
-    state.yaw -= dx * 0.0026;
-    state.pitch = clamp(state.pitch + dy * 0.0021, 0.055, 0.92);
+    const sens = Number(settings.sensitivity) || 1;
+    state.yaw -= dx * 0.0026 * sens;
+    if (state.viewMode === 'first') {
+      state.fpPitch = clamp(state.fpPitch - dy * 0.0021 * sens, -1.15, 1.15);
+    } else {
+      state.pitch = clamp(state.pitch + dy * 0.0021 * sens, 0.055, 0.92);
+    }
   });
   const stopDrag = (event) => {
     if (event && state.pointerId != null && event.pointerId !== state.pointerId) return;
@@ -1271,6 +1969,7 @@ function bindInput() {
   dom.addEventListener('wheel', (event) => {
     if (state.mode !== 'playing') return;
     event.preventDefault();
+    if (state.viewMode === 'first') return;
     state.camDist = clamp(state.camDist + Math.sign(event.deltaY) * 0.28, 3.1, 7.6);
   }, { passive: false });
 
@@ -1286,17 +1985,22 @@ function tryMove(dx, dz) {
   if (distance <= 1e-6) return;
   const steps = Math.max(1, Math.ceil(distance / 0.12));
   const sx = dx / steps, sz = dz / steps;
+  const tryCandidate = (nx, nz) => {
+    const targetY = groundHeightAt(nx, nz);
+    if (targetY - state.playerGroundY > 0.5) return false;
+    if (state.playerGroundY - targetY > 0.5) return false;
+    if (collidesAt(nx, nz, PLAYER_RADIUS, state.playerGroundY)) return false;
+    root.position.x = nx;
+    root.position.z = nz;
+    state.playerGroundY = targetY;
+    root.position.y = targetY;
+    return true;
+  };
   for (let i = 0; i < steps; i++) {
-    if (!collidesAt(root.position.x + sx, root.position.z + sz)) {
-      root.position.x += sx;
-      root.position.z += sz;
-    } else if (!collidesAt(root.position.x + sx, root.position.z)) {
-      root.position.x += sx;
-    } else if (!collidesAt(root.position.x, root.position.z + sz)) {
-      root.position.z += sz;
-    } else {
-      break;
-    }
+    if (tryCandidate(root.position.x + sx, root.position.z + sz)) continue;
+    if (tryCandidate(root.position.x + sx, root.position.z)) continue;
+    if (tryCandidate(root.position.x, root.position.z + sz)) continue;
+    break;
   }
 }
 
@@ -1307,8 +2011,13 @@ function updatePlayer(dt) {
   const keys = state.keys;
   if (keys.has('ArrowLeft')) state.yaw += dt * 1.65;
   if (keys.has('ArrowRight')) state.yaw -= dt * 1.65;
-  if (keys.has('ArrowUp')) state.pitch = clamp(state.pitch - dt * 1.05, 0.055, 0.92);
-  if (keys.has('ArrowDown')) state.pitch = clamp(state.pitch + dt * 1.05, 0.055, 0.92);
+  if (state.viewMode === 'first') {
+    if (keys.has('ArrowUp')) state.fpPitch = clamp(state.fpPitch + dt * 1.05, -1.15, 1.15);
+    if (keys.has('ArrowDown')) state.fpPitch = clamp(state.fpPitch - dt * 1.05, -1.15, 1.15);
+  } else {
+    if (keys.has('ArrowUp')) state.pitch = clamp(state.pitch - dt * 1.05, 0.055, 0.92);
+    if (keys.has('ArrowDown')) state.pitch = clamp(state.pitch + dt * 1.05, 0.055, 0.92);
+  }
 
   let forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
   let strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
@@ -1343,12 +2052,21 @@ function updatePlayer(dt) {
   } else {
     finishAttackIfDue();
   }
-  root.position.y = 0;
+  state.playerGroundY = groundHeightAt(root.position.x, root.position.z);
+  root.position.y = state.playerGroundY;
 }
 
 function updateCamera(dt) {
   if (!state.playerRoot) return;
-  const target = new THREE.Vector3(state.playerRoot.position.x, 1.35, state.playerRoot.position.z);
+  if (state.viewMode === 'first') {
+    const p = state.playerRoot.position;
+    state.camera.position.set(p.x, p.y + FIRST_PERSON_EYE, p.z);
+    state.camera.rotation.order = 'YXZ';
+    state.camera.rotation.set(state.fpPitch, state.yaw, 0);
+    state.cameraSnap = false;
+    return;
+  }
+  const target = new THREE.Vector3(state.playerRoot.position.x, state.playerRoot.position.y + 1.35, state.playerRoot.position.z);
   const dir = new THREE.Vector3(
     Math.sin(state.yaw) * Math.cos(state.pitch),
     Math.sin(state.pitch),
@@ -1357,18 +2075,24 @@ function updateCamera(dt) {
   let allowed = state.camDist;
   for (let d = 1.35; d <= state.camDist; d += 0.22) {
     const y = target.y + dir.y * d;
-    if (y > 3.5) break;
+    if (y > 5.2) break;
     const x = target.x + dir.x * d;
     const z = target.z + dir.z * d;
-    if (collidesAt(x, z, 0.13)) {
+    if (collidesAt(x, z, 0.13, y)) {
       allowed = Math.max(1.05, d - 0.32);
       break;
     }
   }
   state.camDistCurrent = THREE.MathUtils.damp(state.camDistCurrent, allowed, 14, dt);
   const desired = target.clone().addScaledVector(dir, state.camDistCurrent);
-  state.camera.position.lerp(desired, 1 - Math.exp(-dt * 15));
-  state.camera.lookAt(target);
+  if (state.cameraSnap) {
+    state.camera.position.copy(desired);
+    state.camera.lookAt(target);
+    state.cameraSnap = false;
+  } else {
+    state.camera.position.lerp(desired, 1 - Math.exp(-dt * 15));
+    state.camera.lookAt(target);
+  }
 }
 
 /* ---------- frame loop ---------- */
@@ -1386,24 +2110,26 @@ function frame(now) {
       updateDoors(dt);
       if (state.mixer) state.mixer.update(dt);
       updateShards(dt, state.elapsed);
+      updateChests(dt);
       updatePrompt();
       positionSun();
       if (now - state.lastHudUpdate > 180) {
         refreshTimerDisplay();
-        updateCompass();
+        updateObjectiveDistance();
         state.lastHudUpdate = now;
       }
     }
   } else if (state.mode === 'extracting' || state.mode === 'won') {
     state.elapsed += state.mode === 'extracting' ? dt : 0;
     updateDoors(dt);
+    updateChests(dt);
     if (state.mixer) state.mixer.update(dt);
     if (state.mode === 'extracting') {
       state.extractionTimer += dt;
       if (state.extractionTimer > 1.15) showVictory();
     }
     positionSun();
-  } else if (state.mode === 'paused' || state.mode === 'lost') {
+  } else if (state.mode === 'paused' || state.mode === 'lost' || state.mode === 'inventory') {
     // keep the current frame; do not advance simulation time
   }
   if (state.mode !== 'paused' && state.mode !== 'loading' && state.mode !== 'lost') {
@@ -1411,6 +2137,7 @@ function frame(now) {
     updateSpells(dt);
   }
   updateCamera(dt);
+  updateEnvironment(state.environment, dt, state.elapsed);
   state.renderer.render(state.scene, state.camera);
 
   // simple adaptive resolution guard: if this host is struggling, lower the internal resolution once.
@@ -1419,7 +2146,7 @@ function frame(now) {
     state.frameCount += 1;
     if (state.frameCount >= 110) {
       const avg = state.frameTime / state.frameCount;
-      if (!state.lowFpsNoted && avg > 0.031 && state.pixelRatio > 1) {
+      if (settings.quality === 'auto' && !state.lowFpsNoted && avg > 0.031 && state.pixelRatio > 1) {
         state.lowFpsNoted = true;
         state.pixelRatio = 1;
         state.renderer.setPixelRatio(1);
@@ -1437,17 +2164,24 @@ async function init() {
   bindInput();
   const assets = await loadAssets();
   setupMaze(assets.maze);
+  setupStaticColliders();
   setupHero(assets.hero);
   setupDoors(state.mazeScene);
   setupShards();
+  makeChestTextures();
+  setupPlatform();
+  setupChests();
   setupPicking();
   createAshParticles();
+  state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M });
   positionSun(true);
   state.lastTime = performance.now();
   state.mode = 'playing';
   state.ready = true;
   setHidden(ui.loader, true);
   setHidden(ui.hud, false);
+  updateViewVisuals();
+  renderInventoryUi();
   updateHud();
   updateCamera(0.016);
   state.renderer.setAnimationLoop(frame);
@@ -1455,6 +2189,7 @@ async function init() {
   window.__ashen = {
     get ready() { return state.ready; },
     get mode() { return state.mode; },
+    get viewMode() { return state.viewMode; },
     get layout() { return state.layout; },
     get scene() { return state.scene; },
     get camera() { return state.camera; },
@@ -1464,14 +2199,21 @@ async function init() {
     listDoors() { return Array.from(state.doors.values()).map((d) => ({ id: d.rec.id, name: d.rec.name_zh, group: d.rec.group, open: d.open, raw: d.raw, target: d.target, leaves: d.leaves.length })); },
     nearestDoor() { const d = findNearestDoor(); return d ? d.rec.id : null; },
     prompt() { return state.promptText; },
-    teleportBlender(x, y) { state.playerRoot.position.set(x, 0, -y); state.sunTargetLast.set(999, 0, 999); updateCamera(0.016); },
-    teleportCell(cx, cy) { state.playerRoot.position.set((cx + 0.5) * CELL_M, 0, -(cy + 0.5) * CELL_M); state.sunTargetLast.set(999, 0, 999); },
+    teleportBlender(x, y) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; const gy = groundHeightAt(px, pz); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); updateCamera(0.016); },
+    teleportCell(cx, cy) { const px = (cx + 0.5) * CELL_M, pz = -(cy + 0.5) * CELL_M; const gy = groundHeightAt(px, pz); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); },
     openDoor(id, open = true, force = false) { const ok = setDoorOpen(id, open, { force }); if (ok) updateHud(); return ok; },
     interact() { interact(); return true; },
     collectShard(index) { collectShard(state.shards[index]); return state.shardCount; },
     collectAll() { for (const s of state.shards) collectShard(s); return state.shardCount; },
     castSpell() { return castEmberSpell(); },
     pickAt(x, y) { return handlePick(x, y); },
+    setView(mode) { return toggleView(mode); },
+    giveItem(id, quantity = 1) { return giveItem(id, quantity); },
+    selectHotbar(slot) { selectHotbar(slot); return state.hotbarSelected; },
+    getInventory() { return { counts: { ...state.inventory }, hotbar: [...state.hotbar], selected: state.hotbarSelected }; },
+    listChests() { return state.chests.map((c) => ({ id: c.id, name: c.name, pos_m: c.def.pos_m, opened: c.opened, lootGiven: c.lootGiven, world: { x: c.group.position.x, y: c.group.position.y, z: c.group.position.z } })); },
+    listTorches() { if (!state.environment) return []; return state.environment.torches.map((t) => { const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(t.group.quaternion); return { x: t.group.position.x, z: t.group.position.z, nx: normal.x, nz: normal.z }; }); },
+    getPlatform() { return state.platform; },
     setTimeLeft(seconds) { const left = Math.max(0, Number(seconds) || 0); state.elapsed = clamp(TIME_LIMIT - left, 0, TIME_LIMIT); updateHud(); return TIME_LIMIT - state.elapsed; },
     projectShard(index) {
       const shard = state.shards[index];
@@ -1487,7 +2229,7 @@ async function init() {
     setCamera(yaw, pitch, dist) { if (Number.isFinite(yaw)) state.yaw = yaw; if (Number.isFinite(pitch)) state.pitch = clamp(pitch, 0.055, 0.92); if (Number.isFinite(dist)) state.camDist = clamp(dist, 3.1, 7.6); },
     getStats() {
       const info = state.renderer.info.render;
-      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length }; 
+      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: [...state.hotbar], selected: state.hotbarSelected, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
     },
     getTarget() { return nextObjectiveTarget(); },
   };

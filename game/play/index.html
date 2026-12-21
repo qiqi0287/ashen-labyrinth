@@ -37,37 +37,74 @@
         <p class="eyebrow">灰幕回廊 · 余烬试炼</p>
         <h1 id="objective-title">搜集余烬核心</h1>
         <p id="objective-detail">在匠坊院与南侧回廊找到 3 枚余烬核心。</p>
+        <p id="objective-distance" class="objective-distance">直线距离 -- m</p>
         <div class="progress-dots" id="shard-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      </div>
-
-      <div class="compass-wrap" aria-live="polite">
-        <div class="compass-ring"><span id="compass-arrow">↑</span></div>
-        <p id="compass-label">下一枚余烬核心</p>
       </div>
 
       <div class="hud-card stats-card">
         <div class="stat-row"><span>分数</span><strong id="score-counter">0</strong></div>
         <div class="stat-row"><span>核心</span><strong id="shard-counter">0 / 3</strong></div>
         <div class="stat-row"><span>已开门</span><strong id="door-counter">0</strong></div>
-        <div class="stat-row"><span>剩余</span><strong id="timer">03:00</strong></div>
+        <div class="stat-row"><span>剩余</span><strong id="timer">05:00</strong></div>
       </div>
     </header>
 
     <div id="prompt" class="prompt" role="status" aria-live="polite" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+    <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
+      <span class="weapon-kicker">当前武器</span>
+      <div class="weapon-row">
+        <svg class="weapon-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v30M15 36h18M20 42h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="9" r="2.4" fill="currentColor"/><path d="M15 25c4-3 14-3 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><strong id="weapon-name">烬光法杖</strong><span>法杖 · 右手</span></div>
+      </div>
+    </aside>
+
     <footer class="hud-bottom">
+      <div class="hotbar-wrap" aria-label="快捷道具栏">
+        <p id="hotbar-label" class="hotbar-label">快捷道具 · 空</p>
+        <div id="hotbar" class="hotbar" role="list">
+          <button type="button" class="hotbar-slot" data-slot="0" aria-label="快捷栏 1"><span class="slot-key">1</span><span class="slot-content"></span></button>
+          <button type="button" class="hotbar-slot" data-slot="1" aria-label="快捷栏 2"><span class="slot-key">2</span><span class="slot-content"></span></button>
+          <button type="button" class="hotbar-slot" data-slot="2" aria-label="快捷栏 3"><span class="slot-key">3</span><span class="slot-content"></span></button>
+          <button type="button" class="hotbar-slot" data-slot="3" aria-label="快捷栏 4"><span class="slot-key">4</span><span class="slot-content"></span></button>
+        </div>
+      </div>
       <div class="controls-hint">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
         <span><kbd>Shift</kbd> 奔跑</span>
         <span>鼠标拖动 / <kbd>←</kbd><kbd>→</kbd> 视角</span>
-        <span>点击 拾取 / 开门</span>
+        <span><kbd>Z</kbd> 第一/第三人称</span>
+        <span>点击 拾取 / 开门 / 宝箱</span>
         <span><kbd>E</kbd> 交互</span>
         <span><kbd>F</kbd> 余烬法术</span>
+        <span><kbd>1</kbd>–<kbd>4</kbd> 道具</span>
+        <span><kbd>B</kbd> 背包</span>
         <span><kbd>Esc</kbd> 暂停</span>
       </div>
       <p class="perf-note">WebGL 实时渲染 · 计算在本机完成</p>
     </footer>
+
+    <div id="backpack" class="overlay menu-overlay backpack-overlay" hidden>
+      <div class="menu-card backpack-card">
+        <p class="eyebrow">INVENTORY</p>
+        <h2>行囊</h2>
+        <p class="backpack-hint">点击背包道具放入当前选中的快捷栏；按 <kbd>B</kbd> 或 <kbd>Esc</kbd> 返回游戏。</p>
+        <div class="backpack-columns">
+          <section class="backpack-section">
+            <h3>快捷道具栏</h3>
+            <div id="backpack-hotbar" class="backpack-grid"></div>
+          </section>
+          <section class="backpack-section">
+            <h3>背包</h3>
+            <div id="backpack-items" class="backpack-grid"></div>
+          </section>
+        </div>
+        <div class="menu-actions">
+          <button type="button" id="backpack-close" class="btn primary">返回游戏</button>
+        </div>
+      </div>
+    </div>
 
     <div id="crosshair" class="crosshair" aria-hidden="true"></div>
 

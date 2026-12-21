@@ -4,14 +4,102 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="达妮娅 PVE 大逃杀迷宫：游戏开始界面：点击“开始游戏”进入灰幕回廊 · 余烬试炼。">
+  <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、角色预览、设置与开发者说明。">
   <title>灰幕回廊 · 开始</title>
   <link rel="stylesheet" href="start.css">
 </head>
 <body>
   <main id="start-screen" aria-label="游戏开始界面">
-    <button id="start-button" type="button">开始游戏</button>
+    <section class="start-panel">
+      <p class="start-kicker">THE ASHEN LABYRINTH</p>
+      <h1 class="start-title">灰幕回廊</h1>
+      <p class="start-subtitle">余烬试炼 · 扩域版</p>
+      <nav class="start-menu" aria-label="主菜单">
+        <button id="start-button" class="menu-item menu-primary" type="button"><span class="menu-index">01</span><span class="menu-label">开始游戏</span><span class="menu-arrow">→</span></button>
+        <button id="preview-button" class="menu-item" type="button"><span class="menu-index">02</span><span class="menu-label">角色预览</span><span class="menu-arrow">→</span></button>
+        <button id="settings-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
+        <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
+      </nav>
+      <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。</p>
+    </section>
+    <div class="start-edge" aria-hidden="true"></div>
   </main>
+
+  <div id="settings-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop" data-close="settings-modal"></div>
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close="settings-modal" aria-label="关闭设置">×</button>
+      <p class="modal-kicker">SETTINGS</p>
+      <h2 id="settings-title">设置</h2>
+      <p class="modal-lead">保存后在新一局或重新进入游戏时生效。</p>
+      <div class="settings-list">
+        <label class="setting-row" for="setting-view">
+          <span><strong>默认视角</strong><small>进入游戏时的视角；局内也可以按 Z 切换。</small></span>
+          <select id="setting-view">
+            <option value="third">第三人称跟随</option>
+            <option value="first">第一人称</option>
+          </select>
+        </label>
+        <label class="setting-row" for="setting-sensitivity">
+          <span><strong>鼠标视角灵敏度</strong><small><span id="sensitivity-value">1.00</span>×</small></span>
+          <input id="setting-sensitivity" type="range" min="0.5" max="2" step="0.05" value="1">
+        </label>
+        <label class="setting-row" for="setting-quality">
+          <span><strong>画质</strong><small>自动会按帧耗时降低像素比；高画质固定更高像素比；均衡优先帧率。</small></span>
+          <select id="setting-quality">
+            <option value="auto">自动（推荐）</option>
+            <option value="high">高画质</option>
+            <option value="balanced">均衡</option>
+          </select>
+        </label>
+      </div>
+      <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="settings-reset" class="btn ghost" type="button">恢复默认</button>
+        <button id="settings-done" class="btn primary" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="devnotes-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="devnotes-title">
+    <div class="modal-backdrop" data-close="devnotes-modal"></div>
+    <div class="modal-card devnotes-card">
+      <button class="modal-close" type="button" data-close="devnotes-modal" aria-label="关闭开发者说明">×</button>
+      <p class="modal-kicker">DEVELOPER NOTES</p>
+      <h2 id="devnotes-title">开发者说明</h2>
+      <div class="devnotes-content">
+        <p><strong>项目：</strong>灰幕回廊 · 余烬试炼（扩域版）——浏览器 WebGL 3D 小游戏。当前版本已接入 Z 视角切换、扩宽迷宫与加高墙体、宝箱与“白眼”道具、四格快捷栏、角色预览与贴图涂抹等系统。</p>
+        <h3>操作</h3>
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；鼠标拖动或方向键转动视角。</li>
+          <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 暂停。</li>
+          <li>点击核心、门或宝箱：屏幕射线拾取；<kbd>E</kbd> 交互最近的开关、宝箱或撤离门。</li>
+          <li><kbd>F</kbd> 余烬法术；<kbd>1</kbd>–<kbd>4</kbd> 切换快捷道具；<kbd>B</kbd> 打开行囊。</li>
+        </ul>
+        <h3>图形学实现</h3>
+        <ul>
+          <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 法杖法术轨迹；<strong>Ch8</strong> 2048² 阴影贴图；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
+          <li>天空光与房间环境反射用 RoomEnvironment 生成 PMREM；所有渲染、蒙皮、粒子与曲线计算均在本机浏览器 GPU/CPU 完成。</li>
+        </ul>
+        <h3>素材与许可</h3>
+        <ul>
+          <li>Dania 角色为 Tripo 生成、在 Blender 中修订的《鸣潮》达妮娅同人模型，仅课程非商业使用。</li>
+          <li>角色预览加入 Three.js 示例机器人 <strong>RobotExpressive</strong>（模型 Tomás Laulhé，修改 Don McCurdy，<strong>CC0 1.0</strong>）；Three.js 为 MIT License。</li>
+          <li>灰幕回廊迷宫、界面与脚本为本项目自制 / 程序化生成。</li>
+        </ul>
+        <h3>已知待办</h3>
+        <ul>
+          <li>角色预览中的贴图涂抹是预览内的颜色覆盖，不写回原始模型；右键拖动旋转视角、左键涂抹。</li>
+          <li>“白眼”暂为收集品，使用效果与背包扩容待后续设计。</li>
+          <li>环境写实度、墙壁随机纹理、藤蔓和挂壁火炬仍在持续精修。</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <a class="btn ghost" href="https://github.com/qiqi0287/ashen-labyrinth" target="_blank" rel="noreferrer">项目仓库</a>
+        <button id="devnotes-done" class="btn primary" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
 
   <script src="start.js"></script>
 </body>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="灰幕回廊角色预览：达妮娅与示例机器人，支持选中预览与贴图涂装。">
+  <title>角色预览 · 灰幕回廊</title>
+  <link rel="stylesheet" href="./characters.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="char-app" class="char-app">
+    <header class="char-top">
+      <a class="char-back" href="../">← 返回开始界面</a>
+      <div class="char-title"><span>角色预览</span><small>CHARACTER PREVIEW</small></div>
+      <p id="char-top-hint" class="char-top-hint">单击头像选择角色 · 双击头像进入角色界面</p>
+    </header>
+
+    <main class="char-main">
+      <aside class="char-sidebar">
+        <div id="character-list-panel" class="side-panel">
+          <p class="eyebrow">SELECT CHARACTER</p>
+          <h2>选择角色</h2>
+          <div id="avatar-list" class="avatar-list">
+            <button class="avatar-card" type="button" data-character="dania" aria-pressed="false">
+              <span class="avatar-frame">
+                <img id="avatar-dania" alt="达妮娅头像" hidden>
+                <span class="avatar-fallback" id="avatar-dania-fallback">D</span>
+              </span>
+              <span class="avatar-meta">
+                <strong>达妮娅</strong>
+                <small>Dania · Tripo v3 LOD3</small>
+                <em>双击进入角色界面</em>
+              </span>
+            </button>
+            <button class="avatar-card" type="button" data-character="robot" aria-pressed="false">
+              <span class="avatar-frame">
+                <img id="avatar-robot" alt="示例机器人头像" hidden>
+                <span class="avatar-fallback" id="avatar-robot-fallback">R</span>
+              </span>
+              <span class="avatar-meta">
+                <strong>示例机器人</strong>
+                <small>RobotExpressive · CC0</small>
+                <em>双击进入角色界面</em>
+              </span>
+            </button>
+          </div>
+          <p class="side-note">单击头像切换右侧预览；双击头像进入角色界面后，可以选择颜色并在角色任意部位涂抹。</p>
+        </div>
+
+        <div id="custom-panel" class="side-panel custom-panel" hidden>
+          <p class="eyebrow">CHARACTER STUDIO</p>
+          <h2 id="custom-name">达妮娅</h2>
+          <p class="custom-sub">角色界面 · 贴图涂装</p>
+          <p class="side-note">选择颜色后在角色表面左键涂抹；颜色会写入表面贴图。涂装只保留在当前预览，不写回原始模型。</p>
+          <div class="palette-block">
+            <span class="palette-title">预设颜色</span>
+            <div id="palette-presets" class="palette-presets"></div>
+          </div>
+          <label class="color-picker-row" for="paint-color"><span>自定义颜色</span><input id="paint-color" type="color" value="#ff9960"></label>
+          <label class="brush-row" for="brush-size"><span>笔刷大小</span><input id="brush-size" type="range" min="8" max="80" value="28"><output id="brush-size-out">28</output></label>
+          <div class="brush-tool"><span id="brush-preview" class="brush-preview" aria-hidden="true"></span><span id="brush-readout">左键涂抹 · 右键拖动旋转视角 · 滚轮缩放</span></div>
+          <div class="custom-actions">
+            <button id="reset-paint" class="btn ghost" type="button">还原原始贴图</button>
+            <button id="exit-custom" class="btn primary" type="button">返回角色列表</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="char-stage" aria-label="角色三维预览">
+        <div id="char-canvas-wrap" class="char-canvas-wrap"></div>
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-label">
+          <span id="preview-name">达妮娅</span>
+          <small id="preview-sub">Dania · Tripo v3 LOD3</small>
+        </div>
+        <div id="char-loading" class="char-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p id="char-loading-text">正在加载角色模型…</p>
+        </div>
+        <div id="char-error" class="char-error" hidden></div>
+        <p id="stage-hint" class="stage-hint">拖动旋转视角 · 滚轮缩放</p>
+      </section>
+    </main>
+  </div>
+  <div id="char-toast" class="char-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./characters.js"></script>
+</body>
+</html>
