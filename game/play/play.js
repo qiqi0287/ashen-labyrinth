@@ -4,13 +4,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { setupEnvironment, updateEnvironment } from './environment.js';
 
 /* 灰幕回廊 · 余烬试炼
- * 浏览器端 WebGL 小游戏：Dania LOD3 角色 + DaniaMaze_v2 迷宫。
+ * 浏览器端 WebGL 小游戏：Dania v4 HQ 角色 + DaniaMaze_v2 迷宫。
  * 所有三维渲染（阴影、蒙皮、粒子等）都在运行游戏的这台主机上计算，不依赖服务器渲染。
  */
 
 const MAZE_GLB_URL = new URL('../../tools/dania-maze/DaniaMaze_v2.glb', import.meta.url).href;
 const LAYOUT_URL = new URL('../../tools/dania-maze/data/maze_layout_v2.json', import.meta.url).href;
-const HERO_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v3_LOD3.glb', import.meta.url).href;
+const HERO_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_HQ.glb', import.meta.url).href;
 
 // v3 gameplay world: the authored v2 maze is scaled 2x on X/Z and 1.4x on Y in-game.
 // Corridors therefore keep a 5.5m clear width (2x of v2), walls become ~5m high,
@@ -454,10 +454,10 @@ async function loadAssets() {
     refresh('加载灰幕回廊 · 扩域 · ' + Math.round(mazeProgress * 100) + '%');
   });
   mazeProgress = 1;
-  refresh('迷宫就绪 · 正在加载达妮娅 LOD3…');
+  refresh('迷宫就绪 · 正在加载达妮娅 v4…');
   const hero = await loadGlb(HERO_GLB_URL, (fraction) => {
     heroProgress = fraction;
-    refresh('加载达妮娅 LOD3 · ' + Math.round(heroProgress * 100) + '%');
+    refresh('加载达妮娅 v4 · ' + Math.round(heroProgress * 100) + '%');
   });
   heroProgress = 1;
   setLoaderProgress(1, '完成');

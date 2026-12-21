@@ -5,9 +5,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const CHARACTERS = {
   dania: {
     name: '达妮娅',
-    sub: 'Dania · Tripo v3 LOD3',
+    sub: 'Dania · Tripo v4 HQ · 5 部位',
     fallback: 'D',
-    url: new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v3_LOD3.glb', import.meta.url).href,
+    url: new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_HQ.glb', import.meta.url).href,
   },
   robot: {
     name: '示例机器人',
@@ -19,6 +19,9 @@ const CHARACTERS = {
 const PALETTE = ['#ff9960', '#ffd36e', '#e9c1cd', '#9ad7ff', '#9be59a', '#c9b3ff', '#ffffff', '#1b1f28', '#b43a3a', '#5b3a2a'];
 const PAINT_SIZE = 1024;
 const THUMB_SIZE = 256;
+const BRUSH_MIN = 6;
+const BRUSH_MAX = 120;
+const HISTORY_LIMIT = 24;
 
 const app = document.getElementById('char-app');
 const els = {
@@ -41,6 +44,13 @@ const els = {
   brushInput: document.getElementById('brush-size'),
   brushOutput: document.getElementById('brush-size-out'),
   brushPreview: document.getElementById('brush-preview'),
+  toolBrush: document.getElementById('tool-brush'),
+  toolEraser: document.getElementById('tool-eraser'),
+  undoPaint: document.getElementById('undo-paint'),
+  redoPaint: document.getElementById('redo-paint'),
+  partReadout: document.getElementById('part-readout'),
+  brushCursor: document.getElementById('brush-cursor'),
+  stage: document.querySelector('.char-stage'),
   resetPaint: document.getElementById('reset-paint'),
   exitCustom: document.getElementById('exit-custom'),
   avatars: {
@@ -64,6 +74,11 @@ const state = {
   lastOrbitTime: 0,
   paintColor: '#ff9960',
   brushSize: 28,
+  tool: 'brush',
+  stroke: null,
+  lastHoverAt: 0,
+  lastHoverPick: null,
+  animationPaused: false,
   raycaster: new THREE.Raycaster(),
   pointer: new THREE.Vector2(),
   orbit: {
@@ -95,6 +110,8 @@ for (const id of Object.keys(CHARACTERS)) {
     mixer: null,
     idle: null,
     records: new Map(),
+    history: { undo: [], redo: [] },
+    paintMaps: new Map(),
   };
 }
 
@@ -202,16 +219,43 @@ function ensureUvs(mesh) {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
 }
 
-function makePaintRecord(mesh, material, index) {
+function inferPart(mesh) {
+  const userData = mesh.userData || {};
+  if (userData.paint_label || userData.paint_group) {
+    return { group: userData.paint_group || mesh.name || 'part', label: userData.paint_label || mesh.name || '部件' };
+  }
+  const raw = (mesh.name || '').split('.')[0];
+  const rules = [
+    [/head/i, '头部'], [/torso/i, '躯干'], [/shoulder/i, '肩部'], [/upperarm/i, '上臂'], [/lowerarm/i, '前臂'],
+    [/arm/i, '手臂'], [/hand/i, '手部'], [/lowerleg/i, '小腿'], [/leg/i, '腿部'], [/foot/i, '脚部'],
+    [/hair/i, '头发'], [/face/i, '面部五官'], [/body/i, '身体'], [/cloth/i, '衣服'], [/weapon/i, '法杖'], [/staff/i, '法杖'],
+  ];
+  for (const [re, label] of rules) if (re.test(raw)) return { group: raw || 'part', label };
+  return { group: raw || 'part', label: raw || '部件' };
+}
+
+function makePaintRecord(mesh, material, index, part) {
   return {
     mesh,
     index,
+    key: mesh.uuid + ':' + index,
+    partGroup: part.group,
+    partLabel: part.label,
+    meshName: mesh.name || '',
+    materialName: material.name || '',
     material,
     originalMap: material.map || null,
     originalColor: material.color ? material.color.clone() : new THREE.Color(0xffffff),
+    baseCanvas: null,
+    baseCtx: null,
+    overlayCanvas: null,
+    overlayCtx: null,
+    compositeCanvas: null,
+    compositeCtx: null,
     canvas: null,
     ctx: null,
     texture: null,
+    lastMapping: null,
   };
 }
 
@@ -227,13 +271,14 @@ function setupCharacter(id, gltf) {
     if (!object.isMesh) return;
     object.frustumCulled = false;
     ensureUvs(object);
+    const part = inferPart(object);
     const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
     const cloned = sourceMaterials.map((src, index) => {
       const mat = src.clone();
       mat.side = THREE.DoubleSide;
       if (mat.map) mat.map.anisotropy = Math.min(8, state.renderer.capabilities.getMaxAnisotropy());
       mat.needsUpdate = true;
-      records.set(object.uuid + ':' + index, makePaintRecord(object, mat, index));
+      records.set(object.uuid + ':' + index, makePaintRecord(object, mat, index, part));
       return mat;
     });
     object.material = Array.isArray(object.material) ? cloned : cloned[0];
@@ -347,6 +392,11 @@ function applyActiveUi(resetCamera) {
   }
   if (els.loading) els.loading.hidden = true;
   if (resetCamera) fitCamera(c);
+  if (!state.customizing) {
+    hideBrushCursor();
+    setPartReadout(null);
+  }
+  syncHistoryUi();
 }
 
 function selectCharacter(id) {
@@ -367,27 +417,34 @@ function enterCustomize(id) {
     return;
   }
   state.customizing = true;
+  state.tool = 'brush';
+  state.stroke = null;
+  state.lastPaint = null;
   els.listPanel.hidden = true;
   els.customPanel.hidden = false;
   app.classList.add('is-painting');
-  els.topHint.textContent = '左键涂抹上色 · 右键拖动旋转视角 · 滚轮缩放';
-  els.stageHint.textContent = '左键把颜色涂到角色表面 · 右键拖动旋转 · 滚轮缩放';
+  els.topHint.textContent = '左键上色/擦除 · 右键拖动旋转视角 · 滚轮缩放';
   c.root.visible = true;
   fitCamera(c);
   state.orbit.yaw = 0;
   state.orbit.pitch = 0.06;
-  state.lastPaint = null;
   state.lastOrbitTime = performance.now();
+  setPartReadout(null);
+  hideBrushCursor();
   syncPaintUi();
-  if (els.brushPreview) els.brushPreview.style.background = state.paintColor;
+  syncHistoryUi();
+  applyToolHints();
 }
 
 function exitCustomize() {
   if (!state.customizing) return;
+  finishStroke();
   state.customizing = false;
   state.pointerMode = null;
   state.pointerId = null;
   state.lastPaint = null;
+  hideBrushCursor();
+  setPartReadout(null);
   app.classList.remove('is-painting');
   els.listPanel.hidden = false;
   els.customPanel.hidden = true;
@@ -404,6 +461,7 @@ function startOrbit(event) {
   state.lastY = event.clientY;
   state.lastOrbitTime = performance.now();
   state.renderer.domElement.classList.add('orbiting');
+  hideBrushCursor();
   try { state.renderer.domElement.setPointerCapture(event.pointerId); } catch {}
 }
 
@@ -427,92 +485,359 @@ function raycastCharacterAt(clientX, clientY) {
   return null;
 }
 
-function ensurePaintSurface(rec) {
-  if (rec.texture) return;
-  const size = PAINT_SIZE;
+function makeCanvas(size) {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  return canvas;
+}
+
+function ensurePaintSurface(rec) {
+  if (rec.texture) return;
+  const size = PAINT_SIZE;
+  const baseCanvas = makeCanvas(size);
+  const baseCtx = baseCanvas.getContext('2d');
   let drewMap = false;
   if (rec.originalMap && rec.originalMap.image) {
     try {
-      ctx.drawImage(rec.originalMap.image, 0, 0, size, size);
+      baseCtx.drawImage(rec.originalMap.image, 0, 0, size, size);
       drewMap = true;
     } catch {
       drewMap = false;
     }
   }
   if (!drewMap) {
-    ctx.fillStyle = '#' + rec.originalColor.getHexString();
-    ctx.fillRect(0, 0, size, size);
+    baseCtx.fillStyle = '#' + rec.originalColor.getHexString();
+    baseCtx.fillRect(0, 0, size, size);
   } else if (!isWhite(rec.originalColor)) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = '#' + rec.originalColor.getHexString();
-    ctx.fillRect(0, 0, size, size);
-    ctx.restore();
+    baseCtx.save();
+    baseCtx.globalCompositeOperation = 'multiply';
+    baseCtx.fillStyle = '#' + rec.originalColor.getHexString();
+    baseCtx.fillRect(0, 0, size, size);
+    baseCtx.restore();
   }
-  const texture = new THREE.CanvasTexture(canvas);
+  const overlayCanvas = makeCanvas(size);
+  const overlayCtx = overlayCanvas.getContext('2d');
+  const compositeCanvas = makeCanvas(size);
+  const compositeCtx = compositeCanvas.getContext('2d');
+  compositeCtx.drawImage(baseCanvas, 0, 0);
+  const texture = new THREE.CanvasTexture(compositeCanvas);
   texture.flipY = false;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(4, state.renderer.capabilities.getMaxAnisotropy());
   rec.material.map = texture;
   if (rec.material.color) rec.material.color.set(0xffffff);
   rec.material.needsUpdate = true;
-  rec.canvas = canvas;
-  rec.ctx = ctx;
+  rec.baseCanvas = baseCanvas;
+  rec.baseCtx = baseCtx;
+  rec.overlayCanvas = overlayCanvas;
+  rec.overlayCtx = overlayCtx;
+  rec.compositeCanvas = compositeCanvas;
+  rec.compositeCtx = compositeCtx;
+  rec.canvas = compositeCanvas;
+  rec.ctx = compositeCtx;
   rec.texture = texture;
+  rec.lastMapping = null;
 }
 
-function paintBrush(rec, u, v, radiusScale) {
-  ensurePaintSurface(rec);
-  if (!rec.ctx || !rec.canvas) return;
-  const x = clamp01(u) * rec.canvas.width;
-  const y = clamp01(v) * rec.canvas.height;
-  const radius = state.brushSize * (rec.canvas.width / 1024) * (radiusScale || 1);
-  if (radius <= 0) return;
-  const rgb = hexToRgb(state.paintColor);
-  const color = rgb.r + ',' + rgb.g + ',' + rgb.b;
-  const gradient = rec.ctx.createRadialGradient(x, y, radius * 0.55, x, y, radius);
-  gradient.addColorStop(0, 'rgba(' + color + ',1)');
-  gradient.addColorStop(0.74, 'rgba(' + color + ',0.93)');
-  gradient.addColorStop(1, 'rgba(' + color + ',0)');
-  rec.ctx.globalCompositeOperation = 'source-over';
-  rec.ctx.fillStyle = gradient;
-  rec.ctx.beginPath();
-  rec.ctx.arc(x, y, radius, 0, Math.PI * 2);
-  rec.ctx.fill();
+function updateCompositeRect(rec, rect) {
+  if (!rec.texture || !rec.compositeCtx) return;
+  const W = rec.compositeCanvas.width;
+  const H = rec.compositeCanvas.height;
+  const x = Math.max(0, Math.floor(rect.x));
+  const y = Math.max(0, Math.floor(rect.y));
+  const w = Math.min(W - x, Math.ceil(rect.w));
+  const h = Math.min(H - y, Math.ceil(rect.h));
+  if (w <= 0 || h <= 0) return;
+  const ctx = rec.compositeCtx;
+  ctx.clearRect(x, y, w, h);
+  ctx.drawImage(rec.baseCanvas, x, y, w, h, x, y, w, h);
+  ctx.drawImage(rec.overlayCanvas, x, y, w, h, x, y, w, h);
   rec.texture.needsUpdate = true;
 }
 
-function paintFromHit(pick) {
-  if (!pick) return;
+function unionRectPx(a, b) {
+  const x0 = Math.min(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  const x1 = Math.max(a.x + a.w, b.x + b.w);
+  const y1 = Math.max(a.y + a.h, b.y + b.h);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function clampRectPx(rect, width, height) {
+  const x0 = Math.max(0, Math.floor(rect.x));
+  const y0 = Math.max(0, Math.floor(rect.y));
+  const x1 = Math.min(width, Math.ceil(rect.x + rect.w));
+  const y1 = Math.min(height, Math.ceil(rect.y + rect.h));
+  if (x1 <= x0 || y1 <= y0) return null;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function getBrushMap(pick) {
   const rec = pick.rec;
+  const mesh = rec.mesh;
+  const geometry = mesh.geometry;
+  const uvAttr = geometry && geometry.attributes ? geometry.attributes.uv : null;
+  const face = pick.hit && pick.hit.face;
+  const canvasRect = state.renderer.domElement.getBoundingClientRect();
+  const fallback = () => {
+    if (rec.lastMapping) return rec.lastMapping;
+    const scale = PAINT_SIZE / Math.max(1, Math.min(canvasRect.width, canvasRect.height));
+    return { a: scale, b: 0, c: 0, d: scale };
+  };
+  if (!uvAttr || !face || !mesh.getVertexPosition) return fallback();
+  try {
+    const ids = [face.a, face.b, face.c];
+    const screen = [];
+    const uvs = [];
+    const v = new THREE.Vector3();
+    for (const id of ids) {
+      mesh.getVertexPosition(id, v);
+      v.applyMatrix4(mesh.matrixWorld).project(state.camera);
+      screen.push({ x: v.x * canvasRect.width / 2, y: -v.y * canvasRect.height / 2 });
+      uvs.push({ x: uvAttr.getX(id), y: uvAttr.getY(id) });
+    }
+    const du1 = uvs[1].x - uvs[0].x;
+    const dv1 = uvs[1].y - uvs[0].y;
+    const du2 = uvs[2].x - uvs[0].x;
+    const dv2 = uvs[2].y - uvs[0].y;
+    const e1x = screen[1].x - screen[0].x;
+    const e1y = screen[1].y - screen[0].y;
+    const e2x = screen[2].x - screen[0].x;
+    const e2y = screen[2].y - screen[0].y;
+    const detE = e1x * e2y - e2x * e1y;
+    if (!Number.isFinite(detE) || Math.abs(detE) < 0.02) return fallback();
+    const invE00 = e2y / detE;
+    const invE01 = -e2x / detE;
+    const invE10 = -e1y / detE;
+    const invE11 = e1x / detE;
+    const m00 = du1 * invE00 + du2 * invE10;
+    const m01 = du1 * invE01 + du2 * invE11;
+    const m10 = dv1 * invE00 + dv2 * invE10;
+    const m11 = dv1 * invE01 + dv2 * invE11;
+    const map = { a: PAINT_SIZE * m00, b: PAINT_SIZE * m10, c: PAINT_SIZE * m01, d: PAINT_SIZE * m11 };
+    const sx = Math.hypot(map.a, map.c);
+    const sy = Math.hypot(map.b, map.d);
+    if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < 0.01 || sy < 0.01 || sx > 200 || sy > 200) return fallback();
+    rec.lastMapping = map;
+    return map;
+  } catch (error) {
+    return fallback();
+  }
+}
+
+function getStrokeTouch(rec) {
+  if (!state.stroke) state.stroke = { touches: new Map() };
+  let touch = state.stroke.touches.get(rec);
+  if (!touch) {
+    touch = { rec, rect: null, before: null };
+    state.stroke.touches.set(rec, touch);
+  }
+  return touch;
+}
+
+function expandTouchBefore(touch, rect) {
+  const overlayCtx = touch.rec.overlayCtx;
+  if (!overlayCtx) return rect;
+  let union = rect;
+  if (touch.rect) union = unionRectPx(touch.rect, rect);
+  if (touch.rect && touch.rect.x === union.x && touch.rect.y === union.y && touch.rect.w === union.w && touch.rect.h === union.h) return union;
+  const next = new ImageData(union.w, union.h);
+  try {
+    next.data.set(overlayCtx.getImageData(union.x, union.y, union.w, union.h).data);
+  } catch (error) {
+    return union;
+  }
+  if (touch.before && touch.rect) {
+    const prev = touch.before;
+    const dx = touch.rect.x - union.x;
+    const dy = touch.rect.y - union.y;
+    const rowBytes = touch.rect.w * 4;
+    for (let row = 0; row < touch.rect.h; row++) {
+      const srcStart = row * rowBytes;
+      const dstStart = ((dy + row) * union.w + dx) * 4;
+      next.data.set(prev.data.subarray(srcStart, srcStart + rowBytes), dstStart);
+    }
+  }
+  touch.rect = union;
+  touch.before = next;
+  return union;
+}
+
+function stampBrush(rec, uv, map) {
+  if (!rec.overlayCtx || !rec.overlayCanvas) return;
+  const W = rec.overlayCanvas.width;
+  const H = rec.overlayCanvas.height;
+  const cx = clamp01(uv.x) * W;
+  const cy = clamp01(uv.y) * H;
+  const R = Math.max(1, state.brushSize * 0.5);
+  const ex = Math.hypot(map.a, map.c) * R;
+  const ey = Math.hypot(map.b, map.d) * R;
+  if (!Number.isFinite(ex) || !Number.isFinite(ey) || ex <= 0 || ey <= 0) return;
+  const rect = clampRectPx({ x: cx - ex - 2, y: cy - ey - 2, w: ex * 2 + 4, h: ey * 2 + 4 }, W, H);
+  if (!rect) return;
+  const touch = getStrokeTouch(rec);
+  expandTouchBefore(touch, rect);
+  const ctx = rec.overlayCtx;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.transform(map.a, map.b, map.c, map.d, 0, 0);
+  if (state.tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    const erase = ctx.createRadialGradient(0, 0, R * 0.55, 0, 0, R);
+    erase.addColorStop(0, 'rgba(0,0,0,1)');
+    erase.addColorStop(0.74, 'rgba(0,0,0,0.93)');
+    erase.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = erase;
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    const rgb = hexToRgb(state.paintColor);
+    const color = rgb.r + ',' + rgb.g + ',' + rgb.b;
+    const brush = ctx.createRadialGradient(0, 0, R * 0.55, 0, 0, R);
+    brush.addColorStop(0, 'rgba(' + color + ',1)');
+    brush.addColorStop(0.74, 'rgba(' + color + ',0.93)');
+    brush.addColorStop(1, 'rgba(' + color + ',0)');
+    ctx.fillStyle = brush;
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  updateCompositeRect(rec, rect);
+}
+
+function beginStroke() {
+  state.stroke = { touches: new Map() };
+  state.lastPaint = null;
+}
+
+function paintFromHit(pick, clientX, clientY) {
+  if (!pick || !pick.rec || !pick.hit || !pick.hit.uv) return false;
+  const rec = pick.rec;
+  if (state.tool === 'eraser' && !rec.overlayCanvas) {
+    setPartReadout(rec);
+    return false;
+  }
+  ensurePaintSurface(rec);
   const uv = pick.hit.uv;
-  if (!uv) return;
-  if (state.lastPaint && state.lastPaint.rec === rec) {
-    const from = state.lastPaint;
-    const radius = state.brushSize * (rec.canvas ? rec.canvas.width : PAINT_SIZE) / 1024;
-    const canvasSize = rec.canvas ? rec.canvas.width : PAINT_SIZE;
-    const dx = (uv.x - from.u) * canvasSize;
-    const dy = (uv.y - from.v) * canvasSize;
-    const distance = Math.hypot(dx, dy);
-    const steps = Math.max(1, Math.ceil(distance / Math.max(1.5, radius * 0.38)));
+  const map = getBrushMap(pick);
+  const radius = Math.max(1, state.brushSize * 0.5);
+  const last = state.lastPaint;
+  if (last && last.rec === rec) {
+    const distance = Math.hypot(clientX - last.x, clientY - last.y);
+    const steps = Math.max(1, Math.min(180, Math.ceil(distance / Math.max(1.25, radius * 0.35))));
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
-      paintBrush(rec, from.u + (uv.x - from.u) * t, from.v + (uv.y - from.v) * t, 0.92);
+      stampBrush(rec, { x: last.u + (uv.x - last.u) * t, y: last.v + (uv.y - last.v) * t }, map);
     }
   } else {
-    paintBrush(rec, uv.x, uv.y, 1);
+    stampBrush(rec, uv, map);
   }
-  state.lastPaint = { rec, u: uv.x, v: uv.y };
+  state.lastPaint = { rec, u: uv.x, v: uv.y, x: clientX, y: clientY };
+  setPartReadout(rec);
+  return true;
+}
+
+function finishStroke() {
+  const stroke = state.stroke;
+  state.stroke = null;
+  if (!stroke) return;
+  const c = state.characters[state.activeId];
+  if (!c || !c.history) return;
+  const changes = [];
+  for (const [rec, touch] of stroke.touches) {
+    if (!touch.rect || !rec.overlayCtx) continue;
+    let after;
+    try {
+      after = rec.overlayCtx.getImageData(touch.rect.x, touch.rect.y, touch.rect.w, touch.rect.h).data;
+    } catch (error) {
+      continue;
+    }
+    const beforeData = touch.before ? touch.before.data : null;
+    if (!beforeData) continue;
+    let changed = false;
+    for (let i = 0; i < after.length; i += 4) {
+      if (after[i] !== beforeData[i] || after[i + 1] !== beforeData[i + 1] || after[i + 2] !== beforeData[i + 2] || after[i + 3] !== beforeData[i + 3]) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) continue;
+    changes.push({
+      rec,
+      x: touch.rect.x,
+      y: touch.rect.y,
+      w: touch.rect.w,
+      h: touch.rect.h,
+      before: beforeData,
+      after,
+    });
+  }
+  if (!changes.length) {
+    syncHistoryUi();
+    return;
+  }
+  c.history.undo.push(changes);
+  if (c.history.undo.length > HISTORY_LIMIT) c.history.undo.shift();
+  c.history.redo.length = 0;
+  syncHistoryUi();
+}
+
+function applyHistoryPatch(rec, rect, bytes) {
+  if (!rec.overlayCtx) return;
+  try {
+    rec.overlayCtx.putImageData(new ImageData(new Uint8ClampedArray(bytes), rect.w, rect.h), rect.x, rect.y);
+    updateCompositeRect(rec, rect);
+  } catch (error) {}
+}
+
+function undoPaint() {
+  const c = state.characters[state.activeId];
+  if (!c || !c.history || !c.history.undo.length) return false;
+  const action = c.history.undo.pop();
+  for (const change of action) applyHistoryPatch(change.rec, change, change.before);
+  c.history.redo.push(action);
+  state.lastPaint = null;
+  syncHistoryUi();
+  return true;
+}
+
+function redoPaint() {
+  const c = state.characters[state.activeId];
+  if (!c || !c.history || !c.history.redo.length) return false;
+  const action = c.history.redo.pop();
+  for (const change of action) applyHistoryPatch(change.rec, change, change.after);
+  c.history.undo.push(action);
+  state.lastPaint = null;
+  syncHistoryUi();
+  return true;
+}
+
+function syncHistoryUi() {
+  const c = state.characters[state.activeId];
+  const undoCount = c && c.history ? c.history.undo.length : 0;
+  const redoCount = c && c.history ? c.history.redo.length : 0;
+  if (els.undoPaint) {
+    els.undoPaint.disabled = undoCount === 0;
+    els.undoPaint.title = '撤回 (Ctrl+Z)' + (undoCount ? ' · ' + undoCount + ' 步' : '');
+  }
+  if (els.redoPaint) {
+    els.redoPaint.disabled = redoCount === 0;
+    els.redoPaint.title = '恢复 (Ctrl+Y)' + (redoCount ? ' · ' + redoCount + ' 步' : '');
+  }
 }
 
 function resetPaints(id) {
   const c = state.characters[id || state.activeId];
   if (!c) return;
+  state.stroke = null;
+  state.lastPaint = null;
+  if (c.history) {
+    c.history.undo.length = 0;
+    c.history.redo.length = 0;
+  }
   for (const rec of c.records.values()) {
+    rec.lastMapping = null;
     if (!rec.texture) continue;
     rec.material.map = rec.originalMap || null;
     if (rec.material.color && rec.originalColor) rec.material.color.copy(rec.originalColor);
@@ -521,25 +846,116 @@ function resetPaints(id) {
     rec.texture = null;
     rec.canvas = null;
     rec.ctx = null;
+    rec.baseCanvas = null;
+    rec.baseCtx = null;
+    rec.overlayCanvas = null;
+    rec.overlayCtx = null;
+    rec.compositeCanvas = null;
+    rec.compositeCtx = null;
   }
-  state.lastPaint = null;
+  syncPaintUi();
+  syncHistoryUi();
+}
+
+function setPartReadout(rec) {
+  if (els.partReadout) els.partReadout.textContent = rec ? (rec.partLabel || rec.meshName || '部件') : '—';
+  if (els.brushCursor) els.brushCursor.classList.toggle('is-over-part', !!rec);
+}
+
+function hideBrushCursor() {
+  if (els.brushCursor) els.brushCursor.hidden = true;
+}
+
+function updateBrushCursor(event) {
+  if (!els.brushCursor || !els.stage) return;
+  if (!state.customizing || !event || event.pointerType === 'touch') {
+    hideBrushCursor();
+    return;
+  }
+  if (state.pointerMode === 'orbit') {
+    hideBrushCursor();
+    return;
+  }
+  const rect = els.stage.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+    hideBrushCursor();
+    return;
+  }
+  els.brushCursor.hidden = false;
+  els.brushCursor.style.left = x.toFixed(1) + 'px';
+  els.brushCursor.style.top = y.toFixed(1) + 'px';
+  els.brushCursor.style.width = state.brushSize + 'px';
+  els.brushCursor.style.height = state.brushSize + 'px';
+  els.brushCursor.classList.toggle('eraser', state.tool === 'eraser');
+}
+
+function applyToolHints() {
+  if (!state.customizing) return;
+  els.stageHint.textContent = state.tool === 'eraser'
+    ? '橡皮擦只擦除圆心所在部位的涂色 · 右键拖动旋转视角'
+    : '圆圈 = 笔刷粗细；只上色到圆心所在部位 · 右键拖动旋转视角';
 }
 
 function syncPaintUi() {
   if (els.colorInput) els.colorInput.value = state.paintColor;
-  if (els.brushInput) els.brushInput.value = String(state.brushSize);
-  if (els.brushOutput) els.brushOutput.textContent = String(state.brushSize);
+  if (els.brushInput) {
+    els.brushInput.min = String(BRUSH_MIN);
+    els.brushInput.max = String(BRUSH_MAX);
+    els.brushInput.value = String(state.brushSize);
+  }
+  if (els.brushOutput) els.brushOutput.textContent = state.brushSize + ' px';
   if (els.brushPreview) {
     els.brushPreview.style.background = state.paintColor;
-    const size = clamp(0.75 + state.brushSize / 66, 0.85, 1.9);
-    els.brushPreview.style.width = size.toFixed(2) + 'rem';
-    els.brushPreview.style.height = size.toFixed(2) + 'rem';
+    els.brushPreview.style.opacity = state.tool === 'eraser' ? '0.35' : '1';
+  }
+  if (els.brushCursor) {
+    els.brushCursor.style.width = state.brushSize + 'px';
+    els.brushCursor.style.height = state.brushSize + 'px';
+    els.brushCursor.classList.toggle('eraser', state.tool === 'eraser');
+  }
+  if (els.toolBrush) {
+    const active = state.tool === 'brush';
+    els.toolBrush.classList.toggle('is-active', active);
+    els.toolBrush.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+  if (els.toolEraser) {
+    const active = state.tool === 'eraser';
+    els.toolEraser.classList.toggle('is-active', active);
+    els.toolEraser.setAttribute('aria-pressed', active ? 'true' : 'false');
   }
   if (els.palette) {
     for (const swatch of els.palette.querySelectorAll('.palette-swatch')) {
       swatch.classList.toggle('selected', swatch.dataset.color.toLowerCase() === state.paintColor.toLowerCase());
     }
   }
+  syncHistoryUi();
+}
+
+function setTool(tool) {
+  state.tool = tool === 'eraser' ? 'eraser' : 'brush';
+  state.lastPaint = null;
+  syncPaintUi();
+  applyToolHints();
+}
+
+function setBrushSize(value) {
+  const next = Number(value);
+  if (!Number.isFinite(next)) return;
+  state.brushSize = clamp(next, BRUSH_MIN, BRUSH_MAX);
+  syncPaintUi();
+}
+
+function updateHoverPick(event, force) {
+  if (!state.customizing || !event || event.pointerType === 'touch' || state.pointerMode === 'orbit') return null;
+  const now = performance.now();
+  if (!force && now - state.lastHoverAt < 70) return state.lastHoverPick;
+  state.lastHoverAt = now;
+  const pick = raycastCharacterAt(event.clientX, event.clientY);
+  state.lastHoverPick = pick;
+  setPartReadout(pick ? pick.rec : null);
+  return pick;
 }
 
 function setPaintColor(color) {
@@ -653,6 +1069,12 @@ function renderThumbnail(id) {
   }
 }
 
+function isOverStage(clientX, clientY) {
+  if (!els.stage) return false;
+  const rect = els.stage.getBoundingClientRect();
+  return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+}
+
 function onPointerDown(event) {
   const c = state.characters[state.activeId];
   if (!c || !c.loaded) return;
@@ -662,9 +1084,10 @@ function onPointerDown(event) {
     if (pick) {
       state.pointerMode = 'paint';
       state.pointerId = event.pointerId;
-      state.lastPaint = null;
+      beginStroke();
       try { canvas.setPointerCapture(event.pointerId); } catch {}
-      paintFromHit(pick);
+      paintFromHit(pick, event.clientX, event.clientY);
+      updateBrushCursor(event);
       event.preventDefault();
       return;
     }
@@ -676,7 +1099,12 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
-  if (state.pointerMode == null || event.pointerId !== state.pointerId) return;
+  if (state.customizing) updateBrushCursor(event);
+  if (state.pointerId == null) {
+    if (state.customizing) updateHoverPick(event, false);
+    return;
+  }
+  if (event.pointerId !== state.pointerId) return;
   if (state.pointerMode === 'orbit') {
     const dx = event.clientX - state.lastX;
     const dy = event.clientY - state.lastY;
@@ -689,21 +1117,46 @@ function onPointerMove(event) {
     return;
   }
   if (state.pointerMode === 'paint') {
+    if (!isOverStage(event.clientX, event.clientY)) {
+      state.lastPaint = null;
+      setPartReadout(null);
+      event.preventDefault();
+      return;
+    }
     const pick = raycastCharacterAt(event.clientX, event.clientY);
-    if (pick) paintFromHit(pick);
-    else state.lastPaint = null;
+    if (pick) paintFromHit(pick, event.clientX, event.clientY);
+    else {
+      state.lastPaint = null;
+      setPartReadout(null);
+    }
     event.preventDefault();
   }
 }
 
 function onPointerUp(event) {
-  if (event.pointerId !== state.pointerId) return;
+  if (state.pointerId == null || event.pointerId !== state.pointerId) return;
+  const mode = state.pointerMode;
+  if (mode === 'paint') finishStroke();
   state.pointerId = null;
   state.pointerMode = null;
   state.lastPaint = null;
   state.lastOrbitTime = performance.now();
   state.renderer.domElement.classList.remove('orbiting');
   try { state.renderer.domElement.releasePointerCapture(event.pointerId); } catch {}
+  if (state.customizing) {
+    updateBrushCursor(event);
+    updateHoverPick(event, true);
+  } else {
+    hideBrushCursor();
+  }
+}
+
+function onPointerLeave(event) {
+  hideBrushCursor();
+  if (state.pointerMode !== 'paint') {
+    setPartReadout(null);
+    state.lastHoverPick = null;
+  }
 }
 
 function bindUi() {
@@ -720,15 +1173,24 @@ function bindUi() {
     showToast('已还原原始贴图');
   });
   els.colorInput?.addEventListener('input', () => setPaintColor(els.colorInput.value));
-  els.brushInput?.addEventListener('input', () => {
-    const value = Number(els.brushInput.value);
-    if (Number.isFinite(value)) state.brushSize = clamp(value, 8, 80);
-    syncPaintUi();
-  });
+  els.toolBrush?.addEventListener('click', () => setTool('brush'));
+  els.toolEraser?.addEventListener('click', () => setTool('eraser'));
+  els.undoPaint?.addEventListener('click', () => { undoPaint(); });
+  els.redoPaint?.addEventListener('click', () => { redoPaint(); });
+  els.brushInput?.addEventListener('input', () => setBrushSize(els.brushInput.value));
   window.addEventListener('keydown', (event) => {
     if (event.code === 'Escape' && state.customizing) {
       event.preventDefault();
       exitCustomize();
+      return;
+    }
+    if (!state.customizing) return;
+    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyZ') {
+      event.preventDefault();
+      if (event.shiftKey) redoPaint(); else undoPaint();
+    } else if ((event.ctrlKey || event.metaKey) && event.code === 'KeyY') {
+      event.preventDefault();
+      redoPaint();
     }
   });
 
@@ -737,6 +1199,12 @@ function bindUi() {
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('pointerleave', onPointerLeave);
+  canvas.addEventListener('pointerenter', (event) => {
+    if (!state.customizing) return;
+    updateBrushCursor(event);
+    updateHoverPick(event, true);
+  });
   canvas.addEventListener('lostpointercapture', (event) => {
     if (event.pointerId === state.pointerId) onPointerUp(event);
   });
@@ -761,10 +1229,13 @@ function bindUi() {
     }
   });
   window.addEventListener('blur', () => {
+    finishStroke();
     state.pointerMode = null;
     state.pointerId = null;
     state.lastPaint = null;
+    hideBrushCursor();
     state.renderer?.domElement.classList.remove('orbiting');
+    applyToolHints();
   });
 }
 
@@ -774,9 +1245,11 @@ function animate(now) {
   const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
   const c = state.characters[state.activeId];
-  for (const key of Object.keys(state.characters)) {
-    const ch = state.characters[key];
-    if (ch.mixer && ch.loaded) ch.mixer.update(dt);
+  if (!state.animationPaused) {
+    for (const key of Object.keys(state.characters)) {
+      const ch = state.characters[key];
+      if (ch.mixer && ch.loaded) ch.mixer.update(dt);
+    }
   }
   if (!state.customizing && c && c.loaded && state.pointerMode == null && now - state.lastOrbitTime > 2200) {
     state.orbit.yaw += dt * 0.11;
@@ -817,12 +1290,64 @@ window.__characters = {
   enterCustomize,
   exitCustomize,
   resetPaint: () => resetPaints(state.activeId),
+  setPaused(paused) { state.animationPaused = !!paused; return state.animationPaused; },
+  setTool,
+  setBrushSize,
+  undo: undoPaint,
+  redo: redoPaint,
   paintAt(clientX, clientY) {
     if (!state.customizing) return false;
     const pick = raycastCharacterAt(clientX, clientY);
     if (!pick) return false;
-    paintFromHit(pick);
+    beginStroke();
+    paintFromHit(pick, clientX, clientY);
+    finishStroke();
     return true;
+  },
+  pickAt(clientX, clientY) {
+    const pick = raycastCharacterAt(clientX, clientY);
+    if (!pick || !pick.rec) return null;
+    const rec = pick.rec;
+    return {
+      partLabel: rec.partLabel,
+      partGroup: rec.partGroup,
+      meshName: rec.meshName,
+      materialName: rec.materialName,
+      materialIndex: rec.index,
+      uv: pick.hit && pick.hit.uv ? [pick.hit.uv.x, pick.hit.uv.y] : null,
+    };
+  },
+  records() {
+    const c = state.characters[state.activeId];
+    if (!c) return [];
+    return Array.from(c.records.values()).map((rec) => ({
+      key: rec.key,
+      partLabel: rec.partLabel,
+      partGroup: rec.partGroup,
+      meshName: rec.meshName,
+      materialName: rec.materialName,
+      materialIndex: rec.index,
+      hasTexture: !!rec.texture,
+      hasOverlay: !!rec.overlayCanvas,
+    }));
+  },
+  sampleAt(clientX, clientY) {
+    const pick = raycastCharacterAt(clientX, clientY);
+    if (!pick || !pick.rec || !pick.hit || !pick.hit.uv) return null;
+    const rec = pick.rec;
+    const px = clamp(Math.floor(pick.hit.uv.x * PAINT_SIZE), 0, PAINT_SIZE - 1);
+    const py = clamp(Math.floor(pick.hit.uv.y * PAINT_SIZE), 0, PAINT_SIZE - 1);
+    const overlay = rec.overlayCtx ? Array.from(rec.overlayCtx.getImageData(px, py, 1, 1).data) : [0, 0, 0, 0];
+    const composite = rec.compositeCtx ? Array.from(rec.compositeCtx.getImageData(px, py, 1, 1).data) : null;
+    return {
+      partLabel: rec.partLabel,
+      partGroup: rec.partGroup,
+      meshName: rec.meshName,
+      materialName: rec.materialName,
+      uv: [pick.hit.uv.x, pick.hit.uv.y],
+      overlay,
+      composite,
+    };
   },
   get activeId() { return state.activeId; },
   get customizing() { return state.customizing; },
@@ -835,8 +1360,15 @@ window.__characters = {
       loaded: !!c?.loaded,
       paintColor: state.paintColor,
       brushSize: state.brushSize,
+      tool: state.tool,
+      animationPaused: state.animationPaused,
+      undoDepth: c && c.history ? c.history.undo.length : 0,
+      redoDepth: c && c.history ? c.history.redo.length : 0,
       paintedMaterials: c ? Array.from(c.records.values()).filter((rec) => !!rec.texture).length : 0,
       canvasCount: c ? Array.from(c.records.values()).filter((rec) => !!rec.canvas).length : 0,
+      partReadout: els.partReadout ? els.partReadout.textContent : null,
+      cursorHidden: els.brushCursor ? els.brushCursor.hidden : null,
+      cursorSize: els.brushCursor ? els.brushCursor.style.width : null,
     };
   },
   getCharacterMeta(id) { return CHARACTERS[id] || null; },

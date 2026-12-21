@@ -1,0 +1,249 @@
+{
+  "generated_at": "2026-12-21 23:08:56",
+  "source_blend": "DaniaTripo_Rigged_v3.blend",
+  "source_lod": "LOD0-level geometry (higher detail than the previous web LOD3)",
+  "split_rule": "Head_LOD0 connected islands labelled Hair vs Face using high-poly HAIR_region transfer (nearest-surface) + island majority",
+  "holes": {
+    "hair": {
+      "part": "hair",
+      "loops_before": 312,
+      "filled_loops": 1,
+      "loops_after": 311,
+      "fills": [
+        {
+          "edges": 6,
+          "perimeter": 0.01583,
+          "faces": 1,
+          "center": [
+            -0.447,
+            0.184,
+            0.968
+          ]
+        }
+      ],
+      "tris": 64480
+    },
+    "face": {
+      "part": "face",
+      "loops_before": 36,
+      "filled_loops": 0,
+      "loops_after": 36,
+      "fills": [],
+      "tris": 5524
+    },
+    "body": {
+      "part": "body",
+      "loops_before": 38,
+      "filled_loops": 0,
+      "loops_after": 38,
+      "fills": [],
+      "tris": 9999
+    },
+    "clothes": {
+      "part": "clothes",
+      "loops_before": 449,
+      "filled_loops": 2,
+      "loops_after": 447,
+      "fills": [
+        {
+          "edges": 3,
+          "perimeter": 0.0187,
+          "faces": 1,
+          "center": [
+            -0.438,
+            -0.363,
+            0.797
+          ]
+        },
+        {
+          "edges": 3,
+          "perimeter": 0.01157,
+          "faces": 1,
+          "center": [
+            -0.432,
+            -0.356,
+            0.788
+          ]
+        }
+      ],
+      "tris": 55001
+    },
+    "weapon": {
+      "part": "weapon",
+      "loops_before": 28,
+      "filled_loops": 0,
+      "loops_after": 28,
+      "fills": [],
+      "tris": 4999
+    }
+  },
+  "weights": {
+    "hair": {
+      "verts": 48136,
+      "max_influences": 4,
+      "unweighted": 0,
+      "min_weight_sum": 1.0,
+      "max_weight_sum": 1.0
+    },
+    "face": {
+      "verts": 4168,
+      "max_influences": 4,
+      "unweighted": 0,
+      "min_weight_sum": 1.0,
+      "max_weight_sum": 1.0
+    },
+    "body": {
+      "verts": 6182,
+      "max_influences": 4,
+      "unweighted": 0,
+      "min_weight_sum": 1.0,
+      "max_weight_sum": 1.0
+    },
+    "clothes": {
+      "verts": 43214,
+      "max_influences": 4,
+      "unweighted": 0,
+      "min_weight_sum": 1.0,
+      "max_weight_sum": 1.0
+    },
+    "weapon": {
+      "verts": 3570,
+      "max_influences": 1,
+      "unweighted": 0,
+      "min_weight_sum": 1.0,
+      "max_weight_sum": 1.0
+    }
+  },
+  "glb": {
+    "path": "export/DaniaTripo_Game_v4_HQ.glb",
+    "bytes": 22290800,
+    "meshes": [
+      {
+        "name": "SM_DaniaTripo_Body_v4_Mesh",
+        "primitives": 1,
+        "tris": 9999,
+        "verts": 6186,
+        "materials": [
+          "tripo_material_97d859ab-deec-4cce-892c-887e229998fb"
+        ],
+        "attrs": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0",
+          "JOINTS_0",
+          "WEIGHTS_0"
+        ]
+      },
+      {
+        "name": "SM_DaniaTripo_Clothes_v4_Mesh",
+        "primitives": 1,
+        "tris": 55001,
+        "verts": 43245,
+        "materials": [
+          "tripo_material_97d859ab-deec-4cce-892c-887e229998fb"
+        ],
+        "attrs": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0",
+          "JOINTS_0",
+          "WEIGHTS_0"
+        ]
+      },
+      {
+        "name": "SM_DaniaTripo_Face_v4_Mesh",
+        "primitives": 1,
+        "tris": 5524,
+        "verts": 4170,
+        "materials": [
+          "tripo_material_97d859ab-deec-4cce-892c-887e229998fb"
+        ],
+        "attrs": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0",
+          "JOINTS_0",
+          "WEIGHTS_0"
+        ]
+      },
+      {
+        "name": "SM_DaniaTripo_Hair_v4_Mesh",
+        "primitives": 1,
+        "tris": 64479,
+        "verts": 48146,
+        "materials": [
+          "tripo_material_97d859ab-deec-4cce-892c-887e229998fb"
+        ],
+        "attrs": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0",
+          "JOINTS_0",
+          "WEIGHTS_0"
+        ]
+      },
+      {
+        "name": "SM_DaniaTripo_Weapon_v4_Mesh",
+        "primitives": 1,
+        "tris": 4999,
+        "verts": 3635,
+        "materials": [
+          "tripo_material_97d859ab-deec-4cce-892c-887e229998fb"
+        ],
+        "attrs": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0",
+          "JOINTS_0",
+          "WEIGHTS_0"
+        ]
+      }
+    ],
+    "joints": 118,
+    "socket_joints": [
+      "socket_interact_L",
+      "socket_interact_R",
+      "socket_weapon_L",
+      "socket_weapon_R",
+      "socket_weapon_back",
+      "socket_weapon_hip_L"
+    ],
+    "has_ik": false,
+    "animations": [
+      {
+        "name": "AN_Dania_Cast",
+        "duration": 1.5,
+        "channels": 354
+      },
+      {
+        "name": "AN_Dania_Idle",
+        "duration": 3,
+        "channels": 354
+      },
+      {
+        "name": "AN_Dania_Run",
+        "duration": 0.666667,
+        "channels": 354
+      },
+      {
+        "name": "AN_Dania_StaffAttack",
+        "duration": 1.2,
+        "channels": 354
+      },
+      {
+        "name": "AN_Dania_Walk",
+        "duration": 1,
+        "channels": 354
+      }
+    ],
+    "materials": [
+      {
+        "name": "tripo_material_97d859ab-deec-4cce-892c-887e229998fb",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "images": 3,
+    "skins": 1
+  }
+}
