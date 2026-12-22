@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-22 10:34:49",
+  "blend": "D:/软件工程设计/3D-Game-TermProject/tools/character-base\\AshenCharacterBase_v1.blend",
+  "glb": "D:/软件工程设计/3D-Game-TermProject/tools/character-base\\AshenCharacterBase_v1.glb",
+  "glb_bytes": 391236,
+  "bones": [
+    "root",
+    "hips",
+    "spine_01",
+    "spine_02",
+    "chest",
+    "neck",
+    "head",
+    "L_clavicle",
+    "L_upperarm",
+    "L_lowerarm",
+    "L_hand",
+    "R_clavicle",
+    "R_upperarm",
+    "R_lowerarm",
+    "R_hand",
+    "L_thigh",
+    "L_shin",
+    "L_foot",
+    "L_toe",
+    "R_thigh",
+    "R_shin",
+    "R_foot",
+    "R_toe"
+  ],
+  "bone_count": 23,
+  "actions": [
+    {
+      "name": "AN_Base_Idle",
+      "duration": 3,
+      "channels": 69
+    },
+    {
+      "name": "AN_Base_Run",
+      "duration": 0.666667,
+      "channels": 69
+    },
+    {
+      "name": "AN_Base_Walk",
+      "duration": 1,
+      "channels": 69
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_AshenBaseMannequin_Mesh",
+      "prims": 3,
+      "tris": 7124
+    }
+  ],
+  "vertex_groups": [
+    "hips",
+    "spine_01",
+    "spine_02",
+    "chest",
+    "neck",
+    "head",
+    "L_upperarm",
+    "L_clavicle",
+    "L_lowerarm",
+    "L_hand",
+    "R_upperarm",
+    "R_clavicle",
+    "R_lowerarm",
+    "R_hand",
+    "L_thigh",
+    "L_shin",
+    "L_foot",
+    "L_toe",
+    "R_thigh",
+    "R_shin",
+    "R_foot",
+    "R_toe"
+  ],
+  "preview_visible": false,
+  "facing": "Blender -Y; glTF +Z after Y-up conversion",
+  "notes": "Generic 23-bone A-pose base; Idle/Walk/Run only; no textures; opt-in script to bind future characters."
+}

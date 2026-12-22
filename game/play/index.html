@@ -31,6 +31,14 @@
     </div>
   </div>
 
+  <div id="lock-veil" class="lock-veil" hidden role="dialog" aria-label="鼠标锁定">
+    <div class="lock-veil-card">
+      <span class="lock-mouse" aria-hidden="true"><svg viewBox="0 0 32 44"><rect x="4" y="3" width="24" height="38" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v13M4 16h24" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="7" width="4" height="8" rx="2" fill="currentColor"/></svg></span>
+      <strong>点击画面锁定鼠标</strong>
+      <span>锁定后移动鼠标即可转动视角</span>
+    </div>
+  </div>
+
   <div id="hud" class="hud" hidden>
     <header class="hud-top">
       <div class="hud-card objective-card">
@@ -49,8 +57,15 @@
       </div>
     </header>
 
-    <div id="prompt" class="prompt" role="status" aria-live="polite" hidden></div>
+    <div id="prompt" class="prompt aim-prompt" role="status" aria-live="polite" hidden>
+      <span id="prompt-text"></span>
+      <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> 余烬法术</span>
+    </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="xray-status" class="xray-status" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>
+      <span>白眼 · 透视 <b id="xray-time">30</b>s</span>
+    </div>
 
     <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
       <span class="weapon-kicker">当前武器</span>
@@ -59,6 +74,12 @@
         <div><strong id="weapon-name">烬光法杖</strong><span>法杖 · 右手</span></div>
       </div>
     </aside>
+
+    <button type="button" id="backpack-toggle" class="backpack-toggle" aria-label="打开行囊" title="打开行囊（B / Alt + 点击）">
+      <span id="backpack-toggle-badge" class="backpack-toggle-badge">0 / 12</span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 17V13a9 9 0 0 1 18 0v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M9 18h30l2.5 22a3 3 0 0 1-3 3.3h-29A3 3 0 0 1 6.5 40L9 18Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 27h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span class="backpack-toggle-label">行囊 <kbd>B</kbd></span>
+    </button>
 
     <footer class="hud-bottom">
       <div class="hotbar-wrap" aria-label="快捷道具栏">
@@ -70,18 +91,6 @@
           <button type="button" class="hotbar-slot" data-slot="3" aria-label="快捷栏 4"><span class="slot-key">4</span><span class="slot-content"></span></button>
         </div>
       </div>
-      <div class="controls-hint">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
-        <span><kbd>Shift</kbd> 奔跑</span>
-        <span>鼠标拖动 / <kbd>←</kbd><kbd>→</kbd> 视角</span>
-        <span><kbd>Z</kbd> 第一/第三人称</span>
-        <span>点击 拾取 / 开门 / 宝箱</span>
-        <span><kbd>E</kbd> 交互</span>
-        <span><kbd>F</kbd> 余烬法术</span>
-        <span><kbd>1</kbd>–<kbd>4</kbd> 道具</span>
-        <span><kbd>B</kbd> 背包</span>
-        <span><kbd>Esc</kbd> 暂停</span>
-      </div>
       <p class="perf-note">WebGL 实时渲染 · 计算在本机完成</p>
     </footer>
 
@@ -89,17 +98,15 @@
       <div class="menu-card backpack-card">
         <p class="eyebrow">INVENTORY</p>
         <h2>行囊</h2>
-        <p class="backpack-hint">点击背包道具放入当前选中的快捷栏；按 <kbd>B</kbd> 或 <kbd>Esc</kbd> 返回游戏。</p>
-        <div class="backpack-columns">
-          <section class="backpack-section">
-            <h3>快捷道具栏</h3>
-            <div id="backpack-hotbar" class="backpack-grid"></div>
-          </section>
-          <section class="backpack-section">
-            <h3>背包</h3>
-            <div id="backpack-items" class="backpack-grid"></div>
-          </section>
-        </div>
+        <p class="backpack-hint">快捷栏若满，新道具会自动放进背包。点击背包中的一格，将该道具移入当前选中的快捷栏；按 <kbd>B</kbd>、<kbd>Esc</kbd> 或点击下方“返回游戏”。</p>
+        <section class="backpack-section">
+          <h3>快捷道具栏 <small>1–4 选择 · R 使用</small></h3>
+          <div id="backpack-hotbar" class="backpack-grid bag-hotbar-grid"></div>
+        </section>
+        <section class="backpack-section">
+          <h3>背包 <small>3 × 4 · 同类道具可堆叠</small></h3>
+          <div id="backpack-items" class="backpack-grid bag-grid"></div>
+        </section>
         <div class="menu-actions">
           <button type="button" id="backpack-close" class="btn primary">返回游戏</button>
         </div>
@@ -108,15 +115,87 @@
 
     <div id="crosshair" class="crosshair" aria-hidden="true"></div>
 
-    <div id="pause" class="overlay menu-overlay" hidden>
-      <div class="menu-card">
-        <p class="eyebrow">PAUSED</p>
-        <h2>长廊暂时静默</h2>
-        <p>达妮娅停在原地。准备好后继续向余烬深处前进。</p>
-        <div class="menu-actions">
-          <button type="button" id="resume-button" class="btn primary">继续探索</button>
-          <a class="btn ghost" href="../">返回开始界面</a>
-        </div>
+    <div id="pause" class="overlay menu-overlay pause-overlay" hidden>
+      <div class="pause-shell">
+        <aside class="pause-sidebar">
+          <p class="eyebrow">PAUSED</p>
+          <h2>长廊静默</h2>
+          <p class="pause-note">准备继续向余烬深处前进。</p>
+          <nav class="pause-tabs" aria-label="暂停菜单">
+            <button type="button" class="pause-tab" data-pause-tab="settings">设置</button>
+            <button type="button" class="pause-tab" data-pause-tab="controls">操作</button>
+            <button type="button" class="pause-tab" data-pause-tab="display">画面</button>
+            <button type="button" class="pause-tab" data-pause-tab="guide">玩法介绍</button>
+          </nav>
+          <div class="pause-actions">
+            <button type="button" id="resume-button" class="btn primary">继续探索</button>
+            <a class="btn ghost" href="../">返回开始界面</a>
+          </div>
+        </aside>
+        <section class="pause-main">
+          <div class="pause-pane" data-pause-pane="settings">
+            <h3>设置</h3>
+            <label class="pause-setting" for="pause-sensitivity">
+              <span><strong>鼠标视角灵敏度</strong><small><b id="pause-sensitivity-value">1.00</b>×</small></span>
+              <input id="pause-sensitivity" type="range" min="0.5" max="2" step="0.05" value="1">
+            </label>
+            <label class="pause-setting" for="pause-default-view">
+              <span><strong>默认视角</strong><small>进入游戏时的视角，局内也可以按 Z 切换。</small></span>
+              <select id="pause-default-view">
+                <option value="third">第三人称跟随</option>
+                <option value="first">第一人称</option>
+              </select>
+            </label>
+            <p class="pause-tip">设置会立即保存，并在下次进入游戏时沿用。</p>
+          </div>
+          <div class="pause-pane" data-pause-pane="controls" hidden>
+            <h3>操作</h3>
+            <div class="control-list">
+              <div class="control-row"><span><kbd>鼠标移动</kbd></span><span>转动视角；进入游戏后点击画面锁定鼠标，锁定后无需按住屏幕。</span></div>
+              <div class="control-row"><span><kbd>Alt</kbd> 按住</span><span>暂时显示鼠标光标，松开后重新锁定鼠标。</span></div>
+              <div class="control-row"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div>
+              <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑</span></div>
+              <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；也可以靠近目标按 <kbd>E</kbd>。</span></div>
+              <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱或撤离门交互</span></div>
+              <div class="control-row"><span><kbd>F</kbd></span><span>余烬法术（达妮娅会挥舞法杖）</span></div>
+              <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏中的道具（白眼：30 秒透视）</span></div>
+              <div class="control-row"><span><kbd>1</kbd>–<kbd>4</kbd></span><span>选择快捷栏</span></div>
+              <div class="control-row"><span><kbd>B</kbd> / 行囊图标</span><span>打开或关闭背包</span></div>
+              <div class="control-row"><span><kbd>Z</kbd></span><span>第一 / 第三人称切换</span></div>
+              <div class="control-row"><span><kbd>Esc</kbd></span><span>暂停并打开此菜单</span></div>
+            </div>
+          </div>
+          <div class="pause-pane" data-pause-pane="display" hidden>
+            <h3>画面</h3>
+            <label class="pause-setting" for="pause-window-mode">
+              <span><strong>窗口模式</strong><small>窗口化或全屏；切换会立即请求浏览器切换显示模式。</small></span>
+              <select id="pause-window-mode">
+                <option value="windowed">窗口化</option>
+                <option value="fullscreen">全屏</option>
+              </select>
+            </label>
+            <label class="pause-setting" for="pause-quality">
+              <span><strong>画质</strong><small>自动会按帧耗时降低像素比；高画质固定更高像素比；均衡优先帧率。画质在下次进入游戏时完全生效。</small></span>
+              <select id="pause-quality">
+                <option value="auto">自动（推荐）</option>
+                <option value="high">高画质</option>
+                <option value="balanced">均衡</option>
+              </select>
+            </label>
+            <p class="pause-tip">全屏请求若被浏览器拦截，请点击“继续探索”后再试，或在开始界面设置里切换窗口模式。</p>
+          </div>
+          <div class="pause-pane" data-pause-pane="guide" hidden>
+            <h3>玩法介绍</h3>
+            <p class="guide-lead">在灰幕合拢前找到三枚余烬核心、开启宝箱，并从撤离门离开长廊。</p>
+            <ul class="guide-list">
+              <li><strong>核心与撤离：</strong>靠近核心自动拾取；集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
+              <li><strong>门与房间：</strong>可交互门会阻挡通行，靠近或对准后按 <kbd>E</kbd> 开关；宝箱藏在带门的房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
+              <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透过墙壁看到所有余烬核心、房门、关键建筑与撤离门的光标。</li>
+              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；一格存放一个道具，同类道具堆叠。快捷栏满后新道具自动进入背包，点击右下角行囊图标或按 <kbd>B</kbd> 打开。</li>
+              <li><strong>夜行：</strong>夜色会随离角色距离增加而变暗，墙上的火把会照亮附近区域；记得沿火光辨认道路。</li>
+            </ul>
+          </div>
+        </section>
       </div>
     </div>
 

@@ -508,10 +508,10 @@ function buildTorchFactory(renderer) {
     cone.renderOrder = 1;
     group.add(cone);
 
-    const light = new THREE.PointLight(0xffb35c, 8.0, 11, 2);
+    const light = new THREE.PointLight(0xffb35c, 14.0, 16, 1.8);
     light.position.set(0, 3.16, 0.42);
     group.add(light);
-    return { group, flame, halo, flameMat, haloMat, light, baseIntensity: 8.0, phase: Math.random() * 6.283, cone };
+    return { group, flame, halo, flameMat, haloMat, light, baseIntensity: 14.0, phase: Math.random() * 6.283, cone };
   };
 }
 

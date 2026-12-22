@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { setupEnvironment, updateEnvironment } from './environment.js';
+import { loadCharacterPreset, getSelectedCharacter, characterOverlayKey } from '../characters/presetStore.js';
 
 /* 灰幕回廊 · 余烬试炼
  * 浏览器端 WebGL 小游戏：Dania v4 HQ 角色 + DaniaMaze_v2 迷宫。
@@ -10,7 +11,18 @@ import { setupEnvironment, updateEnvironment } from './environment.js';
 
 const MAZE_GLB_URL = new URL('../../tools/dania-maze/DaniaMaze_v2.glb', import.meta.url).href;
 const LAYOUT_URL = new URL('../../tools/dania-maze/data/maze_layout_v2.json', import.meta.url).href;
-const HERO_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_HQ.glb', import.meta.url).href;
+const DANIA_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb', import.meta.url).href;
+const ROBOT_GLB_URL = new URL('../assets/models/RobotExpressive.glb', import.meta.url).href;
+const PLAYABLE_CHARACTERS = {
+  dania: {
+    id: 'dania', name: '达妮娅', label: 'Dania · v4.1 HQ',
+    url: DANIA_GLB_URL, weapon: true, targetHeight: null,
+  },
+  robot: {
+    id: 'robot', name: '示例机器人', label: 'RobotExpressive · CC0',
+    url: ROBOT_GLB_URL, weapon: false, targetHeight: 1.68,
+  },
+};
 
 // v3 gameplay world: the authored v2 maze is scaled 2x on X/Z and 1.4x on Y in-game.
 // Corridors therefore keep a 5.5m clear width (2x of v2), walls become ~5m high,
@@ -42,28 +54,43 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const SUN_OFFSET = new THREE.Vector3(-30, 52, 24);
 const FIRST_PERSON_EYE = 1.62;
 const SETTINGS_KEY = 'ashen.settings';
-const DEFAULT_SETTINGS = { defaultView: 'third', sensitivity: 1, quality: 'auto' };
+const DEFAULT_SETTINGS = { defaultView: 'third', sensitivity: 1, quality: 'auto', windowMode: 'windowed' };
 function readSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
-  catch { return { ...DEFAULT_SETTINGS }; }
+  try {
+    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+    merged.defaultView = merged.defaultView === 'first' ? 'first' : 'third';
+    merged.quality = ['auto', 'high', 'balanced'].includes(merged.quality) ? merged.quality : 'auto';
+    merged.windowMode = merged.windowMode === 'fullscreen' ? 'fullscreen' : 'windowed';
+    const sens = Number(merged.sensitivity);
+    merged.sensitivity = Number.isFinite(sens) ? clamp(sens, 0.5, 2) : 1;
+    return merged;
+  } catch { return { ...DEFAULT_SETTINGS }; }
 }
 const settings = readSettings();
+const QUERY_FLAGS = new URLSearchParams(location.search);
+const QA_BYPASS_POINTER_LOCK = QUERY_FLAGS.has('qa') || QUERY_FLAGS.has('nolock');
 const ITEMS = {
   white_eye: {
     name: '白眼',
-    description: '异色的瞳片，似乎能看穿灰幕的缝隙。暂无使用效果。',
+    description: '异色的瞳片，能看穿灰幕的缝隙：使用后 30 秒内透视所有余烬核心、房门、关键建筑与撤离门的位置。',
     icon: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
   },
 };
 const CHEST_LOOT = [{ id: 'white_eye', weight: 1, qty: 1 }];
 const CHEST_INTERACT_RANGE = 2.7;
 const CHEST_GLOW_SECONDS = 2.2;
+const HOTBAR_SIZE = 4;
+const BAG_SIZE = 12;
+const STACK_MAX = 99;
+const XRAY_SECONDS = 30;
 const CHEST_DEFS = [
   { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
   { id: 'chest_workshop', name: '匠坊院宝箱', zone: 'workshop_court', pos_m: [35.8, 29.2] },
   { id: 'chest_quench', name: '淬火井院宝箱', zone: 'quench_court', pos_m: [76.4, 58.8] },
   { id: 'chest_muster', name: '堆场院宝箱', zone: 'muster_yard', pos_m: [71.0, 18.0] },
   { id: 'chest_high', name: '高台宝箱', zone: 'muster_yard', pos_m: [68.6, 18.45], elevated: true },
+  { id: 'chest_armory_nw', name: '西北军械室宝箱', zone: 'nw_t2', pos_m: [31.4, 70.2] },
+  { id: 'chest_armory_se', name: '东南军械室宝箱', zone: 'se_t2', pos_m: [64.3, 19.3] },
 ];
 const PLATFORM_CONFIG = {
   center_m: [68.6, 18.45],
@@ -78,7 +105,13 @@ const ui = {
   loaderDetail: $('loader-detail'), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
   objectiveDetail: $('objective-detail'), objectiveDistance: $('objective-distance'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
   shardCounter: $('shard-counter'), weaponName: $('weapon-name'),
-  doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'), toast: $('toast'), pause: $('pause'),
+  doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'),
+  promptText: $('prompt-text'), promptSkill: $('prompt-skill'), toast: $('toast'), pause: $('pause'),
+  lockVeil: $('lock-veil'), xrayStatus: $('xray-status'), xrayTime: $('xray-time'),
+  backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
+  pauseTabs: Array.from(document.querySelectorAll('.pause-tab')), pausePanes: Array.from(document.querySelectorAll('.pause-pane')),
+  pauseSensitivity: $('pause-sensitivity'), pauseSensitivityValue: $('pause-sensitivity-value'),
+  pauseDefaultView: $('pause-default-view'), pauseWindowMode: $('pause-window-mode'), pauseQuality: $('pause-quality'),
   win: $('win'), winTime: $('win-time'), winShards: $('win-shards'), winDoors: $('win-doors'), winScore: $('win-score'),
   winCopy: $('win-copy'), resumeButton: $('resume-button'), replayButton: $('replay-button'),
   lose: $('lose'), loseCopy: $('lose-copy'), loseScore: $('lose-score'), loseShards: $('lose-shards'), loseDoors: $('lose-doors'), retryButton: $('retry-button'),
@@ -95,11 +128,19 @@ const state = {
   cameraSnap: true,
   inventory: Object.create(null),
   hotbar: [null, null, null, null],
+  bag: [null, null, null, null, null, null, null, null, null, null, null, null],
   hotbarSelected: 0,
+  xrayGroup: null,
+  xrayActive: false,
+  xrayUntil: 0,
+  xrayShownSecond: -1,
+  xrayShardMarkers: new Map(),
   chests: [],
   chestById: new Map(),
   solids: [],
   playerGroundY: 0,
+  characterId: 'dania',
+  characterMeta: PLAYABLE_CHARACTERS.dania,
   platform: null,
   score: 0,
   finalScore: 0,
@@ -125,6 +166,13 @@ const state = {
   keys: new Set(),
   dragging: false,
   pointerId: null,
+  pointerLocked: false,
+  pointerLockUnavailable: false,
+  pointerLockPending: false,
+  altCursor: false,
+  suppressLockLoss: false,
+  pauseTab: 'controls',
+  lockErrorNotified: false,
   lastPointerX: 0,
   lastPointerY: 0,
   pointerStartX: 0,
@@ -197,6 +245,217 @@ function setHidden(el, hidden) {
 }
 function angleDelta(from, to) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+/* ---------- settings, fullscreen, pointer lock & HUD menus ---------- */
+const CENTER_NDC = new THREE.Vector2(0, 0);
+function savePlaySettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+}
+function isFullscreenNow() { return !!document.fullscreenElement; }
+function applyPendingFullscreenFromGesture() {
+  if (settings.windowMode !== 'fullscreen' || document.fullscreenElement) return;
+  const root = document.documentElement;
+  if (!root || typeof root.requestFullscreen !== 'function') return;
+  try {
+    const result = root.requestFullscreen();
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+  } catch {}
+}
+async function setWindowMode(mode) {
+  const next = mode === 'fullscreen' ? 'fullscreen' : 'windowed';
+  settings.windowMode = next;
+  savePlaySettings();
+  syncPauseSettingsUi();
+  if (next === 'fullscreen') {
+    if (!document.documentElement.requestFullscreen) {
+      settings.windowMode = 'windowed'; savePlaySettings(); syncPauseSettingsUi();
+      showToast('当前浏览器不支持全屏请求，已保持窗口化', 2600);
+      return false;
+    }
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      return true;
+    } catch {
+      settings.windowMode = 'windowed'; savePlaySettings(); syncPauseSettingsUi();
+      showToast('浏览器未允许全屏，请再次切换或在开始界面设置', 2600);
+      return false;
+    }
+  }
+  if (document.fullscreenElement) {
+    try { await document.exitFullscreen(); } catch {}
+  }
+  return true;
+}
+function syncPauseSettingsUi() {
+  if (ui.pauseSensitivity) ui.pauseSensitivity.value = String(settings.sensitivity);
+  if (ui.pauseSensitivityValue) ui.pauseSensitivityValue.textContent = Number(settings.sensitivity).toFixed(2);
+  if (ui.pauseDefaultView) ui.pauseDefaultView.value = settings.defaultView;
+  if (ui.pauseWindowMode) ui.pauseWindowMode.value = settings.windowMode;
+  if (ui.pauseQuality) ui.pauseQuality.value = settings.quality;
+}
+function selectPauseTab(name) {
+  const valid = ['settings', 'controls', 'display', 'guide'];
+  const tab = valid.includes(name) ? name : 'controls';
+  state.pauseTab = tab;
+  for (const btn of ui.pauseTabs || []) {
+    const active = btn.dataset.pauseTab === tab;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  }
+  for (const pane of ui.pausePanes || []) pane.hidden = pane.dataset.pausePane !== tab;
+}
+function bindMenuUi() {
+  for (const btn of ui.pauseTabs || []) btn.addEventListener('click', () => selectPauseTab(btn.dataset.pauseTab));
+  ui.pauseSensitivity?.addEventListener('input', () => {
+    const value = Number(ui.pauseSensitivity.value);
+    settings.sensitivity = Number.isFinite(value) ? clamp(value, 0.5, 2) : 1;
+    if (ui.pauseSensitivityValue) ui.pauseSensitivityValue.textContent = settings.sensitivity.toFixed(2);
+    savePlaySettings();
+  });
+  ui.pauseDefaultView?.addEventListener('change', () => {
+    settings.defaultView = ui.pauseDefaultView.value === 'first' ? 'first' : 'third';
+    savePlaySettings();
+    toggleView(settings.defaultView);
+    syncPauseSettingsUi();
+  });
+  ui.pauseWindowMode?.addEventListener('change', async () => {
+    await setWindowMode(ui.pauseWindowMode.value);
+    syncPauseSettingsUi();
+  });
+  ui.pauseQuality?.addEventListener('change', () => {
+    settings.quality = ['auto', 'high', 'balanced'].includes(ui.pauseQuality.value) ? ui.pauseQuality.value : 'auto';
+    savePlaySettings();
+    showToast('画质已保存 · 下一局完全生效', 1600);
+  });
+  ui.backpackToggle?.addEventListener('click', () => toggleBackpack());
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && settings.windowMode === 'fullscreen') {
+      settings.windowMode = 'windowed';
+      savePlaySettings();
+    }
+    syncPauseSettingsUi();
+  });
+}
+
+function pointerLockSupported() { return typeof state.renderer?.domElement?.requestPointerLock === 'function'; }
+function syncPointerUi() {
+  const supported = pointerLockSupported();
+  const showVeil = state.mode === 'playing' && !state.pointerLocked && !state.altCursor
+    && !state.pointerLockUnavailable && !state.pointerLockPending && supported;
+  if (ui.lockVeil) ui.lockVeil.hidden = !showVeil;
+  document.body.classList.toggle('alt-cursor', state.altCursor);
+}
+function requestPointerLock() {
+  if (state.mode !== 'playing' || state.altCursor) return false;
+  const dom = state.renderer?.domElement;
+  if (!dom) return false;
+  if (document.pointerLockElement === dom) { state.pointerLocked = true; syncPointerUi(); return true; }
+  if (typeof dom.requestPointerLock !== 'function') {
+    state.pointerLockUnavailable = true; syncPointerUi(); return false;
+  }
+  if (state.pointerLockUnavailable) return false;
+  applyPendingFullscreenFromGesture();
+  state.pointerLockPending = true;
+  syncPointerUi();
+  window.setTimeout(() => {
+    if (state.pointerLockPending && !state.pointerLocked) {
+      state.pointerLockPending = false;
+      syncPointerUi();
+    }
+  }, 1500);
+  try {
+    const result = dom.requestPointerLock();
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+    return true;
+  } catch {
+    state.pointerLockPending = false;
+    state.pointerLockUnavailable = true;
+    syncPointerUi();
+    return false;
+  }
+}
+function releasePointerLockForUi() {
+  if (document.pointerLockElement) {
+    state.suppressLockLoss = true;
+    try { document.exitPointerLock(); } catch {}
+  }
+  state.pointerLockPending = false;
+  state.dragging = false;
+  state.pointerId = null;
+  ui.stage?.classList.remove('dragging');
+}
+function setAltCursor(active) {
+  if (active) {
+    if (state.mode !== 'playing') return;
+    state.altCursor = true;
+    if (document.pointerLockElement) {
+      state.suppressLockLoss = true;
+      try { document.exitPointerLock(); } catch {}
+    }
+    state.pointerLocked = false;
+  } else {
+    state.altCursor = false;
+    if (state.mode === 'playing') requestPointerLock();
+  }
+  syncPointerUi();
+}
+function wrapYaw(yaw) { return Math.atan2(Math.sin(yaw), Math.cos(yaw)); }
+function applyLookDelta(dx, dy) {
+  const sens = Number(settings.sensitivity) || 1;
+  state.yaw = wrapYaw(state.yaw - dx * 0.0026 * sens);
+  if (state.viewMode === 'first') {
+    state.fpPitch = clamp(state.fpPitch - dy * 0.0021 * sens, -1.32, 1.32);
+  } else {
+    state.pitch = clamp(state.pitch + dy * 0.0021 * sens, 0.055, 0.92);
+  }
+}
+
+function setAimPrompt(prompt) {
+  if (!ui.prompt) return;
+  state.promptText = prompt.text;
+  if (ui.promptText) {
+    if (ui.promptText.textContent !== prompt.text) ui.promptText.textContent = prompt.text;
+  } else if (ui.prompt.textContent !== prompt.text) {
+    ui.prompt.textContent = prompt.text;
+  }
+  ui.prompt.classList.toggle('locked', !!prompt.locked);
+  if (ui.promptSkill) ui.promptSkill.hidden = prompt.skill === false || !state.actions.attack;
+  ui.prompt.hidden = false;
+}
+function hideAimPrompt() {
+  if (ui.prompt) ui.prompt.hidden = true;
+  state.promptText = '';
+}
+function findAimedTarget() {
+  if (!state.raycaster || !state.camera || !state.pickables || !state.pickables.length) return null;
+  state.camera.updateMatrixWorld();
+  state.raycaster.setFromCamera(CENTER_NDC, state.camera);
+  const hits = state.raycaster.intersectObjects(state.pickables, false);
+  if (!hits.length) return null;
+  const obj = hits[0].object;
+  const shardIndex = obj.userData.ashenShardIndex;
+  if (shardIndex != null) {
+    const shard = state.shards[shardIndex];
+    if (!shard || shard.collected) return null;
+    const dx = state.playerRoot.position.x - shard.position.x;
+    const dz = state.playerRoot.position.z - shard.position.z;
+    const inRange = Math.hypot(dx, dz) <= SHARD_PICK_RANGE;
+    return { type: 'shard', shard, inRange };
+  }
+  const chestId = obj.userData.ashenChestId;
+  if (chestId) {
+    const chest = state.chestById.get(chestId);
+    if (!chest || chest.opened) return null;
+    return { type: 'chest', chest, inRange: chestInRange(chest) };
+  }
+  const doorId = obj.userData.ashenDoorId;
+  if (doorId) {
+    const door = state.doors.get(doorId);
+    if (!door) return null;
+    return { type: 'door', door, inRange: doorInRange(door), prompt: doorPrompt(door) };
+  }
+  return null;
 }
 
 /* ---------- grid collision ---------- */
@@ -373,7 +632,7 @@ function initRenderer() {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.tabIndex = 0;
@@ -382,23 +641,24 @@ function initRenderer() {
   state.renderer = renderer;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x111820);
-  scene.fog = new THREE.Fog(0x111820, 62, 230);
+  scene.background = new THREE.Color(0x04070d);
+  scene.fog = new THREE.FogExp2(0x04070d, 0.015);
   state.scene = scene;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.28;
+  scene.environmentIntensity = 0.1;
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(52, 1, 0.08, 340);
   camera.position.set(9, 3.0, -2.5);
   state.camera = camera;
 
-  const hemi = new THREE.HemisphereLight(0xd9e4ff, 0x433933, 1.15);
+  const hemi = new THREE.HemisphereLight(0x8aa3d8, 0x1c1714, 0.34);
   scene.add(hemi);
+  state.hemi = hemi;
 
-  const sun = new THREE.DirectionalLight(0xffd6b0, 2.35);
+  const sun = new THREE.DirectionalLight(0x9fb7ff, 0.95);
   sun.castShadow = true;
   const shadowSize = settings.quality === 'balanced' ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -409,9 +669,17 @@ function initRenderer() {
   scene.add(sun, sun.target);
   state.sun = sun;
 
-  const fill = new THREE.DirectionalLight(0x92b8ff, 0.42);
+  const fill = new THREE.DirectionalLight(0x6f8bbf, 0.12);
   fill.position.set(20, 35, 40);
   scene.add(fill);
+  state.fill = fill;
+
+  // A short-range lantern around the acting character: near surroundings stay readable,
+  // while far corridors fall into darkness unless a torch or another light source reaches them.
+  const playerLight = new THREE.PointLight(0xffd1a3, 18, 22, 1.6);
+  playerLight.position.set(0, 2, 0);
+  scene.add(playerLight);
+  state.playerLight = playerLight;
 
   window.addEventListener('resize', onResize);
   onResize();
@@ -425,11 +693,16 @@ function positionSun(force = false) {
   state.sun.position.copy(p).add(SUN_OFFSET);
   state.sun.target.position.copy(p);
   state.sun.target.updateMatrixWorld();
+  if (state.playerLight) state.playerLight.position.set(p.x, p.y + 1.75, p.z);
 }
 
 async function loadAssets() {
   const loader = new GLTFLoader();
   let mazeProgress = 0, heroProgress = 0;
+  const selectedId = getSelectedCharacter();
+  const meta = PLAYABLE_CHARACTERS[selectedId] || PLAYABLE_CHARACTERS.dania;
+  state.characterId = meta.id;
+  state.characterMeta = meta;
   const refresh = (detail) => {
     setLoaderProgress(0.04 + mazeProgress * 0.44 + heroProgress * 0.44, detail);
   };
@@ -454,16 +727,15 @@ async function loadAssets() {
     refresh('加载灰幕回廊 · 扩域 · ' + Math.round(mazeProgress * 100) + '%');
   });
   mazeProgress = 1;
-  refresh('迷宫就绪 · 正在加载达妮娅 v4…');
-  const hero = await loadGlb(HERO_GLB_URL, (fraction) => {
+  refresh('迷宫就绪 · 正在加载' + meta.name + '…');
+  const hero = await loadGlb(meta.url, (fraction) => {
     heroProgress = fraction;
-    refresh('加载达妮娅 v4 · ' + Math.round(heroProgress * 100) + '%');
+    refresh('加载' + meta.name + ' · ' + Math.round(heroProgress * 100) + '%');
   });
   heroProgress = 1;
   setLoaderProgress(1, '完成');
-  return { maze, hero };
+  return { maze, hero, characterId: meta.id };
 }
-
 function setupMaze(mazeGltf) {
   const root = mazeGltf.scene;
   root.scale.set(MAZE_SCALE_XZ, MAZE_SCALE_Y, MAZE_SCALE_XZ);
@@ -484,9 +756,13 @@ function setupMaze(mazeGltf) {
   state.mazeScene = root;
 }
 
-function setupHero(heroGltf) {
+async function setupHero(heroGltf, characterId = state.characterId) {
+  const meta = PLAYABLE_CHARACTERS[characterId] || PLAYABLE_CHARACTERS.dania;
+  state.characterId = meta.id;
+  state.characterMeta = meta;
+  state.heroGltf = heroGltf;
   const root = new THREE.Group();
-  root.name = 'DaniaController';
+  root.name = meta.id === 'dania' ? 'DaniaController' : 'RobotController';
   const visual = heroGltf.scene;
   root.add(visual);
   root.position.copy(B(SPAWN_B[0], SPAWN_B[1], 0));
@@ -497,8 +773,12 @@ function setupHero(heroGltf) {
   state.playerVisual = visual;
 
   root.updateMatrixWorld(true);
-  const bbox = new THREE.Box3().setFromObject(visual);
-  if (!bbox.isEmpty() && Math.abs(bbox.min.y) > 0.04) visual.position.y -= bbox.min.y;
+  if (meta.targetHeight) {
+    const rawBox = new THREE.Box3().setFromObject(visual);
+    const rawHeight = rawBox.getSize(new THREE.Vector3()).y;
+    if (rawHeight > 1e-4) visual.scale.multiplyScalar(meta.targetHeight / rawHeight);
+  }
+  root.updateMatrixWorld(true);
   visual.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = true;
@@ -514,6 +794,14 @@ function setupHero(heroGltf) {
     }
   });
 
+  const appliedOverlays = await applyCharacterPreset(visual, meta.id);
+
+  root.updateMatrixWorld(true);
+  let bbox = new THREE.Box3().setFromObject(visual);
+  if (!bbox.isEmpty() && Math.abs(bbox.min.y) > 0.04) visual.position.y -= bbox.min.y;
+  root.updateMatrixWorld(true);
+
+  state.presetOverlaysApplied = appliedOverlays;
   state.mixer = new THREE.AnimationMixer(visual);
   const anims = heroGltf.animations || [];
   const find = (needle) => anims.find((clip) => clip.name.toLowerCase().includes(needle.toLowerCase()));
@@ -521,7 +809,7 @@ function setupHero(heroGltf) {
     idle: find('Idle'),
     walk: find('Walk'),
     run: find('Run'),
-    attack: find('StaffAttack') || find('Cast'),
+    attack: meta.id === 'dania' ? (find('StaffAttack') || find('Cast')) : null,
   };
   for (const [key, clip] of Object.entries(byName)) {
     if (!clip) continue;
@@ -539,9 +827,100 @@ function setupHero(heroGltf) {
     state.actions.idle.reset().play();
     state.locomotion = 'idle';
   }
-  console.info('[ashen] hero clips', anims.map((c) => c.name).join(', '));
+  document.body.classList.toggle('character-robot', meta.id === 'robot');
+  document.body.classList.toggle('character-dania', meta.id === 'dania');
+  console.info('[ashen] hero', meta.id, meta.name, 'overlays', appliedOverlays, 'clips', anims.map((c) => c.name).join(', '));
 }
-
+function waitForImageSource(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('preset overlay image decode failed'));
+    img.src = dataUrl;
+  });
+}
+function ensureCharacterUvs(mesh) {
+  const geometry = mesh.geometry;
+  if (!geometry || geometry.attributes.uv) return;
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  geometry.computeBoundingBox();
+  const bbox = geometry.boundingBox;
+  const height = Math.max(1e-6, bbox.max.y - bbox.min.y);
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    uv[i * 2] = 0.5 + Math.atan2(z, x) / (Math.PI * 2);
+    uv[i * 2 + 1] = 1 - (y - bbox.min.y) / height;
+  }
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+}
+function makePresetCompositeTexture(material, overlayImage) {
+  const SIZE = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = SIZE; canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+  const originalColor = material.color ? material.color.clone() : new THREE.Color(0xffffff);
+  let drewMap = false;
+  if (material.map && material.map.image) {
+    try { ctx.drawImage(material.map.image, 0, 0, SIZE, SIZE); drewMap = true; } catch { drewMap = false; }
+  }
+  if (!drewMap) {
+    ctx.fillStyle = '#' + originalColor.getHexString();
+    ctx.fillRect(0, 0, SIZE, SIZE);
+  } else if (!(originalColor.r > 0.995 && originalColor.g > 0.995 && originalColor.b > 0.995)) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = '#' + originalColor.getHexString();
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.restore();
+  }
+  ctx.drawImage(overlayImage, 0, 0, SIZE, SIZE);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(4, state.renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+async function applyCharacterPreset(root, characterId) {
+  let preset = null;
+  try { preset = await loadCharacterPreset(characterId); } catch (error) { console.warn('[ashen] preset load', error); }
+  if (!preset || !Array.isArray(preset.overlays) || !preset.overlays.length) return 0;
+  const entries = [];
+  for (const overlay of preset.overlays) {
+    if (!overlay || !overlay.dataUrl) continue;
+    try {
+      const image = await waitForImageSource(overlay.dataUrl);
+      const key = overlay.key || characterOverlayKey(overlay.meshName, overlay.materialIndex);
+      entries.push({ key, image });
+    } catch (error) { console.warn('[ashen] overlay decode failed', overlay.key, error); }
+  }
+  if (!entries.length) return 0;
+  const byKey = new Map(entries.map((entry) => [entry.key, entry.image]));
+  let applied = 0;
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    ensureCharacterUvs(mesh);
+    const sourceMats = Array.isArray(mesh.material) ? mesh.material.slice() : [mesh.material];
+    let changed = false;
+    for (let i = 0; i < sourceMats.length; i++) {
+      const source = sourceMats[i];
+      if (!source) continue;
+      const overlayImage = byKey.get(characterOverlayKey(mesh.name, i));
+      if (!overlayImage) continue;
+      const clone = source.clone();
+      clone.map = makePresetCompositeTexture(source, overlayImage);
+      if (clone.color) clone.color.set(0xffffff);
+      clone.needsUpdate = true;
+      sourceMats[i] = clone;
+      changed = true;
+      applied++;
+    }
+    if (changed) mesh.material = Array.isArray(mesh.material) ? sourceMats : sourceMats[0];
+  });
+  if (applied) console.info('[ashen] applied saved overlays', characterId, applied);
+  return applied;
+}
 function updateViewVisuals() {
   if (state.playerVisual) state.playerVisual.visible = state.viewMode !== 'first';
   document.body.classList.toggle('view-first', state.viewMode === 'first');
@@ -947,11 +1326,11 @@ function doorPrompt(door) {
   const rec = door.rec;
   if (rec.group === 'phase3_evac') {
     if (state.shardCount < SHARD_DEFS.length) {
-      return { text: 'E / 点击 · 撤离门被灰幕封锁：还需 ' + (SHARD_DEFS.length - state.shardCount) + ' 枚余烬核心', locked: true };
+      return { text: 'E · 撤离门被灰幕封锁：还需 ' + (SHARD_DEFS.length - state.shardCount) + ' 枚余烬核心', locked: true };
     }
-    return { text: 'E / 点击 · 通过撤离门离开灰幕回廊', locked: false };
+    return { text: 'E · 通过撤离门离开灰幕回廊', locked: false };
   }
-  return { text: 'E / 点击 · ' + (door.open ? '关闭 ' : '开启 ') + rec.name_zh, locked: false };
+  return { text: 'E · ' + (door.open ? '关闭 ' : '开启 ') + rec.name_zh, locked: false };
 }
 
 function nearestShardInPickRange() {
@@ -977,32 +1356,30 @@ function pickInteractionTarget() {
 }
 
 function updatePrompt() {
-  if (state.mode !== 'playing') {
-    ui.prompt.hidden = true;
+  if (state.mode !== 'playing') { hideAimPrompt(); return; }
+  const target = findAimedTarget();
+  if (!target) { hideAimPrompt(); return; }
+  if (target.type === 'chest') {
+    setAimPrompt({
+      text: target.inRange ? 'E · 开启宝箱' : 'E · 靠近宝箱后可用',
+      locked: !target.inRange,
+    });
     return;
   }
-  const target = pickInteractionTarget();
-  if (target) {
-    const prompt = target.type === 'chest'
-      ? { text: 'E / 点击 · 开启宝箱', locked: false }
-      : doorPrompt(target.door);
-    state.promptText = prompt.text;
-    if (ui.prompt.textContent !== prompt.text) ui.prompt.textContent = prompt.text;
-    ui.prompt.classList.toggle('locked', prompt.locked);
-    ui.prompt.hidden = false;
+  if (target.type === 'door') {
+    const prompt = target.prompt || doorPrompt(target.door);
+    const text = !target.inRange && !prompt.locked ? 'E · 靠近门后可用' : prompt.text;
+    setAimPrompt({ text, locked: prompt.locked || !target.inRange });
     return;
   }
-  const shard = nearestShardInPickRange();
-  if (shard) {
-    const text = '点击核心 / 靠近 · 拾取 ' + shard.def.name + '的余烬核心';
-    state.promptText = text;
-    if (ui.prompt.textContent !== text) ui.prompt.textContent = text;
-    ui.prompt.classList.remove('locked');
-    ui.prompt.hidden = false;
+  if (target.type === 'shard') {
+    setAimPrompt({
+      text: target.inRange ? 'E · 拾取 ' + target.shard.def.name + '的余烬核心' : 'E · 靠近后拾取余烬核心',
+      locked: !target.inRange,
+    });
     return;
   }
-  ui.prompt.hidden = true;
-  state.promptText = '';
+  hideAimPrompt();
 }
 
 function interactWithDoor(door) {
@@ -1032,10 +1409,20 @@ function interactWithDoor(door) {
 
 function interact() {
   if (state.mode !== 'playing') return;
+  const aimed = findAimedTarget();
+  if (aimed && aimed.type === 'shard') {
+    if (aimed.inRange) collectShard(aimed.shard);
+    else showToast('距离太远，靠近核心后再拾取');
+    return;
+  }
   const target = pickInteractionTarget();
-  if (!target) return;
-  if (target.type === 'chest') openChest(target.chest);
-  else interactWithDoor(target.door);
+  if (target) {
+    if (target.type === 'chest') openChest(target.chest);
+    else interactWithDoor(target.door);
+    return;
+  }
+  const shard = nearestShardInPickRange();
+  if (shard) collectShard(shard);
 }
 
 /* ---------- objective / shards ---------- */
@@ -1466,7 +1853,7 @@ function updateChests(dt) {
       chest.lootGiven = true;
       const loot = rollChestLoot(chest);
       giveItem(loot.id, loot.qty);
-      showToast('宝箱开启 · 获得 ' + loot.name + ' ×' + loot.qty + '（按 B 打开背包）', 2600);
+      showToast('宝箱开启 · 获得 ' + loot.name + ' ×' + loot.qty + '（按 B 或点击右下角行囊打开背包）', 2600);
     }
   }
 }
@@ -1632,107 +2019,208 @@ function updateObjectiveDistance() {
 }
 
 function itemCount(id) {
-  return Number(state.inventory[id] || 0);
+  let total = 0;
+  for (const slot of [...state.hotbar, ...state.bag]) if (slot && slot.id === id) total += slot.count;
+  return total;
 }
-
+function rebuildInventoryTotals() {
+  const counts = Object.create(null);
+  for (const slot of [...state.hotbar, ...state.bag]) {
+    if (slot && ITEMS[slot.id]) counts[slot.id] = (counts[slot.id] || 0) + slot.count;
+  }
+  state.inventory = counts;
+  return counts;
+}
+function addItemToSlots(slots, id, quantity) {
+  let remaining = Math.max(0, quantity);
+  for (const slot of slots) {
+    if (!remaining) break;
+    if (!slot || slot.id !== id || slot.count >= STACK_MAX) continue;
+    const add = Math.min(remaining, STACK_MAX - slot.count);
+    slot.count += add;
+    remaining -= add;
+  }
+  for (let i = 0; i < slots.length && remaining > 0; i++) {
+    if (slots[i]) continue;
+    const add = Math.min(remaining, STACK_MAX);
+    slots[i] = { id, count: add };
+    remaining -= add;
+  }
+  return remaining;
+}
+function escapeAttr(value) {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function slotButtonMarkup(slot, attrs, keyLabel, selected) {
+  const disabled = attrs.disabled ? ' disabled' : '';
+  const emptyClass = slot ? '' : ' empty';
+  const selectedClass = selected ? ' selected' : '';
+  const buttonAttrs = attrs.dataAttr || '';
+  if (!slot) {
+    return '<button type="button" class="inventory-slot' + emptyClass + selectedClass + '" ' + buttonAttrs + disabled + '><span class="inv-key">' + keyLabel + '</span><span class="inv-empty">空</span></button>';
+  }
+  const item = ITEMS[slot.id];
+  if (!item) return '';
+  const title = item.name + ' ×' + slot.count + ' · ' + item.description;
+  return '<button type="button" class="inventory-slot' + emptyClass + selectedClass + '" ' + buttonAttrs + disabled + ' title="' + escapeAttr(title) + '" aria-label="' + escapeAttr(item.name + ' ×' + slot.count) + '">'
+    + '<span class="inv-key">' + keyLabel + '</span><span class="inv-icon">' + item.icon + '</span><span class="inv-name">' + item.name + '</span><span class="inv-count">×' + slot.count + '</span></button>';
+}
 function renderInventoryUi() {
+  const selectedSlot = state.hotbar[state.hotbarSelected];
   if (ui.hotbarLabel) {
-    const selectedId = state.hotbar[state.hotbarSelected];
-    ui.hotbarLabel.textContent = selectedId ? ITEMS[selectedId].name + ' · 快捷道具' : '快捷道具 · 空';
+    ui.hotbarLabel.textContent = selectedSlot && ITEMS[selectedSlot.id]
+      ? ITEMS[selectedSlot.id].name + ' ×' + selectedSlot.count + ' · R 使用'
+      : '快捷道具 · 空';
   }
   ui.hotbarSlots.forEach((el, index) => {
-    const itemId = state.hotbar[index];
+    const slot = state.hotbar[index];
     el.classList.toggle('selected', index === state.hotbarSelected);
     el.setAttribute('aria-pressed', index === state.hotbarSelected ? 'true' : 'false');
     const content = el.querySelector('.slot-content');
     if (!content) return;
-    if (itemId && ITEMS[itemId]) {
-      content.innerHTML = ITEMS[itemId].icon + '<span class="slot-count">×' + itemCount(itemId) + '</span>';
-      el.title = ITEMS[itemId].name + ' ×' + itemCount(itemId);
+    if (slot && ITEMS[slot.id]) {
+      content.innerHTML = ITEMS[slot.id].icon + '<span class="slot-count">×' + slot.count + '</span>';
+      el.title = ITEMS[slot.id].name + ' ×' + slot.count + ' · 按 R 使用';
     } else {
       content.innerHTML = '<span class="hotbar-empty">空</span>';
       el.title = '';
     }
   });
   if (ui.backpackHotbar) {
-    ui.backpackHotbar.innerHTML = state.hotbar.map((itemId, index) => {
-      const head = '<strong>槽位 ' + (index + 1) + (index === state.hotbarSelected ? ' · 当前' : '') + '</strong>';
-      if (!itemId || !ITEMS[itemId]) return '<div class="backpack-item"><span class="bp-meta">' + head + '<span>空</span></span></div>';
-      return '<div class="backpack-item"><span class="bp-icon">' + ITEMS[itemId].icon + '</span><span class="bp-meta">' + head + '<span>' + ITEMS[itemId].name + ' ×' + itemCount(itemId) + '</span></span></div>';
-    }).join('');
+    ui.backpackHotbar.innerHTML = state.hotbar.map((slot, index) => slotButtonMarkup(
+      slot,
+      { dataAttr: 'data-hotbar-index="' + index + '"' },
+      String(index + 1),
+      index === state.hotbarSelected
+    )).join('');
   }
   if (ui.backpackItems) {
-    const owned = Object.keys(ITEMS).filter((id) => itemCount(id) > 0);
-    if (!owned.length) {
-      ui.backpackItems.innerHTML = '<div class="backpack-empty">背包还是空的。打开宝箱可以找到道具。</div>';
-    } else {
-      ui.backpackItems.innerHTML = owned.map((id) => {
-        const item = ITEMS[id];
-        return '<button type="button" class="backpack-item" data-item="' + id + '"><span class="bp-icon">' + item.icon + '</span><span class="bp-meta"><strong>' + item.name + ' ×' + itemCount(id) + '</strong><span>' + item.description + '</span></span></button>';
-      }).join('');
-      ui.backpackItems.querySelectorAll('button[data-item]').forEach((button) => {
-        button.addEventListener('click', () => assignItemToHotbar(button.dataset.item));
-      });
-    }
+    ui.backpackItems.innerHTML = state.bag.map((slot, index) => slotButtonMarkup(
+      slot,
+      { dataAttr: 'data-bag-index="' + index + '"', disabled: !slot },
+      String(index + 1),
+      false
+    )).join('');
+  }
+  if (ui.backpackToggleBadge) {
+    const used = state.bag.filter(Boolean).length;
+    ui.backpackToggleBadge.textContent = used + ' / ' + BAG_SIZE;
+  }
+  if (ui.backpackToggle) {
+    ui.backpackToggle.setAttribute('aria-expanded', state.mode === 'inventory' ? 'true' : 'false');
   }
 }
-
-function assignItemToHotbar(id) {
-  if (!ITEMS[id] || itemCount(id) <= 0) return;
-  const target = state.hotbarSelected;
-  if (state.hotbar[target] === id) {
-    showToast(ITEMS[id].name + ' 已经在快捷栏 ' + (target + 1), 1400);
-    return;
+function moveBagStackToHotbar(bagIndex) {
+  const bagSlot = state.bag[bagIndex];
+  if (!bagSlot || !ITEMS[bagSlot.id]) return false;
+  const target = state.hotbar[state.hotbarSelected];
+  if (target && target.id !== bagSlot.id) {
+    showToast('请先选择一个空的快捷栏，或选中同类道具格', 2000);
+    return false;
   }
-  const existing = state.hotbar.indexOf(id);
-  state.hotbar[target] = id;
-  if (existing >= 0 && existing !== target) state.hotbar[existing] = null;
-  renderInventoryUi();
-  showToast(ITEMS[id].name + ' → 快捷栏 ' + (target + 1), 1400);
-}
-
-function giveItem(id, quantity = 1) {
-  if (!ITEMS[id]) return false;
-  const before = itemCount(id);
-  state.inventory[id] = before + quantity;
-  if (before === 0 && !state.hotbar.includes(id)) {
-    const free = state.hotbar.indexOf(null);
-    if (free >= 0) state.hotbar[free] = id;
+  if (!target) {
+    state.hotbar[state.hotbarSelected] = bagSlot;
+    state.bag[bagIndex] = null;
+    rebuildInventoryTotals();
+    renderInventoryUi();
+    showToast(ITEMS[bagSlot.id].name + ' ×' + bagSlot.count + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
+    return true;
   }
+  const space = STACK_MAX - target.count;
+  if (space <= 0) { showToast('该快捷栏已堆叠到上限', 1800); return false; }
+  const moved = Math.min(space, bagSlot.count);
+  target.count += moved;
+  bagSlot.count -= moved;
+  if (bagSlot.count <= 0) state.bag[bagIndex] = null;
+  rebuildInventoryTotals();
   renderInventoryUi();
-  showToast('获得道具 · ' + ITEMS[id].name + ' ×' + quantity + '（按 B 打开背包）', 2300);
+  showToast(ITEMS[bagSlot.id].name + ' ×' + moved + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
   return true;
 }
-
+function giveItem(id, quantity = 1) {
+  if (!ITEMS[id] || !(quantity > 0)) return false;
+  let remaining = Math.floor(quantity);
+  remaining = addItemToSlots(state.hotbar, id, remaining);
+  const overflowToBag = remaining;
+  remaining = addItemToSlots(state.bag, id, remaining);
+  const added = Math.floor(quantity) - remaining;
+  rebuildInventoryTotals();
+  renderInventoryUi();
+  if (added <= 0) {
+    showToast('行囊已满，无法再放入 ' + ITEMS[id].name, 2400);
+    return false;
+  }
+  if (overflowToBag > 0 && remaining > 0) {
+    showToast('快捷栏与背包已满，只放入了 ' + ITEMS[id].name + ' ×' + added, 2600);
+  } else if (overflowToBag > 0) {
+    showToast('快捷栏已满 · ' + ITEMS[id].name + ' ×' + (overflowToBag - remaining) + ' 已自动放入背包', 2600);
+  } else {
+    showToast('获得道具 · ' + ITEMS[id].name + ' ×' + added + '（按 B 或点击右下角行囊打开背包）', 2400);
+  }
+  return true;
+}
 function selectHotbar(slot) {
-  if (!Number.isInteger(slot) || slot < 0 || slot > 3) return;
+  if (!Number.isInteger(slot) || slot < 0 || slot >= HOTBAR_SIZE) return;
   state.hotbarSelected = slot;
   renderInventoryUi();
-  const id = state.hotbar[slot];
+  const selected = state.hotbar[slot];
   if (state.mode === 'playing') {
-    showToast(id ? '快捷栏 ' + (slot + 1) + ' · ' + ITEMS[id].name + ' ×' + itemCount(id) : '快捷栏 ' + (slot + 1) + ' 为空', 1300);
+    showToast(selected ? '快捷栏 ' + (slot + 1) + ' · ' + ITEMS[selected.id].name + ' ×' + selected.count : '快捷栏 ' + (slot + 1) + ' 为空', 1300);
   }
+}
+function useSelectedItem() {
+  if (state.mode !== 'playing') return false;
+  const slot = state.hotbar[state.hotbarSelected];
+  if (!slot || !ITEMS[slot.id]) {
+    showToast('当前快捷栏没有可使用道具', 1600);
+    return false;
+  }
+  if (slot.id === 'white_eye') {
+    slot.count -= 1;
+    if (slot.count <= 0) state.hotbar[state.hotbarSelected] = null;
+    rebuildInventoryTotals();
+    renderInventoryUi();
+    activateWhiteEye(XRAY_SECONDS);
+    return true;
+  }
+  showToast(ITEMS[slot.id].name + ' 暂时无法直接使用', 1600);
+  return false;
+}
+function bindInventoryUi() {
+  ui.backpackHotbar?.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-hotbar-index]');
+    if (!button) return;
+    selectHotbar(Number(button.dataset.hotbarIndex));
+  });
+  ui.backpackItems?.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-bag-index]');
+    if (!button || button.disabled) return;
+    moveBagStackToHotbar(Number(button.dataset.bagIndex));
+  });
 }
 
 function openBackpack() {
   if (state.mode !== 'playing') return;
   state.mode = 'inventory';
   state.keys.clear();
-  state.dragging = false;
-  state.pointerId = null;
-  ui.stage.classList.remove('dragging');
-  setHidden(ui.prompt, true);
+  state.altCursor = false;
+  releasePointerLockForUi();
+  hideAimPrompt();
   renderInventoryUi();
   setHidden(ui.backpack, false);
+  syncPointerUi();
   ui.backpackCloseButton?.focus({ preventScroll: true });
 }
 
-function closeBackpack() {
+function closeBackpack(options) {
   if (state.mode !== 'inventory') return;
+  const requestLock = !(options === false || (options && options.requestLock === false));
   setHidden(ui.backpack, true);
   state.mode = 'playing';
   state.lastTime = performance.now();
   state.lastHudUpdate = 0;
+  syncPointerUi();
+  if (requestLock) requestPointerLock();
 }
 
 function toggleBackpack() {
@@ -1759,6 +2247,168 @@ function updateHud() {
   refreshTimerDisplay();
 }
 
+/* ---------- white eye / 30s x-ray ---------- */
+function makeXrayLabelTexture(label, color, shape) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const font = '700 46px "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif';
+  ctx.font = font;
+  const textW = Math.ceil(ctx.measureText(label).width);
+  const width = Math.max(256, textW + 138);
+  const height = 128;
+  canvas.width = width; canvas.height = height;
+  ctx.font = font;
+  ctx.textBaseline = 'middle';
+  const x0 = 5, y0 = 5, w = width - 10, h = height - 10, r = 28;
+  ctx.beginPath();
+  ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r); ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+  ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + w, y0, r); ctx.closePath();
+  ctx.fillStyle = 'rgba(4, 9, 17, 0.86)';
+  ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.shadowColor = color; ctx.shadowBlur = 16; ctx.stroke();
+  ctx.shadowBlur = 0;
+  const cx = 62, cy = height / 2;
+  if (shape === 'diamond') {
+    ctx.beginPath(); ctx.moveTo(cx, cy - 29); ctx.lineTo(cx + 28, cy); ctx.lineTo(cx, cy + 29); ctx.lineTo(cx - 28, cy); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+  } else if (shape === 'door') {
+    ctx.beginPath(); ctx.moveTo(cx - 22, cy + 27); ctx.lineTo(cx - 22, cy - 20); ctx.lineTo(cx + 18, cy - 27); ctx.lineTo(cx + 18, cy + 27); ctx.closePath();
+    ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 6, cy + 4, 5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+  } else if (shape === 'building') {
+    ctx.beginPath(); ctx.moveTo(cx - 28, cy + 26); ctx.lineTo(cx - 28, cy - 8); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 28, cy - 8); ctx.lineTo(cx + 28, cy + 26); ctx.closePath();
+    ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = color; ctx.fillRect(cx - 7, cy + 4, 14, 22);
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 20, cy); ctx.quadraticCurveTo(cx, cy - 16, cx + 20, cy); ctx.quadraticCurveTo(cx, cy + 16, cx - 20, cy); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+  }
+  ctx.fillStyle = '#f8f0e8';
+  ctx.fillText(label, 102, height / 2 + 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return { texture, width, height };
+}
+function setupXrayMarkers() {
+  if (state.xrayGroup) return state.xrayGroup;
+  const group = new THREE.Group();
+  group.name = 'WhiteEyeXrayMarkers';
+  group.visible = false;
+  group.renderOrder = 1000;
+  state.scene.add(group);
+  state.xrayGroup = group;
+  state.xrayShardMarkers = new Map();
+  const palette = { core: '#ffb56f', door: '#9be5ff', evac: '#a7e8c4', building: '#f1b8d1' };
+  const materialCache = new Map();
+  const marker = (label, color, shape, x, y, z, meta) => {
+    const key = label + '|' + color + '|' + shape;
+    let entry = materialCache.get(key);
+    if (!entry) {
+      const data = makeXrayLabelTexture(label, color, shape);
+      const material = new THREE.SpriteMaterial({
+        map: data.texture, transparent: true, depthTest: false, depthWrite: false,
+        toneMapped: false, fog: false, sizeAttenuation: true,
+      });
+      entry = { material, width: data.width, height: data.height };
+      materialCache.set(key, entry);
+    }
+    const sprite = new THREE.Sprite(entry.material);
+    const worldHeight = 1.45;
+    sprite.position.set(x, y, z);
+    sprite.scale.set(worldHeight * entry.width / entry.height, worldHeight, 1);
+    sprite.renderOrder = 1000;
+    sprite.userData.xrayMarker = true;
+    sprite.userData.category = meta && meta.category || 'other';
+    group.add(sprite);
+    return sprite;
+  };
+  let coreMarkers = 0, doorMarkers = 0, evacMarkers = 0, buildingMarkers = 0;
+  for (const shard of state.shards) {
+    const sprite = marker('余烬核心', palette.core, 'diamond', shard.position.x, shard.position.y + 3.1, shard.position.z, { category: 'core' });
+    state.xrayShardMarkers.set(shard.index, sprite);
+    coreMarkers++;
+  }
+  for (const door of state.doors.values()) {
+    const rec = door.rec;
+    const center = (rec.portal && rec.portal.center_m) || (rec.interaction && rec.interaction.center_m);
+    if (!center) continue;
+    const pos = layoutPoint(center);
+    if (rec.group === 'phase3_evac') {
+      marker(rec.name_zh, palette.evac, 'ring', pos.x, (Number(center[2]) || 0) + 2.8, pos.z, { category: 'evac' });
+      evacMarkers++;
+    } else {
+      marker('房门', palette.door, 'door', pos.x, (Number(center[2]) || 0) + 2.3, pos.z, { category: 'door' });
+      doorMarkers++;
+    }
+  }
+  for (const landmark of state.layout.landmarks || []) {
+    if (!landmark.center_m) continue;
+    const pos = layoutPoint(landmark.center_m);
+    marker(landmark.name_zh || '关键建筑', palette.building, 'building', pos.x, 6.8, pos.z, { category: 'building' });
+    buildingMarkers++;
+  }
+  for (const feature of state.layout.room_features || []) {
+    if (!feature.center_m) continue;
+    const pos = layoutPoint(feature.center_m);
+    const y = (Number(feature.height_m) || 4) * MAZE_SCALE_Y + 0.9;
+    marker(feature.name_zh || '关键建筑', palette.building, 'building', pos.x, y, pos.z, { category: 'building' });
+    buildingMarkers++;
+  }
+  state.xrayMarkers = { core: coreMarkers, door: doorMarkers, evac: evacMarkers, building: buildingMarkers, total: group.children.length };
+  console.info('[ashen] white-eye markers', JSON.stringify(state.xrayMarkers));
+  return group;
+}
+function updateXrayHud(force = false) {
+  if (!ui.xrayStatus) return;
+  if (!state.xrayActive) {
+    ui.xrayStatus.hidden = true;
+    state.xrayShownSecond = -1;
+    return;
+  }
+  const remaining = Math.max(0, state.xrayUntil - state.elapsed);
+  const second = Math.ceil(remaining);
+  if (force || second !== state.xrayShownSecond) {
+    state.xrayShownSecond = second;
+    if (ui.xrayTime) ui.xrayTime.textContent = String(second);
+  }
+  ui.xrayStatus.hidden = false;
+}
+function activateWhiteEye(seconds = XRAY_SECONDS) {
+  setupXrayMarkers();
+  state.xrayActive = true;
+  state.xrayUntil = state.elapsed + Math.max(0.1, Number(seconds) || XRAY_SECONDS);
+  state.xrayShownSecond = -1;
+  if (state.xrayGroup) state.xrayGroup.visible = true;
+  for (const [index, sprite] of state.xrayShardMarkers || []) {
+    const shard = state.shards[index];
+    sprite.visible = !!(shard && !shard.collected);
+  }
+  updateXrayHud(true);
+  showToast('白眼生效 · ' + Math.round(Number(seconds) || XRAY_SECONDS) + ' 秒内透视核心、房门、关键建筑与撤离门', 2600);
+}
+function deactivateWhiteEye(announce = false) {
+  if (!state.xrayActive) return;
+  state.xrayActive = false;
+  state.xrayUntil = 0;
+  state.xrayShownSecond = -1;
+  if (state.xrayGroup) state.xrayGroup.visible = false;
+  if (ui.xrayStatus) ui.xrayStatus.hidden = true;
+  if (announce) showToast('白眼效果结束 · 视线恢复正常', 1600);
+}
+function updateXray() {
+  if (!state.xrayActive) return;
+  const remaining = state.xrayUntil - state.elapsed;
+  if (remaining <= 0) { deactivateWhiteEye(true); return; }
+  for (const [index, sprite] of state.xrayShardMarkers || []) {
+    const shard = state.shards[index];
+    if (sprite) sprite.visible = !!(shard && !shard.collected);
+  }
+  updateXrayHud();
+}
+
 /* ---------- win / extraction ---------- */
 function beginExtraction(door) {
   if (state.mode !== 'playing') return;
@@ -1768,8 +2418,10 @@ function beginExtraction(door) {
   state.extractionDoorId = door.rec.id;
   state.extractionTimer = 0;
   state.keys.clear();
+  releasePointerLockForUi();
   setHidden(ui.pause, true);
-  ui.prompt.hidden = true;
+  hideAimPrompt();
+  syncPointerUi();
   showToast('撤离门正在开启 · 穿过灰幕…', 1600);
   if (state.locomotion) {
     const loco = state.actions[state.locomotion];
@@ -1797,7 +2449,9 @@ function showVictory() {
   if (ui.winCopy) {
     ui.winCopy.textContent = (doorRec ? doorRec.name_zh + '在身后合拢。' : '灰幕在身后合拢。') + '余烬的核心仍在长廊里微微发亮。撤离奖励 +' + EXTRACTION_SCORE + '，剩余时间奖励 +' + timeBonus + '。';
   }
-  ui.prompt.hidden = true;
+  releasePointerLockForUi();
+  hideAimPrompt();
+  syncPointerUi();
   setHidden(ui.win, false);
   const replay = ui.replayButton; if (replay) replay.focus({ preventScroll: true });
 }
@@ -1811,7 +2465,9 @@ function triggerLose() {
   state.pointerId = null;
   state.pointerMoved = false;
   ui.stage.classList.remove('dragging');
-  ui.prompt.hidden = true;
+  releasePointerLockForUi();
+  hideAimPrompt();
+  syncPointerUi();
   if (state.locomotion) {
     const loco = state.actions[state.locomotion];
     if (loco) loco.fadeOut(0.2);
@@ -1836,17 +2492,25 @@ function pauseGame() {
   if (state.mode !== 'playing') return;
   state.mode = 'paused';
   state.keys.clear();
+  state.altCursor = false;
   state.dragging = false;
+  releasePointerLockForUi();
   ui.stage.classList.remove('dragging');
+  hideAimPrompt();
+  syncPauseSettingsUi();
+  selectPauseTab(state.pauseTab || 'controls');
+  syncPointerUi();
   setHidden(ui.pause, false);
-  setHidden(ui.prompt, true);
   if (ui.resumeButton) ui.resumeButton.focus({ preventScroll: true });
 }
-function resumeGame() {
+function resumeGame(options) {
   if (state.mode !== 'paused') return;
+  const requestLock = !(options === false || (options && options.requestLock === false));
   state.mode = 'playing';
   setHidden(ui.pause, true);
   state.lastTime = performance.now();
+  syncPointerUi();
+  if (requestLock) requestPointerLock();
 }
 ui.resumeButton?.addEventListener('click', resumeGame);
 ui.replayButton?.addEventListener('click', () => window.location.reload());
@@ -1862,8 +2526,18 @@ function bindInput() {
       if (MOVE_KEYS.has(event.code)) event.preventDefault();
       return;
     }
+    if (event.key === 'Alt') {
+      if (state.mode === 'playing') {
+        event.preventDefault();
+        setAltCursor(true);
+      }
+      return;
+    }
     if (state.mode === 'inventory') {
-      if (event.code === 'Escape' || event.code === 'KeyB') {
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        closeBackpack({ requestLock: false });
+      } else if (event.code === 'KeyB') {
         event.preventDefault();
         closeBackpack();
       }
@@ -1871,7 +2545,7 @@ function bindInput() {
     }
     if (event.code === 'Escape') {
       event.preventDefault();
-      if (state.mode === 'paused') resumeGame();
+      if (state.mode === 'paused') resumeGame({ requestLock: false });
       else if (state.mode === 'playing') pauseGame();
       return;
     }
@@ -1898,7 +2572,13 @@ function bindInput() {
     }
     if (event.code === 'KeyF') {
       event.preventDefault();
-      if (!castEmberSpell()) showToast('余烬法术尚未就绪');
+      if (!state.actions.attack) showToast(state.characterId === 'robot' ? '示例机器人暂未装备法杖与技能动作' : '余烬法术尚未就绪');
+      else if (!castEmberSpell()) showToast('余烬法术尚未就绪');
+      return;
+    }
+    if (event.code === 'KeyR') {
+      event.preventDefault();
+      useSelectedItem();
       return;
     }
     if (MOVE_KEYS.has(event.code)) {
@@ -1908,6 +2588,7 @@ function bindInput() {
   });
   window.addEventListener('keyup', (event) => {
     state.keys.delete(event.code);
+    if (event.key === 'Alt') setAltCursor(false);
   });
   window.addEventListener('blur', () => {
     state.keys.clear();
@@ -1918,10 +2599,51 @@ function bindInput() {
   window.addEventListener('contextmenu', (event) => {
     if (event.target === state.renderer?.domElement) event.preventDefault();
   });
+  document.addEventListener('pointerlockchange', () => {
+    const dom = state.renderer?.domElement;
+    const locked = !!dom && document.pointerLockElement === dom;
+    state.pointerLocked = locked;
+    state.pointerLockPending = false;
+    if (locked) {
+      state.pointerLockUnavailable = false;
+      state.lockErrorNotified = false;
+    } else {
+      state.dragging = false;
+      state.pointerId = null;
+      ui.stage?.classList.remove('dragging');
+      if (state.mode === 'playing' && !state.altCursor && !state.suppressLockLoss) pauseGame();
+    }
+    state.suppressLockLoss = false;
+    syncPointerUi();
+  });
+  document.addEventListener('pointerlockerror', () => {
+    state.pointerLockPending = false;
+    state.pointerLocked = false;
+    if (state.mode === 'playing' && !state.lockErrorNotified) {
+      state.lockErrorNotified = true;
+      showToast('鼠标锁定被浏览器拦截，请再次点击画面重试', 2600);
+    }
+    syncPointerUi();
+  });
+  document.addEventListener('mousemove', (event) => {
+    if (!state.pointerLocked || state.mode !== 'playing' || state.altCursor) return;
+    applyLookDelta(event.movementX || 0, event.movementY || 0);
+  });
 
   const dom = state.renderer.domElement;
   dom.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || state.mode !== 'playing') return;
+    if (state.pointerLocked) {
+      event.preventDefault();
+      if (!state.altCursor) handlePick(window.innerWidth / 2, window.innerHeight / 2);
+      return;
+    }
+    if (!state.altCursor && pointerLockSupported() && !state.pointerLockUnavailable) {
+      event.preventDefault();
+      requestPointerLock();
+      return;
+    }
+    applyPendingFullscreenFromGesture();
     state.dragging = true;
     state.pointerId = event.pointerId;
     state.lastPointerX = event.clientX;
@@ -1941,13 +2663,7 @@ function bindInput() {
     state.lastPointerX = event.clientX;
     state.lastPointerY = event.clientY;
     if (Math.hypot(event.clientX - state.pointerStartX, event.clientY - state.pointerStartY) > 5) state.pointerMoved = true;
-    const sens = Number(settings.sensitivity) || 1;
-    state.yaw -= dx * 0.0026 * sens;
-    if (state.viewMode === 'first') {
-      state.fpPitch = clamp(state.fpPitch - dy * 0.0021 * sens, -1.15, 1.15);
-    } else {
-      state.pitch = clamp(state.pitch + dy * 0.0021 * sens, 0.055, 0.92);
-    }
+    applyLookDelta(dx, dy);
   });
   const stopDrag = (event) => {
     if (event && state.pointerId != null && event.pointerId !== state.pointerId) return;
@@ -1956,6 +2672,7 @@ function bindInput() {
     ui.stage.classList.remove('dragging');
   };
   dom.addEventListener('pointerup', (event) => {
+    if (state.pointerLocked || state.pointerLockPending || document.pointerLockElement) return;
     if (state.pointerId != null && event.pointerId !== state.pointerId) return;
     const dx = event.clientX - state.pointerStartX;
     const dy = event.clientY - state.pointerStartY;
@@ -2011,9 +2728,10 @@ function updatePlayer(dt) {
   const keys = state.keys;
   if (keys.has('ArrowLeft')) state.yaw += dt * 1.65;
   if (keys.has('ArrowRight')) state.yaw -= dt * 1.65;
+  state.yaw = wrapYaw(state.yaw);
   if (state.viewMode === 'first') {
-    if (keys.has('ArrowUp')) state.fpPitch = clamp(state.fpPitch + dt * 1.05, -1.15, 1.15);
-    if (keys.has('ArrowDown')) state.fpPitch = clamp(state.fpPitch - dt * 1.05, -1.15, 1.15);
+    if (keys.has('ArrowUp')) state.fpPitch = clamp(state.fpPitch + dt * 1.05, -1.32, 1.32);
+    if (keys.has('ArrowDown')) state.fpPitch = clamp(state.fpPitch - dt * 1.05, -1.32, 1.32);
   } else {
     if (keys.has('ArrowUp')) state.pitch = clamp(state.pitch - dt * 1.05, 0.055, 0.92);
     if (keys.has('ArrowDown')) state.pitch = clamp(state.pitch + dt * 1.05, 0.055, 0.92);
@@ -2061,8 +2779,9 @@ function updateCamera(dt) {
   if (state.viewMode === 'first') {
     const p = state.playerRoot.position;
     state.camera.position.set(p.x, p.y + FIRST_PERSON_EYE, p.z);
-    state.camera.rotation.order = 'YXZ';
-    state.camera.rotation.set(state.fpPitch, state.yaw, 0);
+    const qYaw = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, state.yaw);
+    const qPitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), state.fpPitch);
+    state.camera.quaternion.copy(qYaw).multiply(qPitch);
     state.cameraSnap = false;
     return;
   }
@@ -2138,6 +2857,7 @@ function frame(now) {
   }
   updateCamera(dt);
   updateEnvironment(state.environment, dt, state.elapsed);
+  updateXray();
   state.renderer.render(state.scene, state.camera);
 
   // simple adaptive resolution guard: if this host is struggling, lower the internal resolution once.
@@ -2162,10 +2882,12 @@ function frame(now) {
 async function init() {
   initRenderer();
   bindInput();
+  bindMenuUi();
+  bindInventoryUi();
   const assets = await loadAssets();
   setupMaze(assets.maze);
   setupStaticColliders();
-  setupHero(assets.hero);
+  await setupHero(assets.hero, assets.characterId);
   setupDoors(state.mazeScene);
   setupShards();
   makeChestTextures();
@@ -2174,15 +2896,20 @@ async function init() {
   setupPicking();
   createAshParticles();
   state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M });
+  setupXrayMarkers();
   positionSun(true);
   state.lastTime = performance.now();
   state.mode = 'playing';
   state.ready = true;
   setHidden(ui.loader, true);
   setHidden(ui.hud, false);
+  state.pointerLockUnavailable = !pointerLockSupported() || QA_BYPASS_POINTER_LOCK;
   updateViewVisuals();
   renderInventoryUi();
   updateHud();
+  syncPauseSettingsUi();
+  selectPauseTab(state.pauseTab || 'controls');
+  syncPointerUi();
   updateCamera(0.016);
   state.renderer.setAnimationLoop(frame);
 
@@ -2210,7 +2937,17 @@ async function init() {
     setView(mode) { return toggleView(mode); },
     giveItem(id, quantity = 1) { return giveItem(id, quantity); },
     selectHotbar(slot) { selectHotbar(slot); return state.hotbarSelected; },
-    getInventory() { return { counts: { ...state.inventory }, hotbar: [...state.hotbar], selected: state.hotbarSelected }; },
+    getInventory() {
+      rebuildInventoryTotals();
+      return {
+        counts: { ...state.inventory },
+        hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null),
+        bag: state.bag.map((slot) => slot ? { id: slot.id, count: slot.count } : null),
+        selected: state.hotbarSelected,
+        bagUsed: state.bag.filter(Boolean).length,
+        bagSize: BAG_SIZE,
+      };
+    },
     listChests() { return state.chests.map((c) => ({ id: c.id, name: c.name, pos_m: c.def.pos_m, opened: c.opened, lootGiven: c.lootGiven, world: { x: c.group.position.x, y: c.group.position.y, z: c.group.position.z } })); },
     listTorches() { if (!state.environment) return []; return state.environment.torches.map((t) => { const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(t.group.quaternion); return { x: t.group.position.x, z: t.group.position.z, nx: normal.x, nz: normal.z }; }); },
     getPlatform() { return state.platform; },
@@ -2226,10 +2963,80 @@ async function init() {
       const rect = state.renderer.domElement.getBoundingClientRect();
       return { x: rect.left + (ndc.x * 0.5 + 0.5) * rect.width, y: rect.top + (-ndc.y * 0.5 + 0.5) * rect.height, ndc: { x: ndc.x, y: ndc.y, z: ndc.z } };
     },
-    setCamera(yaw, pitch, dist) { if (Number.isFinite(yaw)) state.yaw = yaw; if (Number.isFinite(pitch)) state.pitch = clamp(pitch, 0.055, 0.92); if (Number.isFinite(dist)) state.camDist = clamp(dist, 3.1, 7.6); },
+    setCamera(yaw, pitch, dist) { if (Number.isFinite(yaw)) state.yaw = wrapYaw(yaw); if (Number.isFinite(pitch)) state.pitch = clamp(pitch, 0.055, 0.92); if (Number.isFinite(dist)) state.camDist = clamp(dist, 3.1, 7.6); },
+    look(dx, dy) { applyLookDelta(Number(dx) || 0, Number(dy) || 0); return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch }; },
+    getViewAngles() { return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch, viewMode: state.viewMode }; },
+    getCameraForward() { const v = new THREE.Vector3(); state.camera.getWorldDirection(v); return { x: v.x, y: v.y, z: v.z }; },
+    aimFirstPersonAt(centerM) {
+      if (!state.playerRoot || !Array.isArray(centerM)) return null;
+      const target = layoutPoint(centerM);
+      const p = state.playerRoot.position;
+      const eye = new THREE.Vector3(p.x, p.y + FIRST_PERSON_EYE, p.z);
+      const dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
+      state.viewMode = 'first';
+      state.yaw = wrapYaw(Math.atan2(-dx, -dz));
+      state.fpPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -1.32, 1.32);
+      state.cameraSnap = true;
+      updateViewVisuals();
+      updateCamera(0.016);
+      return { yaw: state.yaw, fpPitch: state.fpPitch, target: { x: target.x, y: target.y, z: target.z } };
+    },
+    lockPointer() { return requestPointerLock(); },
+    unlockPointer() { releasePointerLockForUi(); syncPointerUi(); return true; },
+    get pointerLocked() { return state.pointerLocked; },
+    get pointerLockUnavailable() { return state.pointerLockUnavailable; },
+    get altCursor() { return state.altCursor; },
+    get fullscreen() { return isFullscreenNow(); },
+    getSettings() { return { ...settings }; },
+    getCharacter() {
+      return {
+        id: state.characterId, name: state.characterMeta ? state.characterMeta.name : '',
+        label: state.characterMeta ? state.characterMeta.label : '',
+        weapon: !!(state.characterMeta && state.characterMeta.weapon),
+        presetOverlaysApplied: Number(state.presetOverlaysApplied || 0),
+        bodyClass: document.body.className,
+      };
+    },
+    getColliderSummary() {
+      const out = {};
+      for (const s of state.solids) {
+        const key = (s.tag || 'other').split(':')[0];
+        out[key] = (out[key] || 0) + 1;
+      }
+      return out;
+    },
+    getAnimationInfo() {
+      return Object.fromEntries(Object.entries(state.actions).map(([key, action]) => [key, { clip: action.getClip().name, duration: Number(action.getClip().duration.toFixed(4)) }]));
+    },
+    getLightingInfo() {
+      const env = state.environment;
+      return {
+        background: state.scene.background ? '#' + state.scene.background.getHexString() : null,
+        fog: state.scene.fog ? state.scene.fog.constructor.name : null,
+        fogDensity: state.scene.fog && state.scene.fog.density != null ? state.scene.fog.density : null,
+        hemiIntensity: state.hemi ? state.hemi.intensity : null,
+        sunIntensity: state.sun ? state.sun.intensity : null,
+        fillIntensity: state.fill ? state.fill.intensity : null,
+        playerLight: state.playerLight ? { intensity: state.playerLight.intensity, distance: state.playerLight.distance, decay: state.playerLight.decay } : null,
+        torchCount: env ? env.torches.length : 0,
+        torchExample: env && env.torches[0] ? { baseIntensity: env.torches[0].baseIntensity, distance: env.torches[0].light.distance } : null,
+        environmentIntensity: state.scene.environmentIntensity,
+      };
+    },
+    useItem() { return useSelectedItem(); },
+    getXrayState() {
+      return {
+        active: state.xrayActive,
+        remaining: state.xrayActive ? Math.max(0, state.xrayUntil - state.elapsed) : 0,
+        visible: !!(state.xrayGroup && state.xrayGroup.visible),
+        markers: state.xrayMarkers ? { ...state.xrayMarkers } : null,
+        depthTestOff: !!(state.xrayGroup && state.xrayGroup.children[0] && state.xrayGroup.children[0].material && state.xrayGroup.children[0].material.depthTest === false),
+      };
+    },
+    setXrayRemaining(seconds) { if (state.xrayActive) { state.xrayUntil = state.elapsed + Math.max(0, Number(seconds) || 0); updateXrayHud(true); } return state.xrayActive; },
     getStats() {
       const info = state.renderer.info.render;
-      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: [...state.hotbar], selected: state.hotbarSelected, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
+      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
     },
     getTarget() { return nextObjectiveTarget(); },
   };

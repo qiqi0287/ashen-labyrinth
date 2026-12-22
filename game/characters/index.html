@@ -21,7 +21,7 @@
     <header class="char-top">
       <a class="char-back" href="../">← 返回开始界面</a>
       <div class="char-title"><span>角色预览</span><small>CHARACTER PREVIEW</small></div>
-      <p id="char-top-hint" class="char-top-hint">单击头像选择角色 · 双击头像进入角色界面</p>
+      <p id="char-top-hint" class="char-top-hint">单击头像选择角色 · 双击头像进入角色界面 · 保存预设后选择确定</p>
     </header>
 
     <main class="char-main">
@@ -37,7 +37,7 @@
               </span>
               <span class="avatar-meta">
                 <strong>达妮娅</strong>
-                <small>Dania · Tripo v4 HQ</small>
+                <small>Dania · Tripo v4.1 HQ</small>
                 <em>双击进入角色界面</em>
               </span>
             </button>
@@ -53,14 +53,14 @@
               </span>
             </button>
           </div>
-          <p class="side-note">单击头像切换右侧预览；双击头像进入角色界面后，可以选择颜色并在角色任意部位涂抹。</p>
+          <p class="side-note">单击头像切换右侧预览；双击头像进入角色界面后可以涂装。<strong>保存</strong>后，修改会替换之前保存的预设，并在角色列表和进入游戏时优先显示；右下角“选择确定”决定游戏中的控制角色。</p>
         </div>
 
         <div id="custom-panel" class="side-panel custom-panel" hidden>
           <p class="eyebrow">CHARACTER STUDIO</p>
           <h2 id="custom-name">达妮娅</h2>
           <p class="custom-sub">角色界面 · 贴图涂装</p>
-          <p class="side-note">选择颜色后在角色表面左键涂抹；<strong>只会上色到圆圈中心所在的部件</strong>，圆圈跨到别的部件也不会串色。涂装只保留在当前预览，不写回原始模型。</p>
+          <p class="side-note">选择颜色后在角色表面左键涂抹；<strong>只会上色到圆圈中心所在的部件</strong>，圆圈跨到别的部件也不会串色。点击右下角“保存”会把当前涂装保存为角色预设（替换上一次保存），不会写回 GLB；退出时未保存的修改会还原。</p>
           <div class="tool-row" role="group" aria-label="上色工具与历史">
             <button id="tool-brush" class="tool-btn is-active" type="button" aria-pressed="true" title="画笔">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5L8 21H3v-5L14.5 4.5z"/><path d="M12.5 6.5l5 5"/></svg><span>画笔</span>
@@ -84,7 +84,7 @@
           <div class="part-row"><span id="brush-preview" class="brush-preview" aria-hidden="true"></span><span class="part-label">圆心部位</span><strong id="part-readout" aria-live="polite">—</strong></div>
           <p class="paint-rule">分区上色：头发 / 面部五官 / 身体 / 衣服 / 法杖。圆圈只是笔刷粗细预览；实际只修改圆心命中的部件，机器人按网格材质部件隔离。</p>
           <div class="custom-actions">
-            <button id="reset-paint" class="btn ghost" type="button">还原原始贴图</button>
+            <button id="reset-paint" class="btn ghost" type="button">恢复原预设</button>
             <button id="exit-custom" class="btn primary" type="button">返回角色列表</button>
           </div>
         </div>
@@ -96,7 +96,7 @@
         <div id="brush-cursor" class="brush-cursor" aria-hidden="true" hidden></div>
         <div class="stage-label">
           <span id="preview-name">达妮娅</span>
-          <small id="preview-sub">Dania · Tripo v4 HQ</small>
+          <small id="preview-sub">Dania · Tripo v4.1 HQ</small>
         </div>
         <div id="char-loading" class="char-loading">
           <span class="spinner" aria-hidden="true"></span>
@@ -104,6 +104,11 @@
         </div>
         <div id="char-error" class="char-error" hidden></div>
         <p id="stage-hint" class="stage-hint">拖动旋转视角 · 滚轮缩放</p>
+        <div class="char-stage-actions">
+          <p id="selected-character-note" class="selected-character-note">当前游戏角色：达妮娅</p>
+          <button id="confirm-character" class="btn primary" type="button">选择确定</button>
+          <button id="save-preset" class="btn primary" type="button" hidden>保存</button>
+        </div>
       </section>
     </main>
   </div>

@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { saveCharacterPreset, loadCharacterPreset, getSelectedCharacter, setSelectedCharacter, characterOverlayKey } from './presetStore.js';
 
 const CHARACTERS = {
   dania: {
     name: '达妮娅',
-    sub: 'Dania · Tripo v4 HQ · 5 部位',
+    sub: 'Dania · Tripo v4.1 HQ · 5 部位',
     fallback: 'D',
-    url: new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_HQ.glb', import.meta.url).href,
+    url: new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb', import.meta.url).href,
   },
   robot: {
     name: '示例机器人',
@@ -53,6 +54,9 @@ const els = {
   stage: document.querySelector('.char-stage'),
   resetPaint: document.getElementById('reset-paint'),
   exitCustom: document.getElementById('exit-custom'),
+  savePreset: document.getElementById('save-preset'),
+  confirmCharacter: document.getElementById('confirm-character'),
+  selectedCharacterNote: document.getElementById('selected-character-note'),
   avatars: {
     dania: { img: document.getElementById('avatar-dania'), fallback: document.getElementById('avatar-dania-fallback') },
     robot: { img: document.getElementById('avatar-robot'), fallback: document.getElementById('avatar-robot-fallback') },
@@ -94,6 +98,10 @@ const state = {
   thumbRT: null,
   thumbCamera: null,
   lastPaint: null,
+  presetDirty: false,
+  savingPreset: false,
+  restoringPreset: false,
+  selectedCharacter: 'dania',
   initialized: false,
 };
 
@@ -219,6 +227,130 @@ function ensureUvs(mesh) {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
 }
 
+/* ---------- saved preset (overlays) and game-character selection ---------- */
+function loadImageFromDataUrl(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('无法解码预设涂装图片'));
+    img.src = dataUrl;
+  });
+}
+function canvasHasVisiblePixels(canvas) {
+  if (!canvas) return false;
+  try {
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] !== 0) return true;
+    }
+  } catch (error) { return false; }
+  return false;
+}
+function collectPresetOverlays(c) {
+  const overlays = [];
+  for (const rec of c.records.values()) {
+    if (!rec.overlayCanvas || !canvasHasVisiblePixels(rec.overlayCanvas)) continue;
+    overlays.push({
+      key: characterOverlayKey(rec.meshName, rec.index),
+      meshName: rec.meshName,
+      materialIndex: rec.index,
+      partLabel: rec.partLabel,
+      partGroup: rec.partGroup,
+      dataUrl: rec.overlayCanvas.toDataURL('image/png'),
+    });
+  }
+  return overlays;
+}
+async function applyOverlayImageToRecord(rec, dataUrl) {
+  const img = await loadImageFromDataUrl(dataUrl);
+  ensurePaintSurface(rec);
+  const ctx = rec.overlayCtx;
+  ctx.save();
+  ctx.clearRect(0, 0, rec.overlayCanvas.width, rec.overlayCanvas.height);
+  ctx.drawImage(img, 0, 0, rec.overlayCanvas.width, rec.overlayCanvas.height);
+  ctx.restore();
+  updateCompositeRect(rec, { x: 0, y: 0, w: rec.overlayCanvas.width, h: rec.overlayCanvas.height });
+}
+async function applySavedPreset(id) {
+  const c = state.characters[id];
+  if (!c || !c.loaded) return false;
+  const preset = await loadCharacterPreset(id);
+  if (c.history) { c.history.undo.length = 0; c.history.redo.length = 0; }
+  if (!preset || !Array.isArray(preset.overlays) || !preset.overlays.length) {
+    if (state.activeId === id) syncHistoryUi();
+    return false;
+  }
+  for (const overlay of preset.overlays) {
+    const key = overlay.key || characterOverlayKey(overlay.meshName, overlay.materialIndex);
+    const rec = Array.from(c.records.values()).find((r) => (r.key === key) || characterOverlayKey(r.meshName, r.index) === key);
+    if (!rec || !overlay.dataUrl) continue;
+    try { await applyOverlayImageToRecord(rec, overlay.dataUrl); }
+    catch (error) { console.warn('[characters] saved overlay decode failed', key, error); }
+  }
+  state.presetDirty = false;
+  if (state.activeId === id) syncHistoryUi();
+  return true;
+}
+function refreshActionUi() {
+  if (!els.savePreset || !els.confirmCharacter) return;
+  els.savePreset.hidden = !state.customizing;
+  els.confirmCharacter.hidden = state.customizing;
+  els.savePreset.disabled = state.savingPreset || state.restoringPreset;
+  els.confirmCharacter.disabled = state.customizing || state.restoringPreset || !(state.characters[state.activeId]?.loaded);
+  els.savePreset.setAttribute('aria-busy', state.savingPreset ? 'true' : 'false');
+  if (els.selectedCharacterNote) {
+    const selectedName = (CHARACTERS[state.selectedCharacter] || CHARACTERS.dania).name;
+    els.selectedCharacterNote.textContent = state.customizing
+      ? (state.presetDirty ? '有未保存的修改 · 点击“保存”替换上一次保存的预设' : '修改后点击“保存”；退出未保存的修改会还原')
+      : '当前进入游戏角色：' + selectedName;
+  }
+}
+function refreshSelectedUi() {
+  const id = state.selectedCharacter;
+  for (const card of els.cards || []) {
+    card.classList.toggle('is-game-character', card.dataset.character === id);
+    card.setAttribute('aria-current', card.dataset.character === id ? 'true' : 'false');
+  }
+  refreshActionUi();
+}
+async function saveActivePreset() {
+  if (!state.customizing) { showToast('请先双击角色进入编辑界面'); return false; }
+  const c = state.characters[state.activeId];
+  if (!c || !c.loaded || state.savingPreset || state.restoringPreset) return false;
+  state.savingPreset = true;
+  refreshActionUi();
+  const overlays = collectPresetOverlays(c);
+  const ok = await saveCharacterPreset(state.activeId, overlays);
+  state.savingPreset = false;
+  if (!ok) {
+    showToast('保存失败：浏览器未允许保存预设，请稍后重试', 2600);
+    refreshActionUi();
+    return false;
+  }
+  state.presetDirty = false;
+  try { renderThumbnail(state.activeId); } catch (error) { console.warn('[characters] thumbnail after save failed', error); }
+  refreshActionUi();
+  showToast('已保存 ' + c.meta.name + ' 预设（已替换上一次保存，游戏将读取最新涂装）', 2600);
+  return true;
+}
+function confirmCharacterSelection() {
+  if (state.customizing || state.restoringPreset || state.presetDirty) return false;
+  const c = state.characters[state.activeId];
+  if (!c || !c.loaded) { showToast('角色仍在加载，请稍候'); return false; }
+  state.selectedCharacter = state.activeId;
+  setSelectedCharacter(state.activeId);
+  refreshSelectedUi();
+  showToast('选择确定 · 进入游戏的控制角色：' + c.meta.name, 2200);
+  return true;
+}
+function markPresetDirty() {
+  if (!state.customizing) return;
+  if (!state.presetDirty) {
+    state.presetDirty = true;
+    refreshActionUi();
+  }
+}
+
 function inferPart(mesh) {
   const userData = mesh.userData || {};
   if (userData.paint_label || userData.paint_group) {
@@ -330,23 +462,20 @@ function setupCharacter(id, gltf) {
 
 async function loadCharacter(id) {
   const meta = CHARACTERS[id];
-  return new Promise((resolve, reject) => {
-    state.gltfLoader.load(meta.url, (gltf) => {
-      try {
-        setupCharacter(id, gltf);
-        resolve();
-      } catch (error) {
-        reject(error);
-      }
-    }, (event) => {
+  const gltf = await new Promise((resolve, reject) => {
+    state.gltfLoader.load(meta.url, resolve, (event) => {
       if (id === state.activeId && event.total) {
         const pct = Math.round(clamp(event.loaded / event.total, 0, 1) * 100);
         if (els.loadingText) els.loadingText.textContent = '正在加载' + meta.name + '… ' + pct + '%';
       }
     }, (error) => reject(error));
   });
+  setupCharacter(id, gltf);
+  await applySavedPreset(id);
+  try { renderThumbnail(id); } catch (error) { console.warn('[characters] thumbnail after preset failed', error); }
+  if (state.activeId === id && !state.customizing) applyActiveUi(false);
+  return true;
 }
-
 function fitCamera(c) {
   if (!c || !c.loaded || !state.camera) return;
   const size = c.size;
@@ -397,16 +526,21 @@ function applyActiveUi(resetCamera) {
     setPartReadout(null);
   }
   syncHistoryUi();
+  refreshSelectedUi();
 }
 
 function selectCharacter(id) {
   if (!CHARACTERS[id]) return;
-  if (state.customizing) return;
+  if (state.customizing || state.restoringPreset) return;
   state.activeId = id;
   applyActiveUi(true);
 }
 
 function enterCustomize(id) {
+  if (state.restoringPreset) {
+    showToast('正在还原上次保存的预设，请稍候');
+    return;
+  }
   if (id) {
     state.activeId = id;
     applyActiveUi(false);
@@ -416,6 +550,7 @@ function enterCustomize(id) {
     showToast('模型仍在加载，请稍候再试');
     return;
   }
+  state.presetDirty = false;
   state.customizing = true;
   state.tool = 'brush';
   state.stroke = null;
@@ -423,7 +558,7 @@ function enterCustomize(id) {
   els.listPanel.hidden = true;
   els.customPanel.hidden = false;
   app.classList.add('is-painting');
-  els.topHint.textContent = '左键上色/擦除 · 右键拖动旋转视角 · 滚轮缩放';
+  els.topHint.textContent = '左键上色/擦除 · 右键拖动旋转视角 · 右下角保存预设';
   c.root.visible = true;
   fitCamera(c);
   state.orbit.yaw = 0;
@@ -434,11 +569,14 @@ function enterCustomize(id) {
   syncPaintUi();
   syncHistoryUi();
   applyToolHints();
+  refreshActionUi();
 }
 
-function exitCustomize() {
+async function exitCustomize() {
   if (!state.customizing) return;
   finishStroke();
+  const id = state.activeId;
+  const dirty = state.presetDirty;
   state.customizing = false;
   state.pointerMode = null;
   state.pointerId = null;
@@ -448,12 +586,23 @@ function exitCustomize() {
   app.classList.remove('is-painting');
   els.listPanel.hidden = false;
   els.customPanel.hidden = true;
-  els.topHint.textContent = '单击头像选择角色 · 双击头像进入角色界面';
+  els.topHint.textContent = '单击头像选择角色 · 双击头像进入角色界面 · 保存预设后选择确定';
   els.stageHint.textContent = '拖动旋转视角 · 滚轮缩放';
   state.renderer?.domElement.classList.remove('orbiting');
+  state.restoringPreset = dirty;
   applyActiveUi(false);
+  if (dirty) {
+    resetPaints(id);
+    await applySavedPreset(id);
+    state.restoringPreset = false;
+    state.presetDirty = false;
+    try { renderThumbnail(id); } catch (error) { console.warn('[characters] restore thumbnail failed', error); }
+    applyActiveUi(false);
+    showToast('未保存的修改已还原 · 仅保留已保存的预设', 2200);
+  } else {
+    refreshActionUi();
+  }
 }
-
 function startOrbit(event) {
   state.pointerMode = 'orbit';
   state.pointerId = event.pointerId;
@@ -781,6 +930,7 @@ function finishStroke() {
   if (c.history.undo.length > HISTORY_LIMIT) c.history.undo.shift();
   c.history.redo.length = 0;
   syncHistoryUi();
+  markPresetDirty();
 }
 
 function applyHistoryPatch(rec, rect, bytes) {
@@ -799,6 +949,7 @@ function undoPaint() {
   c.history.redo.push(action);
   state.lastPaint = null;
   syncHistoryUi();
+  markPresetDirty();
   return true;
 }
 
@@ -810,6 +961,7 @@ function redoPaint() {
   c.history.undo.push(action);
   state.lastPaint = null;
   syncHistoryUi();
+  markPresetDirty();
   return true;
 }
 
@@ -1170,8 +1322,11 @@ function bindUi() {
   els.exitCustom?.addEventListener('click', exitCustomize);
   els.resetPaint?.addEventListener('click', () => {
     resetPaints(state.activeId);
-    showToast('已还原原始贴图');
+    markPresetDirty();
+    showToast('已恢复原预设；点击“保存”后覆盖已保存的角色预设', 2200);
   });
+  els.savePreset?.addEventListener('click', saveActivePreset);
+  els.confirmCharacter?.addEventListener('click', confirmCharacterSelection);
   els.colorInput?.addEventListener('input', () => setPaintColor(els.colorInput.value));
   els.toolBrush?.addEventListener('click', () => setTool('brush'));
   els.toolEraser?.addEventListener('click', () => setTool('eraser'));
@@ -1185,6 +1340,11 @@ function bindUi() {
       return;
     }
     if (!state.customizing) return;
+    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyS') {
+      event.preventDefault();
+      saveActivePreset();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.code === 'KeyZ') {
       event.preventDefault();
       if (event.shiftKey) redoPaint(); else undoPaint();
@@ -1263,6 +1423,8 @@ async function init() {
   setupScene();
   buildPalette();
   bindUi();
+  state.selectedCharacter = getSelectedCharacter();
+  refreshSelectedUi();
   applyActiveUi(false);
   requestAnimationFrame(animate);
   try {
@@ -1289,6 +1451,13 @@ window.__characters = {
   selectCharacter,
   enterCustomize,
   exitCustomize,
+  savePreset: saveActivePreset,
+  confirmCharacter: confirmCharacterSelection,
+  getSelectedCharacter() { return state.selectedCharacter; },
+  async savedPresetInfo(id = state.activeId) {
+    const preset = await loadCharacterPreset(id);
+    return preset ? { id: preset.id, savedAt: preset.savedAt, overlays: preset.overlays.map((o) => ({ key: o.key, meshName: o.meshName, materialIndex: o.materialIndex, partLabel: o.partLabel, bytes: o.dataUrl.length })) } : null;
+  },
   resetPaint: () => resetPaints(state.activeId),
   setPaused(paused) { state.animationPaused = !!paused; return state.animationPaused; },
   setTool,
@@ -1369,6 +1538,10 @@ window.__characters = {
       partReadout: els.partReadout ? els.partReadout.textContent : null,
       cursorHidden: els.brushCursor ? els.brushCursor.hidden : null,
       cursorSize: els.brushCursor ? els.brushCursor.style.width : null,
+      presetDirty: state.presetDirty,
+      savingPreset: state.savingPreset,
+      restoringPreset: state.restoringPreset,
+      selectedCharacter: state.selectedCharacter,
     };
   },
   getCharacterMeta(id) { return CHARACTERS[id] || null; },

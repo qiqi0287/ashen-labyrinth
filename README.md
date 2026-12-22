@@ -6,7 +6,7 @@
 
 **角色预览：** <https://qiqi0287.github.io/ashen-labyrinth/game/characters/>
 
-Dania v4 HQ（5 个可上色部件：头发/面部五官/身体/衣服/法杖）+ Ashen Labyrinth v2 的浏览器 3D 小游戏：Z 第一/第三人称、扩域迷宫、宝箱/白眼/背包、楼梯高台、带橡皮擦/撤回/恢复/圆形笔刷预览的分区涂装角色预览（Dania + RobotExpressive）等。
+Dania v4.1 HQ（5 个可上色部件与重烘跑/挥杖动作）+ Ashen Labyrinth v2 的浏览器 3D 小游戏：Z 视角、指针锁定鼠标/Alt 光标、四页暂停菜单、窗口/全屏、7 个宝箱与 3×4 背包、白眼 30 秒透视、准星提示、夜间距离照明、可保存预设/选择游戏角色的 Dania v4.1 + RobotExpressive 角色预览，以及隐藏的通用基础骨骼 Ashen Base Rig。
 
 - 公网入口会跳转到 `/game/`；源码包包含游戏源码、资产、QA 与课程 README。
 - 第三方：Three.js（MIT）；RobotExpressive（Tomás Laulhé / Don McCurdy，CC0 1.0）；Dania 为课程非商业同人模型。

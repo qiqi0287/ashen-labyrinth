@@ -52,6 +52,13 @@
             <option value="balanced">均衡</option>
           </select>
         </label>
+        <label class="setting-row" for="setting-window-mode">
+          <span><strong>窗口模式</strong><small>默认窗口化；选全屏后进入游戏并点击画面时请求全屏，也可在局内 Esc 的“画面”页切换。</small></span>
+          <select id="setting-window-mode">
+            <option value="windowed">窗口化</option>
+            <option value="fullscreen">全屏</option>
+          </select>
+        </label>
       </div>
       <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
       <div class="modal-actions">
@@ -68,30 +75,33 @@
       <p class="modal-kicker">DEVELOPER NOTES</p>
       <h2 id="devnotes-title">开发者说明</h2>
       <div class="devnotes-content">
-        <p><strong>项目：</strong>灰幕回廊 · 余烬试炼（扩域版）——浏览器 WebGL 3D 小游戏。当前版本已接入 Z 视角切换、扩宽迷宫与加高墙体、宝箱与“白眼”道具、四格快捷栏、角色预览与分区贴图涂装等系统；角色升级为 v4 HQ（LOD0 级几何，头发 / 面部五官 / 身体 / 衣服 / 法杖 5 个独立部件）。</p>
+        <p><strong>项目：</strong>灰幕回廊 · 余烬试炼（扩域版）——浏览器 WebGL 3D 小游戏。当前角色为 Dania v4.1 HQ（LOD0 级几何，头发 / 面部五官 / 身体 / 衣服 / 法杖 5 个独立部件），并加入通用基础骨骼 <strong>Ashen Base Rig</strong>（不在角色预览展示）。</p>
         <h3>操作</h3>
         <ul>
-          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；鼠标拖动或方向键转动视角。</li>
-          <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 暂停。</li>
-          <li>点击核心、门或宝箱：屏幕射线拾取；<kbd>E</kbd> 交互最近的开关、宝箱或撤离门。</li>
-          <li><kbd>F</kbd> 余烬法术；<kbd>1</kbd>–<kbd>4</kbd> 切换快捷道具；<kbd>B</kbd> 打开行囊。</li>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标后，移动鼠标即可转动视角，无需按住左键；按住 <kbd>Alt</kbd> 显示光标。</li>
+          <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 打开暂停菜单（设置 / 操作 / 画面 / 玩法介绍）。</li>
+          <li>准星对准门、核心或宝箱会显示按键提示；<kbd>E</kbd> 交互，<kbd>F</kbd> 施放法杖技能（达妮娅有挥杖动作），<kbd>R</kbd> 使用选中的快捷道具。</li>
+          <li><kbd>1</kbd>–<kbd>4</kbd> 选择快捷栏；<kbd>B</kbd> 或右下角行囊图标打开 3×4 背包；道具自动堆叠，快捷栏满后进入背包。</li>
+          <li>“白眼”从宝箱获得，每个使用一次：按 <kbd>R</kbd> 后 30 秒透视核心、所有房门、关键建筑与撤离门。</li>
         </ul>
         <h3>图形学实现</h3>
         <ul>
-          <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 法杖法术轨迹；<strong>Ch8</strong> 2048² 阴影贴图；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
-          <li>天空光与房间环境反射用 RoomEnvironment 生成 PMREM；所有渲染、蒙皮、粒子与曲线计算均在本机浏览器 GPU/CPU 完成。</li>
+          <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 法杖法术轨迹；<strong>Ch8</strong> 距离/阴影、夜间 FogExp2 与角色近身灯光；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
+          <li>挂壁火炬提供局部暖光，角色随身短程灯光保证近身可读，远离角色和火把的位置逐渐融入夜色；鼠标锁定与 Alt 光标由浏览器 Pointer Lock API 实现。</li>
+          <li>角色动作在 Blender 中重烘焙：奔跑增大步幅与摆臂，技能使用<strong>蓄势—挥杖—收势</strong>的 StaffAttack 动作；示例机器人暂不增加武器/技能动作。</li>
         </ul>
         <h3>素材与许可</h3>
         <ul>
-          <li>Dania 角色为 Tripo 生成、在 Blender 中修订的《鸣潮》达妮娅同人模型，仅课程非商业使用；v4 精修版基于高细节 LOD0 级几何，重新拆分为 5 个可上色部件并改用双面材质。</li>
+          <li>Dania 角色为 Tripo 生成、在 Blender 中修订的《鸣潮》达妮娅同人模型，仅课程非商业使用；v4.1 精修版基于高细节 LOD0 级几何，5 个可上色部件。</li>
           <li>角色预览加入 Three.js 示例机器人 <strong>RobotExpressive</strong>（模型 Tomás Laulhé，修改 Don McCurdy，<strong>CC0 1.0</strong>）；Three.js 为 MIT License。</li>
-          <li>灰幕回廊迷宫、界面与脚本为本项目自制 / 程序化生成。</li>
+          <li>灰幕回廊迷宫、界面、通用人形基础与脚本为本项目自制 / 程序化生成。</li>
         </ul>
-        <h3>已知待办</h3>
+        <h3>已知限制</h3>
         <ul>
-          <li>角色预览的涂装只保留在当前会话，不写回原始模型；画笔只作用于圆圈中心命中的部件，提供橡皮擦、撤回/恢复与圆形笔刷预览。</li>
-          <li>Tripo 原模型没有独立眼球/眼睑几何，五官画在前脸贴图上，因此“面部五官”与面部皮肤处于同一部件；头发部件包含发饰。</li>
-          <li>“白眼”暂为收集品，使用效果与背包扩容待后续设计；LOD 重排与更深层的动作/贴图细节仍可继续精修。</li>
+          <li>浏览器规定鼠标锁定需用户点击画面；锁定后即可无按住移动鼠标转动视角。全屏/窗口化在开始界面设置与局内“画面”页切换。</li>
+          <li>角色预设保存至浏览器 IndexedDB，不写回 GLB；不同浏览器/清缓存后不共享。按住 <kbd>Alt</kbd> 退出锁定，松开重新锁定。</li>
+          <li>Tripo 原模型没有独立眼球/眼睑/口腔几何，五官画在面部贴图，“面部五官”包含面部皮肤；头发部件包含发饰。</li>
+          <li>示例机器人可被选择为游戏角色，但当前没有法杖/攻击动画；通用基础骨骼不在角色预览展示，后续新模型需按工具的确认流程套用。</li>
         </ul>
       </div>
       <div class="modal-actions">
