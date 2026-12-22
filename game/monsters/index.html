@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="灰幕回廊怪物档案：怪物形象 3D 预览、能力特性、扇形视野数据与应对方式。">
+  <title>怪物档案 · 灰幕回廊</title>
+  <link rel="stylesheet" href="./monsters.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="mon-app">
+    <header class="mon-top">
+      <a class="mon-back" href="../">← 返回开始界面</a>
+      <div class="mon-title"><span>怪物档案</span><small>MONSTER ARCHIVE</small></div>
+      <p class="mon-top-hint">拖动旋转 · 滚轮缩放 · 可切换动作预览</p>
+    </header>
+
+    <main class="mon-main">
+      <section class="mon-stage-panel" aria-label="怪物形象预览">
+        <div class="mon-stage-head">
+          <p class="eyebrow">TEMPORARY HOSTILE · EXAMPLE ROBOT</p>
+          <h1 id="monster-name">加载中…</h1>
+          <p id="monster-subtitle" class="mon-subtitle"></p>
+        </div>
+        <div id="monster-stage" class="mon-stage">
+          <canvas id="monster-canvas" aria-label="怪物三维形象预览"></canvas>
+          <div id="monster-loading" class="mon-stage-message">正在读取怪物档案与模型…</div>
+          <div id="monster-error" class="mon-stage-message mon-error" hidden></div>
+          <div class="mon-stage-corner">3D PREVIEW · LIVE GLB</div>
+        </div>
+        <div id="monster-animations" class="mon-anim-bar" role="group" aria-label="动作预览">
+          <button type="button" class="mon-anim-btn" data-slot="idle">常态</button>
+          <button type="button" class="mon-anim-btn" data-slot="patrol">巡行</button>
+          <button type="button" class="mon-anim-btn" data-slot="chase">追击</button>
+          <button type="button" class="mon-anim-btn" data-slot="capture">捕获挥击</button>
+        </div>
+      </section>
+
+      <aside class="mon-info" aria-label="怪物能力特点">
+        <p id="monster-role" class="mon-role"></p>
+        <p id="monster-description" class="mon-description"></p>
+
+        <div id="monster-stats" class="mon-stats"></div>
+
+        <section class="mon-block">
+          <div class="mon-block-title"><span>能力特点</span><small>ABILITY TRAITS</small></div>
+          <div id="monster-traits" class="mon-traits"></div>
+        </section>
+
+        <section class="mon-block">
+          <div class="mon-block-title"><span>朝向扇形视野</span><small>DIRECTIONAL VISION</small></div>
+          <div class="mon-vision-row">
+            <figure class="mon-vision-figure" aria-label="扇形视野示意图">
+              <svg id="monster-vision-svg" viewBox="0 0 300 210" role="img" aria-label="怪物朝向的扇形视野"></svg>
+              <figcaption id="monster-vision-caption">当前视野在局内直接显示在地面上</figcaption>
+            </figure>
+            <div class="mon-vision-copy">
+              <strong id="monster-vision-angle">70°</strong>
+              <span>朝向中轴左右各 <b id="monster-vision-half">35°</b></span>
+              <strong id="monster-vision-range">14 m</strong>
+              <span>视线被墙体、关闭的门与高大障碍遮挡</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="mon-block mon-counter">
+          <div class="mon-block-title"><span>应对建议</span><small>COUNTERPLAY</small></div>
+          <p id="monster-counterplay"></p>
+        </section>
+
+        <p id="monster-note" class="mon-note"></p>
+      </aside>
+    </main>
+  </div>
+  <script type="module" src="./monsters.js"></script>
+</body>
+</html>

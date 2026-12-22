@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、角色预览、设置与开发者说明。">
+  <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、角色预览、怪物档案、设置与开发者说明。">
   <title>灰幕回廊 · 开始</title>
   <link rel="stylesheet" href="start.css">
 </head>
@@ -17,8 +17,9 @@
       <nav class="start-menu" aria-label="主菜单">
         <button id="start-button" class="menu-item menu-primary" type="button"><span class="menu-index">01</span><span class="menu-label">开始游戏</span><span class="menu-arrow">→</span></button>
         <button id="preview-button" class="menu-item" type="button"><span class="menu-index">02</span><span class="menu-label">角色预览</span><span class="menu-arrow">→</span></button>
-        <button id="settings-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
-        <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
+        <button id="monsters-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">怪物档案</span><span class="menu-arrow">→</span></button>
+        <button id="settings-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
+        <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">05</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
       </nav>
       <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。</p>
     </section>
@@ -87,9 +88,9 @@
         <ul>
           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标后，移动鼠标即可转动视角，无需按住左键；按住 <kbd>Alt</kbd> 显示光标。</li>
           <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 打开暂停菜单（设置 / 操作 / 画面 / 玩法介绍）。</li>
-          <li>准星对准门、核心或宝箱会显示按键提示；<kbd>E</kbd> 交互，<kbd>F</kbd> 施放法杖技能（达妮娅有挥杖动作），<kbd>R</kbd> 使用选中的快捷道具。</li>
+          <li>准星对准门、核心或宝箱会显示按键提示；<kbd>E</kbd> 交互，<kbd>F</kbd> 让达妮娅发射水泡，<kbd>R</kbd> 使用选中的快捷道具。</li>
           <li><kbd>1</kbd>–<kbd>4</kbd> 选择快捷栏；<kbd>B</kbd> 或右下角行囊图标打开 3×4 背包；同类道具无限堆叠（不再有 99 上限）；快捷栏的 4 种道具格占满后，新道具自动进入背包。</li>
-          <li>“白眼”从宝箱获得，每个使用一次：按 <kbd>R</kbd> 后 30 秒透视核心、所有房门、关键建筑与撤离门。</li>
+          <li>“白眼”从宝箱获得，每个使用一次：按 <kbd>R</kbd> 后 30 秒透视核心、所有房门、关键建筑与撤离门。“复活甲”同样在宝箱中，被动携带：自动抵挡一次死亡并进入 5 秒隐匿。</li>
         </ul>
         <h3>地图与宝箱</h3>
         <ul>
@@ -97,11 +98,20 @@
           <li><strong>核心与核心塔：</strong>第一枚在匠坊院锻造炉旁，第二枚在扩建后的核心塔顶层祭台，第三枚在撤离门前。新的核心塔由程序化几何在运行时生成：约 19 m 见方、15 m 高，拥有东 / 南两个入口、底层大厅、中层回廊、顶层露天核心室与两段石阶；核心必须登上顶层才能取得。三枚核心都能走近拾取。</li>
           <li><strong>门禁：</strong>钟楼院、匠坊院、淬火井院、堆场院、熔炉院侧翼和两间军械室等区域的非门通道已被运行时石墙封住；它们的门是真正的入口。原 S01–S05 五扇“捷径闸门”现在为常开通道，不再假装是能上锁的门。地图共新增 21 段封闭石墙（含军械室 8 段）。</li>
           <li><strong>宝箱：</strong>宝箱重做为圆拱盖、木纹木箱、金色包边/铆钉、盾形锁盘与青色宝石的地城风格；靠近后按 <kbd>E</kbd> 或对准后按 E/点击即可开启，箱盖打开时箱底会冒出金光与粒子，并在屏幕上方弹出获得的道具。</li>
-          <li><strong>战利品数据：</strong>`game/data/items.json` 保存道具定义，`game/data/loot_tables.json` 保存宝箱槽位/概率；当前白眼概率 100%，每箱 1 个；每张表预留 3 个道具槽位供后续扩展，无需改代码。数量/堆叠无上限。</li>
+          <li><strong>战利品数据：</strong>`game/data/items.json` 保存道具定义，`game/data/loot_tables.json` 保存宝箱槽位/概率；当前白眼与复活甲均为 100% 概率、每箱各 1 个（演示阶段保底配置），槽位 3–4 预留；数量/堆叠无上限。</li>
+        </ul>
+        <h3>怪物与复活甲</h3>
+        <ul>
+          <li><strong>怪物系统：</strong>当前暂时用示例机器人充当怪物，对局中 3 名“示警机器人”分别巡逻于西南廊、东廊与南廊。每名怪物拥有 14m / 70° 的朝向扇形视野（被墙体、关闭的门与大型障碍遮挡；当前以地面扇形高亮显示）。玩家进入并留在视野中会触发锁定音效、追击音乐与追击动作；离开视野、被遮住、进入隐匿或被水泡困住时立即停止追击。贴近后蓄力捕获玩家。</li>
+          <li><strong>怪物档案：</strong>开始界面新增“03 怪物档案”，进入 <code>/game/monsters/</code> 可看到 3D 形象预览、常态/巡行/追击/捕获挥击动作切换、能力特点、视野数据、重量等级与应对建议。</li>
+          <li><strong>达妮娅水泡：</strong><kbd>F</kbd> 改为向前发射特殊水泡（保留 Ch11 的浅弧贝塞尔轨迹），命中怪物会把它包裹浮空并困住约 2 秒（重量等级 1，最轻）；重量更高的未来怪物可通过数据缩短禁锢时间。</li>
+          <li><strong>复活甲：</strong>被动道具，自动抵挡一次死亡并进入 5 秒隐匿，怪物无法主动锁定；触发时消耗 1 件。数据与调用接口中预留了“多人模式中场上存在其他玩家时，对准倒地队友尸体使用，仅复活、不附带隐匿”的分支；当前版本是单机，没有其他玩家，因此该分支不会被触发。</li>
+          <li><strong>音频：</strong>锁定音效、追击音乐、水泡施放/命中与复活甲触发音效均为项目内 Python/NumPy 程序化生成的 WAV（<code>game/assets/audio/</code>），由浏览器 Web Audio API 播放，不依赖外部音乐素材；暂停和背包界面会暂停音频。</li>
+          <li><strong>数据与 QA：</strong>怪物类型、巡逻路线与出生点在 <code>game/data/monsters.json</code>；<code>node tools/qa-tools/monster_qa.mjs</code> 是怪物系统专项 QA（日志见 <code>docs/game/monster_qa_log.txt</code>）。为保证既有回归测试稳定，<code>?qa</code> 模式下怪物默认停用，怪物 QA 使用 <code>?qa&amp;monsters=1</code>；视野显示可用 <code>?novision</code> 或调试接口隐藏。</li>
         </ul>
         <h3>图形学实现</h3>
         <ul>
-          <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 法杖法术轨迹；<strong>Ch8</strong> 距离/阴影、夜间 FogExp2 与角色近身灯光；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
+          <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 水泡攻击轨迹；<strong>Ch8</strong> 距离/阴影、夜间 FogExp2 与角色近身灯光；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
           <li>挂壁火炬由固定墙面锚点和 12 盏就近点光池提供局部暖光，角色随身短程灯光保证近身可读，远离角色和火把的位置逐渐融入夜色；宝箱模型为浏览器内程序化合并网格（圆拱盖/木纹/金属件），鼠标锁定与 Alt 光标由浏览器 Pointer Lock API 实现。</li>
           <li>角色动作在 Blender 中重烘焙：奔跑增大步幅与摆臂，技能使用<strong>蓄势—挥杖—收势</strong>的 StaffAttack 动作；示例机器人暂不增加武器/技能动作。新角色的基础骨架比例按 Q 版调整，从通用 Ashen Base 的 Idle / Walk / Run 动作重定向烘焙，并保留基础骨骼与动作命名。</li>
           <li><strong>夜空：</strong>程序化天空球包含星点、夜空渐变、两层视差云雾和带环形山的月亮；云层与月亮在 10 分钟一轮的时间内连续变化，月光由方向光提供，雾密度随剩余时间增大以收拢视野。灰烬粒子固定在世界空间，火把新增沿光锥方向运动并周期缩放的余烬粒子。</li>
@@ -110,10 +120,12 @@
         <ul>
           <li>Dania 角色为 Tripo 生成、在 Blender 中修订的《鸣潮》达妮娅同人模型，仅课程非商业使用；v4.1 精修版基于高细节 LOD0 级几何，5 个可上色部件。</li>
           <li>角色预览加入 Three.js 示例机器人 <strong>RobotExpressive</strong>（模型 Tomás Laulhé，修改 Don McCurdy，<strong>CC0 1.0</strong>）；Three.js 为 MIT License。金发礼帽、薄荷发少女、羊角警员三名 Q 版角色由三张参考图经 Tripo 多视图生成、本地 Blender 修订与基础骨骼适配，蒙皮权重由 Tripo 自动绑定后映射回通用基础骨骼；仅课程非商业使用。</li>
-          <li>灰幕回廊迷宫、界面、通用人形基础与脚本为本项目自制 / 程序化生成。</li>
+          <li>灰幕回廊迷宫、界面、通用人形基础、脚本与程序化音频（<code>game/assets/audio/</code>，由 <code>tools/qa-tools/generate_audio_assets.py</code> 生成）为本项目自制 / 程序化生成。</li>
         </ul>
         <h3>已知限制</h3>
         <ul>
+          <li>当前版本只有单机，没有联机/多玩家同时在场；复活甲“对准其他玩家的尸体将其复活（仅复活、不附带隐匿）”的数据与调用接口已预留，但正常对局无法触发，需等多人模式落地。</li>
+          <li>当前只登记“示警机器人”一种临时怪物（同一个示例机器人模型的 3 个实例），不同怪物特性由 <code>game/data/monsters.json</code> 的数据结构支持，后续再添加新怪物模型与特性。</li>
           <li>浏览器规定鼠标锁定需用户点击画面；锁定后即可无按住移动鼠标转动视角。全屏/窗口化在开始界面设置与局内“画面”页切换。</li>
           <li>角色预设保存至浏览器 IndexedDB，不写回 GLB；不同浏览器/清缓存后不共享。按住 <kbd>Alt</kbd> 退出锁定，松开重新锁定。</li>
           <li>Tripo 原模型没有独立眼球/眼睑/口腔几何，五官画在面部贴图，“面部五官”包含面部皮肤；头发部件包含发饰。</li>

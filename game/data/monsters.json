@@ -1,0 +1,115 @@
+{
+  "_comment": "怪物名册与对局出生点。当前仅登记示例机器人临时怪物；后续可在 types 中增加不同类型，并在 spawns 中指定出生/巡逻路线。坐标使用迷宫布局米制（游戏世界 = 2× XZ）。",
+  "version": 1,
+  "updated": "2026-12-22",
+  "bubbleTrapBaseSeconds": 2,
+  "types": {
+    "robot_sentinel": {
+      "id": "robot_sentinel",
+      "name": "示警机器人",
+      "subtitle": "临时怪物 · 示例机器人",
+      "role": "巡猎型",
+      "description": "目前暂时借用示例机器人充当怪物。它会沿固定路线巡行，用朝向自己的扇形视野搜寻玩家；一旦看见玩家就发起追击，贴近后蓄力抓捕。它的重量为最轻的 1 级。",
+      "model": "RobotExpressive.glb",
+      "heightM": 1.68,
+      "weightLevel": 1,
+      "weightLabel": "1 级 · 最轻",
+      "bubbleTrapSeconds": 2,
+      "vision": {
+        "rangeM": 14,
+        "halfAngleDeg": 35,
+        "eyeHeightM": 1.05,
+        "visibleByDefault": true,
+        "blockedByWalls": true
+      },
+      "chase": {
+        "patrolSpeedMps": 1.2,
+        "chaseSpeedMps": 3.55,
+        "captureRangeM": 1.9,
+        "captureWindupS": 0.45,
+        "captureCooldownS": 1.6,
+        "turnRateRadS": 7
+      },
+      "animations": {
+        "idle": "Idle",
+        "patrol": "Walking",
+        "chase": "Running",
+        "capture": "Punch"
+      },
+      "traits": [
+        {
+          "id": "cone_vision",
+          "name": "朝向扇形视野",
+          "description": "以自身朝向为中轴、左右各 35° 的 70° 扇形，最远 14 m。视线会被墙体和关闭的门挡住；视野扇区当前直接画在地面上。"
+        },
+        {
+          "id": "pursuit",
+          "name": "追猎",
+          "description": "玩家进入并持续留在视野中时立即切入追击。玩家离开扇形范围、被墙体挡住、进入隐匿，或被水泡困住时立刻停止追击。"
+        },
+        {
+          "id": "grab",
+          "name": "近身捕获",
+          "description": "追到贴近目标后蓄力挥击，命中会捕获玩家。没有复活甲的玩家会被抓住并失败；持有复活甲时免疫这次死亡并进入 5 秒隐匿。"
+        },
+        {
+          "id": "weight_1",
+          "name": "重量等级 1",
+          "description": "最轻的怪物。被达妮娅的水泡击中后会浮空困住约 2.0 秒，期间不会追猎或攻击；未来更重的怪物会缩短这个时间。"
+        }
+      ],
+      "counterplay": "听到锁定音效后立刻拉开距离或躲到墙后；用达妮娅的水泡困住它，或利用复活甲触发后的 5 秒隐匿脱离视野。",
+      "archiveArt": "robot"
+    }
+  },
+  "spawns": [
+    {
+      "id": "west_runner",
+      "type": "robot_sentinel",
+      "name": "西南廊巡行者",
+      "route": [
+        [
+          10.5,
+          22.5
+        ],
+        [
+          31.5,
+          22.5
+        ]
+      ],
+      "start": 0.5
+    },
+    {
+      "id": "east_runner",
+      "type": "robot_sentinel",
+      "name": "东廊巡行者",
+      "route": [
+        [
+          55.5,
+          31.5
+        ],
+        [
+          55.5,
+          64.5
+        ]
+      ],
+      "start": 0.5
+    },
+    {
+      "id": "south_runner",
+      "type": "robot_sentinel",
+      "name": "南廊巡行者",
+      "route": [
+        [
+          42,
+          37.5
+        ],
+        [
+          54,
+          37.5
+        ]
+      ],
+      "start": 0.5
+    }
+  ]
+}

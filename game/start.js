@@ -24,6 +24,7 @@
 
   const startButton = document.getElementById('start-button');
   const previewButton = document.getElementById('preview-button');
+  const monstersButton = document.getElementById('monsters-button');
   const settingsButton = document.getElementById('settings-button');
   const devnotesButton = document.getElementById('devnotes-button');
   const settingsModal = document.getElementById('settings-modal');
@@ -58,6 +59,8 @@
   }
   // 角色预览
   previewButton?.addEventListener('click', () => { window.location.href = './characters/'; });
+  // 怪物档案
+  monstersButton?.addEventListener('click', () => { window.location.href = './monsters/'; });
 
   function openModal(id) {
     const modal = document.getElementById(id);

@@ -1,5 +1,5 @@
 {
-  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。数量/堆叠上限由 stackLimit 表示，null = 无上限。",
+  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。数量/堆叠上限由 stackLimit 表示，null = 无上限。复活甲是被动道具：持有即有 1 次自动复活保护，并带有 5 秒隐匿；也可在多人模式用于复活队友。",
   "version": 1,
   "updated": "2026-12-22",
   "items": {
@@ -14,6 +14,24 @@
       "use": {
         "type": "xray",
         "seconds": 30
+      }
+    },
+    "revive_armor": {
+      "id": "revive_armor",
+      "name": "复活甲",
+      "description": "绘有潮纹的轻甲。携带时，第一次致命捕获不会死亡：自动消耗 1 件并进入 5 秒隐匿，期间怪物无法主动锁定你。多人模式中，若场上存在其他玩家，可对准倒地队友的尸体使用，消耗 1 件将其复活；此时效果替换为仅复活，不附带隐匿。",
+      "icon": "armor",
+      "rarity": "legendary",
+      "stackLimit": null,
+      "usable": false,
+      "passive": true,
+      "autoRevive": {
+        "stealthSeconds": 5
+      },
+      "teammateRevive": {
+        "enabled": true,
+        "stealthSeconds": 0,
+        "effect": "revive_only"
       }
     }
   }

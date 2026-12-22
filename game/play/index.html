@@ -59,7 +59,7 @@
 
     <div id="prompt" class="prompt aim-prompt" role="status" aria-live="polite" hidden>
       <span id="prompt-text"></span>
-      <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> 余烬法术</span>
+      <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> 水泡禁锢</span>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="loot-popup" class="loot-popup" role="status" aria-live="assertive" hidden>
@@ -72,6 +72,15 @@
     <div id="xray-status" class="xray-status" role="status" aria-live="polite" hidden>
       <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>
       <span>白眼 · 轮廓透视 <b id="xray-time">30</b>s</span>
+    </div>
+
+    <div id="chase-status" class="xray-status chase-status" role="status" aria-live="assertive" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 57 53H7Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 21v18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="46" r="2.2" fill="currentColor"/></svg>
+      <span>被怪物锁定 · <b id="chase-count">1</b></span>
+    </div>
+    <div id="stealth-status" class="xray-status stealth-status" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v18c0 13-8 22-22 28C18 54 10 45 10 32V14Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 35c5-7 11 6 16-1s7 5 8 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>隐匿 · <b id="stealth-time">5</b>s · 不可被主动锁定</span>
     </div>
 
     <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
@@ -171,8 +180,8 @@
               <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑（方式可在“设置”中选择长按或切换）</span></div>
               <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；也可以靠近目标按 <kbd>E</kbd>。</span></div>
               <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱或撤离门交互</span></div>
-              <div class="control-row"><span><kbd>F</kbd></span><span>余烬法术（达妮娅会挥舞法杖）</span></div>
-              <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏中的道具（白眼：30 秒透视）</span></div>
+              <div class="control-row"><span><kbd>F</kbd></span><span>达妮娅向前发射水泡：命中怪物会将其浮空困住约 2 秒</span></div>
+              <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏中的道具（白眼：30 秒透视；复活甲为携带生效的被动道具）</span></div>
               <div class="control-row"><span><kbd>1</kbd>–<kbd>4</kbd></span><span>选择快捷栏</span></div>
               <div class="control-row"><span><kbd>B</kbd> / 行囊图标</span><span>打开或关闭背包</span></div>
               <div class="control-row"><span><kbd>Z</kbd></span><span>第一 / 第三人称切换</span></div>
@@ -210,6 +219,9 @@
               <li><strong>夜行：</strong>这一夜有 10 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把与月光保持照明，但环境雾会随着剩余时间减少而收拢视野——记得沿火光辨认道路。</li>
               <li><strong>核心塔：</strong>核心庭院中央的扩建核心塔可从东侧正门（或绕开封石后的南门）进入；进门后沿西侧石阶上中层，再沿东侧石阶登顶，第二枚核心在顶层祭台。塔内两层楼板均可站立，下楼梯时请沿石阶原路返回。</li>
               <li><strong>新角色：</strong>金发礼帽、薄荷发少女、羊角警员在角色预览页可选并带入游戏；通用基础骨骼的 Idle / Walk / Run 动作用于三人的奔跑与行走表现。</li>
+              <li><strong>示警机器人：</strong>核心城区的通道里有 3 台临时充当怪物的示例机器人，会沿路线巡行并用朝向自己的 70° 扇形视野搜索（最远 14 m，墙、关闭的门和高大障碍会遮挡）。玩家进入扇形并被看到时会被锁定：播放锁定音效与追击音乐，机器人切换为追击动作；离开扇形或被遮住、被水泡困住、进入隐匿时立即脱离追击。贴近后会蓄力捕获玩家。</li>
+              <li><strong>达妮娅的水泡：</strong>按 <kbd>F</kbd> 向前发射特殊水泡。命中怪物后把它包裹并浮空困住约 2 秒（当前重量等级 1），期间怪物停止追猎、攻击和视野；重量更高的未来怪物会缩短禁锢时间。</li>
+              <li><strong>复活甲：</strong>宝箱新增的被动道具，携带时触发一次自动免死并进入 5 秒隐匿，怪物无法主动锁定你；触发时消耗 1 件。隐匿结束后若仍处在怪物视野中，会再次被锁定。</li>
             </ul>
           </div>
         </section>

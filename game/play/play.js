@@ -7,6 +7,9 @@ import { loadCharacterPreset, getSelectedCharacter, characterOverlayKey } from '
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { setupNightSky, updateNightSky, computeMoonDirection, NIGHT_CYCLE_SECONDS } from './nightSky.js';
 import { setupCoreTower, coreTowerHeightAt, CORE_TOWER, CORE_TOWER_TOP_Y } from './coreTower.js';
+import { createMonsterSystem } from './monsters.js';
+import { createBubbleMaterial, createBubbleMesh, setBubbleTime, createBubbleBurst } from './bubble.js';
+import * as GameAudio from './audio.js';
 
 /* 灰幕回廊 · 余烬试炼
  * 浏览器端 WebGL 小游戏：Dania v4 HQ 角色 + DaniaMaze_v2 迷宫。
@@ -20,6 +23,7 @@ const ROBOT_GLB_URL = new URL('../assets/models/RobotExpressive.glb', import.met
 const ITEMS_DATA_URL = new URL('../data/items.json', import.meta.url).href;
 const LOOT_DATA_URL = new URL('../data/loot_tables.json', import.meta.url).href;
 const TORCH_DATA_URL = new URL('../data/torch_placements.json', import.meta.url).href;
+const MONSTERS_DATA_URL = new URL('../data/monsters.json', import.meta.url).href;
 const PLAYABLE_CHARACTERS = {
   dania: {
     id: 'dania', name: '达妮娅', label: 'Dania · v4.1 HQ',
@@ -91,8 +95,12 @@ function readSettings() {
 const settings = readSettings();
 const QUERY_FLAGS = new URLSearchParams(location.search);
 const QA_BYPASS_POINTER_LOCK = QUERY_FLAGS.has('qa') || QUERY_FLAGS.has('nolock');
+// QA pages keep the legacy routes deterministic; monster QA opts in with ?qa&monsters=1.
+const MONSTERS_START_ENABLED = !QUERY_FLAGS.has('nomonsters') && (!QUERY_FLAGS.has('qa') || QUERY_FLAGS.get('monsters') === '1');
+const MONSTER_VISION_START_VISIBLE = !QUERY_FLAGS.has('novision');
 const ITEM_ICONS = {
   eye: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
+  armor: '<svg class="slot-icon-armor" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 52 12v17c0 14-8 23-20 30C20 52 12 43 12 29V12Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 30c5-7 10 6 15-1s9 6 14-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M32 18v22M24 29h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
 };
 // Loaded from game/data/items.json and game/data/loot_tables.json (data-driven loot store).
 let ITEM_DATABASE = {};
@@ -104,6 +112,8 @@ const CHEST_GLOW_SECONDS = 2.2;
 const HOTBAR_SIZE = 4;
 const BAG_SIZE = 12;
 const XRAY_SECONDS = 30;
+const BUBBLE_TRAP_BASE_SECONDS = 2.0;
+const REVIVE_ARMOR_STEALTH_SECONDS = 5;
 const CHEST_DEFS = [
   { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
   { id: 'chest_workshop', name: '匠坊院宝箱', zone: 'workshop_court', pos_m: [35.8, 29.2] },
@@ -129,6 +139,7 @@ const ui = {
   doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'),
   promptText: $('prompt-text'), promptSkill: $('prompt-skill'), toast: $('toast'), lootPopup: $('loot-popup'), lootPopupItems: $('loot-popup-items'), pause: $('pause'),
   lockVeil: $('lock-veil'), xrayStatus: $('xray-status'), xrayTime: $('xray-time'),
+  chaseStatus: $('chase-status'), chaseCount: $('chase-count'), stealthStatus: $('stealth-status'), stealthTime: $('stealth-time'),
   backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
   pauseTabs: Array.from(document.querySelectorAll('.pause-tab')), pausePanes: Array.from(document.querySelectorAll('.pause-pane')),
   pauseSensitivity: $('pause-sensitivity'), pauseSensitivityValue: $('pause-sensitivity-value'),
@@ -239,6 +250,23 @@ const state = {
   raycaster: null,
   pointerNdc: new THREE.Vector2(),
   environment: null,
+  monsterData: null,
+  monsterSystem: null,
+  monstersEnabled: false,
+  monsterVisionVisible: true,
+  monsterChaseCount: 0,
+  lastMonsterHudUpdate: 0,
+  lastLockToastAt: -99,
+  stealthUntil: 0,
+  stealthStartedAt: 0,
+  reviveArmorTriggers: 0,
+  monsterCaptureCount: 0,
+  bubbleBursts: [],
+  bubbleProjectileMaterial: null,
+  bubbleGlowTexture: null,
+  stealthAura: null,
+  otherPlayersAlive: 0,
+  downedCorpses: [],
 };
 
 /* ---------- small helpers ---------- */
@@ -871,6 +899,9 @@ async function loadAssets() {
   applyGameData(await itemsResponse.json(), await lootResponse.json());
   const torchData = await torchResponse.json();
   TORCH_DATA = Array.isArray(torchData.torches) ? torchData.torches : [];
+  const monstersResponse = await fetch(MONSTERS_DATA_URL);
+  if (!monstersResponse.ok) throw new Error('怪物数据读取失败：HTTP ' + monstersResponse.status);
+  state.monsterData = await monstersResponse.json();
   state.mazeScene = state.mazeScene || null;
   refresh('迷宫与角色载入中…');
 
@@ -1261,98 +1292,342 @@ function updateAsh(dt) {
   state.ash.material.uniforms.uTime.value = state.ashTime;
 }
 
-/* Ch11 course knowledge: cubic Bezier projectile arc (THREE.CubicBezierCurve3 + TubeGeometry). */
-function castEmberSpell() {
+/* Dania's weapon attack: a forward-fired iridescent water bubble.
+ * The trajectory is a shallow cubic Bezier (course Ch11 preserved), checked against walls and monsters.
+ * A hit traps the monster in a floating bubble while its AI is paused (duration from the monster's weight tier).
+ */
+function makeBubbleGlowTexture() {
+  if (state.bubbleGlowTexture) return state.bubbleGlowTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(225,250,255,.95)');
+  g.addColorStop(0.28, 'rgba(121,210,255,.55)');
+  g.addColorStop(0.65, 'rgba(80,170,255,.16)');
+  g.addColorStop(1, 'rgba(60,150,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  state.bubbleGlowTexture = new THREE.CanvasTexture(canvas);
+  state.bubbleGlowTexture.colorSpace = THREE.SRGBColorSpace;
+  return state.bubbleGlowTexture;
+}
+function getBubbleProjectileMaterial() {
+  if (!state.bubbleProjectileMaterial) {
+    state.bubbleProjectileMaterial = createBubbleMaterial({ opacity: 0.95, iridescence: 0.88, wobble: 0.06, tint: 0x79dcff, name: 'DaniaBubbleProjectile' });
+  }
+  return state.bubbleProjectileMaterial;
+}
+function removeBubbleProjectile(spell) {
+  if (spell.group) {
+    spell.group.traverse((o) => { if (o.isMesh) o.geometry?.dispose(); });
+    state.scene.remove(spell.group);
+  }
+  if (spell.sprite && spell.sprite.material) spell.sprite.material.dispose();
+}
+function popBubbleProjectile(spell, position) {
+  const burst = createBubbleBurst(state.scene, position || spell.group.position, 0.38);
+  state.bubbleBursts.push(burst);
+  GameAudio.playBubbleTrap();
+}
+function castBubbleSpell() {
   if (!state.ready || state.mode !== 'playing' || state.attacking) return false;
   if (!startAttackAnimation()) return false;
+  if (state.viewMode === 'first') state.fpPitch = clamp(state.fpPitch, -0.45, 0.45);
   const root = state.playerRoot;
   const forward = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
   const right = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
-  const start = new THREE.Vector3(root.position.x, 1.28, root.position.z).addScaledVector(forward, 0.32).addScaledVector(right, 0.26);
-  let maxDist = 7.5;
-  for (let d = 1.0; d <= 7.5; d += 0.35) {
-    if (collidesAt(root.position.x + forward.x * d, root.position.z + forward.z * d, 0.02)) {
-      maxDist = Math.max(1.2, d - 0.45);
-      break;
-    }
-  }
-  const end = new THREE.Vector3(root.position.x + forward.x * maxDist, 0.24, root.position.z + forward.z * maxDist);
+  const start = new THREE.Vector3(root.position.x, root.position.y + 1.24, root.position.z)
+    .addScaledVector(forward, 0.48).addScaledVector(right, 0.28);
+  const range = 18.0;
+  const end = start.clone().addScaledVector(forward, range);
+  end.y = Math.max(0.65, start.y - 0.1);
+  const arc = state.viewMode === 'first' ? clamp(state.fpPitch * 1.1, -0.25, 0.25) : 0;
+  const c1 = start.clone().addScaledVector(forward, range * 0.3);
+  c1.y = start.y + 0.35 + Math.max(0, arc) * 0.3;
+  const c2 = start.clone().addScaledVector(forward, range * 0.68);
+  c2.y = start.y + 0.2;
+  // Slight alternating curve keeps the projectile visually interesting while staying centered on the staff aim.
   state.spellSign *= -1;
-  const bend = state.spellSign * 1.85;
-  const c1 = new THREE.Vector3().lerpVectors(start, end, 0.24).addScaledVector(right, bend).setY(start.y + 2.0);
-  const c2 = new THREE.Vector3().lerpVectors(start, end, 0.66).addScaledVector(right, bend * 0.35).setY(end.y + 1.55);
+  c1.addScaledVector(right, state.spellSign * 0.14);
+  c2.addScaledVector(right, state.spellSign * -0.1);
   const curve = new THREE.CubicBezierCurve3(start, c1, c2, end);
-  const tubeGeometry = new THREE.TubeGeometry(curve, 40, 0.038, 6, false);
-  const tubeMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffb56f, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending,
-    depthWrite: false, toneMapped: false,
-  });
-  const tube = new THREE.Mesh(tubeGeometry, tubeMaterial);
-  tube.renderOrder = 6;
-  state.scene.add(tube);
-
-  const orbMaterial = new THREE.MeshBasicMaterial({ color: 0xfff0d4, transparent: true, toneMapped: false });
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), orbMaterial);
-  orb.renderOrder = 8;
-  state.scene.add(orb);
-
-  const spriteMaterial = new THREE.SpriteMaterial({
-    map: makeGlowTexture(), color: 0xffc27f, transparent: true, blending: THREE.AdditiveBlending,
-    depthWrite: false, depthTest: true, toneMapped: false,
-  });
-  const sprite = new THREE.Sprite(spriteMaterial);
-  sprite.scale.setScalar(0.95);
-  sprite.renderOrder = 7;
-  state.scene.add(sprite);
-
-  const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffc27f, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
-    depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-  });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 36), ringMaterial);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.copy(end);
-  ring.position.y = 0.05;
-  ring.renderOrder = 6;
-  state.scene.add(ring);
-
+  const length = Math.max(1, curve.getLength());
+  const duration = Math.max(0.3, length / 17.5);
+  const material = getBubbleProjectileMaterial();
+  const group = new THREE.Group();
+  group.name = 'DaniaBubbleProjectile';
+  const main = createBubbleMesh(0.35, { material, widthSegments: 36, heightSegments: 24, renderOrder: 9 });
+  group.add(main);
+  const blossom = [0.09, 0.06, 0.045];
+  const spots = [[0.27, 0.17, 0.15], [-0.24, 0.11, 0.18], [0.07, -0.22, 0.16]];
+  for (let i = 0; i < blossom.length; i++) {
+    const sub = createBubbleMesh(blossom[i], { material, widthSegments: 16, heightSegments: 10, renderOrder: 9 });
+    sub.position.set(spots[i][0], spots[i][1], spots[i][2]);
+    group.add(sub);
+  }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeBubbleGlowTexture(), color: 0x9de8ff, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, toneMapped: false,
+  }));
+  halo.scale.setScalar(1.65);
+  halo.renderOrder = 7;
+  group.add(halo);
+  group.position.copy(start);
+  state.scene.add(group);
   state.spells.push({
-    curve, tube, orb, sprite, ring, tubeMaterial, orbMaterial, spriteMaterial, ringMaterial,
-    age: 0, duration: 0.72,
+    kind: 'bubble', curve, length, duration, speed: 17.5, radius: 0.37, hitRadius: 0.37,
+    age: 0, group, main, halo, material, lastPoint: start.clone(),
   });
+  GameAudio.playBubbleCast();
   return true;
 }
-
+function updateBubbleBursts(dt) {
+  for (let i = state.bubbleBursts.length - 1; i >= 0; i--) {
+    const burst = state.bubbleBursts[i];
+    burst.age += dt;
+    const t = clamp(burst.age / burst.duration, 0, 1);
+    const scale = 1 + t * 2.8;
+    burst.ring.scale.setScalar(scale);
+    burst.material.opacity = (1 - t) * 0.85;
+    if (t >= 1) {
+      state.scene.remove(burst.ring);
+      burst.ring.geometry.dispose();
+      burst.material.dispose();
+      state.bubbleBursts.splice(i, 1);
+    }
+  }
+}
 function updateSpells(dt) {
+  if (state.bubbleProjectileMaterial) setBubbleTime(state.bubbleProjectileMaterial, state.elapsed);
+  if (state.stealthAura && state.stealthAura.mesh.visible) {
+    setBubbleTime(state.stealthAura.material, state.elapsed);
+    if (state.playerRoot) {
+      state.stealthAura.mesh.position.set(state.playerRoot.position.x, state.playerRoot.position.y + 1.02, state.playerRoot.position.z);
+      state.stealthAura.mesh.rotation.y += dt * 0.4;
+    }
+  }
   for (let i = state.spells.length - 1; i >= 0; i--) {
     const spell = state.spells[i];
+    if (spell.kind !== 'bubble') { state.spells.splice(i, 1); continue; }
     spell.age += dt;
     const t = clamp(spell.age / spell.duration, 0, 1);
     const point = spell.curve.getPoint(t);
-    spell.orb.position.copy(point);
-    spell.sprite.position.copy(point);
-    const scale = 0.9 + Math.sin(t * Math.PI) * 0.85;
-    spell.sprite.scale.setScalar(scale);
-    spell.tubeMaterial.opacity = (1 - t) * 0.9;
-    spell.orbMaterial.opacity = 1 - t * t;
-    spell.spriteMaterial.opacity = 1 - t * t * 0.86;
-    if (spell.ring) {
-      const ringScale = 0.7 + t * 2.8;
-      spell.ring.scale.setScalar(ringScale);
-      spell.ringMaterial.opacity = (1 - t) * 0.85;
+    spell.lastPoint.copy(point);
+    spell.group.position.copy(point);
+    spell.group.rotation.y += dt * 2.5;
+    spell.group.rotation.x = Math.sin(spell.age * 8.0) * 0.18;
+    if (spell.main) spell.main.scale.setScalar(1 + Math.sin(spell.age * 12.0) * 0.055);
+    if (spell.halo) spell.halo.material.opacity = 0.42 + Math.sin(spell.age * 9.0) * 0.12;
+    let consumed = false;
+    // Monsters take priority over walls so a bubble aimed at a target on the edge of cover still catches it.
+    if (state.monsterSystem && state.monstersEnabled) {
+      const trap = state.monsterSystem.trapMonsterAt(point.x, point.y, point.z, spell.hitRadius, getBubbleTrapSecondsBase());
+      if (trap) {
+        popBubbleProjectile(spell, point);
+        removeBubbleProjectile(spell);
+        state.spells.splice(i, 1);
+        state.lastTrapInfo = trap;
+        showToast('水泡命中：' + trap.name + ' 被浮空困住 ' + Number(trap.seconds).toFixed(1) + ' 秒', 1900);
+        consumed = true;
+      }
     }
+    if (consumed) continue;
     if (t >= 1) {
-      state.scene.remove(spell.tube, spell.orb, spell.sprite, spell.ring);
-      spell.tube.geometry.dispose();
-      spell.orb.geometry.dispose();
-      spell.ring.geometry.dispose();
-      spell.tubeMaterial.dispose();
-      spell.orbMaterial.dispose();
-      spell.spriteMaterial.dispose();
-      spell.ringMaterial.dispose();
+      popBubbleProjectile(spell, point);
+      removeBubbleProjectile(spell);
+      state.spells.splice(i, 1);
+      continue;
+    }
+    const blockedByWorld = collidesAt(point.x, point.z, 0.14, Math.max(0.15, point.y));
+    if (blockedByWorld) {
+      popBubbleProjectile(spell, point);
+      removeBubbleProjectile(spell);
       state.spells.splice(i, 1);
     }
   }
+  updateBubbleBursts(dt);
+}
+/* ---------- monster / stealth / revive armor ---------- */
+function getBubbleTrapSecondsBase() {
+  return Number(state.monsterData && state.monsterData.bubbleTrapBaseSeconds) || BUBBLE_TRAP_BASE_SECONDS;
+}
+function isStealthed() { return state.elapsed < state.stealthUntil; }
+function getStealthRemaining() { return Math.max(0, state.stealthUntil - state.elapsed); }
+function playerTargetableByMonsters() {
+  return state.mode === 'playing' && !isStealthed();
+}
+function getStealthAura() {
+  if (state.stealthAura) return state.stealthAura;
+  if (!state.scene) return null;
+  const material = createBubbleMaterial({ opacity: 0.55, iridescence: 0.72, wobble: 0.028, tint: 0xb8e7ff, name: 'ReviveStealthAura' });
+  const mesh = createBubbleMesh(0.98, { material, widthSegments: 30, heightSegments: 22, renderOrder: 7 });
+  mesh.name = 'ReviveStealthAura';
+  mesh.visible = false;
+  state.scene.add(mesh);
+  state.stealthAura = { mesh, material };
+  return state.stealthAura;
+}
+function updateStealthVisual() {
+  const aura = getStealthAura();
+  if (!aura) return;
+  const active = state.mode === 'playing' && isStealthed();
+  aura.mesh.visible = active;
+  if (active && state.playerRoot) {
+    aura.mesh.position.set(state.playerRoot.position.x, state.playerRoot.position.y + 1.05, state.playerRoot.position.z);
+    aura.mesh.scale.setScalar(1 + Math.sin(state.elapsed * 4.4) * 0.04);
+    setBubbleTime(aura.material, state.elapsed);
+  }
+}
+function getClosedDoorSegmentsForMonsters() {
+  const segments = [];
+  if (!state.doors) return segments;
+  for (const door of state.doors.values()) {
+    const rec = door && door.rec;
+    if (!rec || !rec.closed_blocks_passage || door.open) continue;
+    const edge = rec.edge;
+    if (!edge || edge[0] === 'boundary') continue;
+    const [type, ix, iy] = edge;
+    if (type === 'v') segments.push({ x1: ix * CELL_M, z1: -iy * CELL_M, x2: ix * CELL_M, z2: -(iy + 1) * CELL_M });
+    else segments.push({ x1: ix * CELL_M, z1: -iy * CELL_M, x2: (ix + 1) * CELL_M, z2: -iy * CELL_M });
+  }
+  return segments;
+}
+function consumeItem(id, quantity = 1) {
+  let remaining = Math.max(0, Math.floor(Number(quantity) || 0));
+  const consumed = remaining;
+  for (const slots of [state.hotbar, state.bag]) {
+    for (let i = 0; i < slots.length && remaining > 0; i++) {
+      const slot = slots[i];
+      if (!slot || slot.id !== id) continue;
+      const take = Math.min(remaining, slot.count);
+      slot.count -= take;
+      remaining -= take;
+      if (slot.count <= 0) slots[i] = null;
+    }
+  }
+  const used = consumed - remaining;
+  if (used > 0) {
+    rebuildInventoryTotals();
+    renderInventoryUi();
+  }
+  return used;
+}
+function handleMonsterLockOn(monster) {
+  GameAudio.playMonsterLock();
+  if (state.elapsed - state.lastLockToastAt > 2.4) {
+    state.lastLockToastAt = state.elapsed;
+    showToast('被锁定 · ' + (monster && monster.name ? monster.name : '怪物') + ' 发现你了', 1500);
+  }
+}
+function handleMonsterCapture(monster) {
+  if (state.mode !== 'playing' || isStealthed()) return false;
+  if (!state.monsterSystem || !state.monsterSystem.enabled) return false;
+  state.monsterCaptureCount += 1;
+  if (itemCount('revive_armor') > 0 && consumeItem('revive_armor', 1) > 0) {
+    const item = ITEMS.revive_armor || {};
+    const cfg = item.autoRevive || {};
+    const seconds = Math.max(0.1, Number(cfg.stealthSeconds) || REVIVE_ARMOR_STEALTH_SECONDS);
+    state.stealthUntil = state.elapsed + seconds;
+    state.stealthStartedAt = state.elapsed;
+    state.reviveArmorTriggers += 1;
+    GameAudio.playReviveArmor();
+    GameAudio.setChaseMusic(false);
+    getStealthAura();
+    updateStealthVisual();
+    updateMonsterHud(performance.now(), true);
+    showToast('复活甲触发：免疫此次死亡 · 隐匿 ' + seconds + ' 秒，怪物无法主动锁定你', 2800);
+    return true;
+  }
+  // Multiplayer hook: when other players are present, the local player would enter a downed state
+  // and an ally carrying a revive armor could aim at the body to revive (effect: revive only).
+  // This single-player build never has other players, so a capture without revive armor is a loss.
+  if (state.otherPlayersAlive > 0) {
+    enterDownedState(monster);
+    return false;
+  }
+  triggerLose('monster');
+  return false;
+}
+function enterDownedState(monster) {
+  if (state.mode !== 'playing') return;
+  // Reserved for the future co-op mode. The current game has only one player, so this path is not reached.
+  state.mode = 'downed';
+  state.keys.clear();
+  hideMonsterStatusUi();
+  GameAudio.setChaseMusic(false);
+  showToast('你倒下了 · 等待队友带着复活甲来救援', 2600);
+}
+function reviveDownedPlayer(target, reviver = null) {
+  // Design hook for co-op: one revive armor from the reviver is consumed; target is revived without stealth.
+  if (!target || target.id === (reviver && reviver.id) && state.otherPlayersAlive <= 0) return false;
+  if (itemCount('revive_armor') <= 0) return false;
+  if (!consumeItem('revive_armor', 1)) return false;
+  if (target && typeof target.onRevive === 'function') target.onRevive({ stealth: false });
+  return true;
+}
+function updateMonsterHud(now = performance.now(), force = false) {
+  if (!force && now - state.lastMonsterHudUpdate < 80) return;
+  state.lastMonsterHudUpdate = now;
+  const playing = state.mode === 'playing';
+  const stealthRemaining = playing ? getStealthRemaining() : 0;
+  const system = state.monsterSystem;
+  let chasers = 0;
+  if (system && system.enabled && playing) {
+    for (const m of system.monsters) if (m.state === 'chase' || m.state === 'attack') chasers += 1;
+  }
+  state.monsterChaseCount = chasers;
+  if (ui.chaseStatus) {
+    const show = playing && chasers > 0 && stealthRemaining <= 0;
+    ui.chaseStatus.hidden = !show;
+    if (show && ui.chaseCount) ui.chaseCount.textContent = String(chasers);
+  }
+  if (ui.stealthStatus) {
+    const show = playing && stealthRemaining > 0.01;
+    ui.stealthStatus.hidden = !show;
+    if (show && ui.stealthTime) ui.stealthTime.textContent = String(Math.ceil(stealthRemaining));
+  }
+}
+function hideMonsterStatusUi() {
+  if (ui.chaseStatus) ui.chaseStatus.hidden = true;
+  if (ui.stealthStatus) ui.stealthStatus.hidden = true;
+  if (state.stealthAura) state.stealthAura.mesh.visible = false;
+}
+async function setupMonsters() {
+  if (!state.monsterData) return null;
+  const system = createMonsterSystem({
+    scene: state.scene,
+    monsterData: state.monsterData,
+    layout: state.layout,
+    layoutPoint,
+    collidesAt,
+    solids: state.solids,
+    getPlayer: () => {
+      const p = state.playerRoot ? state.playerRoot.position : { x: 0, y: 0, z: 0 };
+      return { x: p.x, y: p.y, z: p.z, targetable: playerTargetableByMonsters() };
+    },
+    getDoorSegments: getClosedDoorSegmentsForMonsters,
+    getDoors: () => state.doors,
+    getElapsed: () => state.elapsed,
+    enabled: MONSTERS_START_ENABLED,
+    visionVisible: MONSTER_VISION_START_VISIBLE,
+    onLockOn: handleMonsterLockOn,
+    onCapture: handleMonsterCapture,
+    onChaseChange: (active) => { GameAudio.setChaseMusic(active); },
+    audio: GameAudio,
+  });
+  const ok = await system.load();
+  state.monsterSystem = system;
+  state.monstersEnabled = system.enabled;
+  state.monsterVisionVisible = system.visionVisible;
+  if (!ok) console.warn('[ashen] monsters are unavailable in this session');
+  return system;
+}
+function updateMonsters(dt) {
+  const system = state.monsterSystem;
+  if (system && system.enabled) system.update(dt, state.elapsed);
+  state.monstersEnabled = !!(system && system.enabled);
+  updateStealthVisual();
+  updateMonsterHud(performance.now());
 }
 
 /* ---------- doors ---------- */
@@ -2588,6 +2863,10 @@ function useSelectedItem() {
     activateWhiteEye(Number(use.seconds) || XRAY_SECONDS);
     return true;
   }
+  if (item && item.passive) {
+    showToast(item.name + ' 是携带生效的被动道具：抵挡一次死亡并隐匿 5 秒；多人模式中可对准倒地队友的尸体使用复活。', 3200);
+    return false;
+  }
   showToast(ITEMS[slot.id].name + ' 暂时无法直接使用', 1600);
   return false;
 }
@@ -2607,6 +2886,8 @@ function bindInventoryUi() {
 function openBackpack() {
   if (state.mode !== 'playing') return;
   state.mode = 'inventory';
+  GameAudio.suspendGameAudio();
+  hideMonsterStatusUi();
   state.keys.clear();
   state.altCursor = false;
   releasePointerLockForUi();
@@ -2622,6 +2903,7 @@ function closeBackpack(options) {
   const requestLock = !(options === false || (options && options.requestLock === false));
   setHidden(ui.backpack, true);
   state.mode = 'playing';
+  GameAudio.resumeGameAudio();
   state.lastTime = performance.now();
   state.lastHudUpdate = 0;
   syncPointerUi();
@@ -2875,6 +3157,8 @@ function beginExtraction(door) {
   state.extractionDoorId = door.rec.id;
   state.extractionTimer = 0;
   state.keys.clear();
+  GameAudio.setChaseMusic(false);
+  hideMonsterStatusUi();
   releasePointerLockForUi();
   setHidden(ui.pause, true);
   hideAimPrompt();
@@ -2891,6 +3175,8 @@ function showVictory() {
   if (state.victoryShown) return;
   state.victoryShown = true;
   state.mode = 'won';
+  GameAudio.setChaseMusic(false);
+  hideMonsterStatusUi();
   let timeBonus = 0;
   if (!state.scoreApplied) {
     state.scoreApplied = true;
@@ -2913,10 +3199,12 @@ function showVictory() {
   const replay = ui.replayButton; if (replay) replay.focus({ preventScroll: true });
 }
 
-function triggerLose() {
+function triggerLose(reason = 'time') {
   if (state.mode !== 'playing') return;
   state.mode = 'lost';
-  state.elapsed = TIME_LIMIT;
+  if (reason === 'time') state.elapsed = TIME_LIMIT;
+  GameAudio.setChaseMusic(false);
+  hideMonsterStatusUi();
   state.keys.clear();
   state.dragging = false;
   state.pointerId = null;
@@ -2935,7 +3223,11 @@ function triggerLose() {
     if (state.attackAction) state.attackAction.fadeOut(0.15);
     state.attackAction = null;
   }
-  if (ui.loseCopy) ui.loseCopy.textContent = '撤离窗口已经关闭，灰幕重新吞没了长廊。下一次，要在倒计时结束前离开。';
+  if (ui.loseCopy) {
+    ui.loseCopy.textContent = reason === 'monster'
+      ? '示警机器人抓住了你，余烬核心散落在回廊里。下一次记得先用水泡困住它，或带着复活甲再闯核心庭院。'
+      : '撤离窗口已经关闭，灰幕重新吞没了长廊。下一次，要在倒计时结束前离开。';
+  }
   ui.loseScore.textContent = String(state.score);
   ui.loseShards.textContent = state.shardCount + ' / ' + SHARD_DEFS.length;
   ui.loseDoors.textContent = String(state.openedDoors.size);
@@ -2948,6 +3240,8 @@ function triggerLose() {
 function pauseGame() {
   if (state.mode !== 'playing') return;
   state.mode = 'paused';
+  GameAudio.suspendGameAudio();
+  hideMonsterStatusUi();
   state.keys.clear();
   state.altCursor = false;
   state.dragging = false;
@@ -2964,6 +3258,7 @@ function resumeGame(options) {
   if (state.mode !== 'paused') return;
   const requestLock = !(options === false || (options && options.requestLock === false));
   state.mode = 'playing';
+  GameAudio.resumeGameAudio();
   setHidden(ui.pause, true);
   state.lastTime = performance.now();
   syncPointerUi();
@@ -2978,6 +3273,8 @@ ui.hotbarSlots.forEach((el, index) => el.addEventListener('click', () => selectH
 /* ---------- input ---------- */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 function bindInput() {
+  window.addEventListener('pointerdown', () => GameAudio.unlockGameAudio(), { passive: true });
+  window.addEventListener('keydown', () => GameAudio.unlockGameAudio());
   window.addEventListener('keydown', (event) => {
     if (event.repeat) {
       if (MOVE_KEYS.has(event.code)) event.preventDefault();
@@ -3029,8 +3326,8 @@ function bindInput() {
     }
     if (event.code === 'KeyF') {
       event.preventDefault();
-      if (!state.actions.attack) showToast(state.characterId === 'robot' ? '示例机器人暂未装备法杖与技能动作' : '余烬法术尚未就绪');
-      else if (!castEmberSpell()) showToast('余烬法术尚未就绪');
+      if (!state.actions.attack) showToast(state.characterId === 'robot' ? '示例机器人暂未装备法杖与技能动作' : '该角色暂未装备技能动作');
+      else if (!castBubbleSpell()) showToast('水泡法术尚未就绪');
       return;
     }
     if (event.code === 'KeyR') {
@@ -3328,6 +3625,7 @@ function frame(now) {
         updateObjectiveDistance();
         state.lastHudUpdate = now;
       }
+      updateMonsters(dt);
     }
   } else if (state.mode === 'extracting' || state.mode === 'won') {
     state.elapsed += state.mode === 'extracting' ? dt : 0;
@@ -3372,6 +3670,7 @@ function frame(now) {
 
 /* ---------- init / public debug API ---------- */
 async function init() {
+  GameAudio.loadGameAudio();
   initRenderer();
   bindInput();
   bindMenuUi();
@@ -3391,6 +3690,7 @@ async function init() {
   setupSealedArmories();
   state.coreTower = setupCoreTower({ scene: state.scene, mazeScene: state.mazeScene, solids: state.solids, pickables: state.pickables, center: layoutPoint(CORE_TOWER.centerM) });
   setupXrayMarkers();
+  await setupMonsters();
   state.sky = await setupNightSky({ scene: state.scene, renderer: state.renderer });
   updateNightAtmosphere();
   state.lastTime = performance.now();
@@ -3427,7 +3727,7 @@ async function init() {
     interact() { interact(); return true; },
     collectShard(index) { collectShard(state.shards[index]); return state.shardCount; },
     collectAll() { for (const s of state.shards) collectShard(s); return state.shardCount; },
-    castSpell() { return castEmberSpell(); },
+    castSpell() { return castBubbleSpell(); },
     pickAt(x, y) { return handlePick(x, y); },
     setView(mode) { return toggleView(mode); },
     giveItem(id, quantity = 1) { return giveItem(id, quantity); },
@@ -3504,6 +3804,15 @@ async function init() {
     get pointerLockUnavailable() { return state.pointerLockUnavailable; },
     get altCursor() { return state.altCursor; },
     get fullscreen() { return isFullscreenNow(); },
+    getMonsterInfo() { return state.monsterSystem ? state.monsterSystem.getDebugInfo() : null; },
+    setMonstersEnabled(enabled) { if (!state.monsterSystem) return false; state.monsterSystem.setEnabled(!!enabled); state.monstersEnabled = !!enabled; return true; },
+    setMonsterVisionVisible(visible) { if (!state.monsterSystem) return false; state.monsterSystem.setVisionVisible(!!visible); state.monsterVisionVisible = !!visible; return true; },
+    debugPlaceMonster(index, layoutX, layoutY, facingRad, freeze = false) { return state.monsterSystem ? state.monsterSystem.debugPlaceMonster(index, layoutX, layoutY, facingRad, freeze) : null; },
+    debugTrapMonster(index, seconds = 2) { return state.monsterSystem ? state.monsterSystem.debugTrap(index, seconds) : false; },
+    simulateMonsterCapture(index = 0) { const m = state.monsterSystem && state.monsterSystem.monsters && state.monsterSystem.monsters[index]; if (!m) return false; return handleMonsterCapture(m); },
+    getStealthInfo() { return { active: isStealthed(), remaining: getStealthRemaining(), armorCount: itemCount('revive_armor'), triggers: state.reviveArmorTriggers, captureCount: state.monsterCaptureCount, auraVisible: !!(state.stealthAura && state.stealthAura.mesh.visible), chaseCount: state.monsterChaseCount || 0, otherPlayersAlive: state.otherPlayersAlive || 0 }; },
+    getAudioInfo() { return GameAudio.getAudioInfo(); },
+    reviveDownedPlayer(target, reviver = null) { return reviveDownedPlayer(target, reviver); },
     getSettings() { return { ...settings }; },
     getCharacter() {
       return {
@@ -3581,7 +3890,7 @@ async function init() {
     setXrayRemaining(seconds) { if (state.xrayActive) { state.xrayUntil = state.elapsed + Math.max(0, Number(seconds) || 0); updateXrayHud(true); } return state.xrayActive; },
     getStats() {
       const info = state.renderer.info.render;
-      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
+      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0, monstersEnabled: !!state.monstersEnabled, monsters: state.monsterSystem ? state.monsterSystem.monsters.length : 0, stealthRemaining: getStealthRemaining(), armorCount: itemCount('revive_armor') }; 
     },
     getGateSeals() { return { passThroughDoors: PASS_THROUGH_DOOR_IDS.slice(), zones: EXTRA_GATE_ZONES.map((z) => ({ zone: z.zone, name: z.nameZh, sealEdges: z.sealEdges.map((edge) => edge.join(':')) })), totalSealMeshes: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0 }; },
     getSealedRooms() {

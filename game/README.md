@@ -1,0 +1,127 @@
+# 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
+
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
+
+> **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。最新 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
+>
+> **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及金发礼帽、薄荷发少女、羊角警员三名基础骨骼新角色。最新 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文带"最新"标记的 300 秒/南侧大道等内容为历史记录，以该报告为准。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（扩域版 + v4.1 交互/系统升级已部署，提交 `4f4f10b`；根链接自动跳转到 `/game/`）。  
+**GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
+本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
+
+## 2026-12-22 怪物系统升级（最新）
+
+- **怪物系统**：对局中加入 3 台“示警机器人”（`game/data/monsters.json`，当前临时使用示例机器人 RobotExpressive 模型），分别沿西南廊、东廊与南廊固定路线巡逻。每台机器人拥有 14 m / 70° 的朝向扇形视野，按视线射线裁切到墙体、关闭的门与大型障碍；当前把视野直接画在地面（常态琥珀色、追击红色），后续可用调试接口隐藏。
+- **状态机**：玩家进入视野 → 锁定音效并开始循环追击音乐、切换 Running 追击动作；玩家离开扇形/被遮挡/进入隐匿/被水泡困住 → 立刻退出追击并停止音乐；贴近后播放捕获挥击，命中时触发捕获事件（无复活甲即失败）。视野丢失后会沿追击足迹返回巡逻路线。
+- **音频**：新增 `game/play/audio.js`，Web Audio API 播放 5 个由 `tools/qa-tools/generate_audio_assets.py` 程序化合成的 WAV：锁定音效、约 15 秒追击循环、水泡施放、水泡命中/困住、复活甲触发。暂停/打开背包会挂起音频，继续时恢复。
+- **达妮娅水泡**：`F` 技能替换为向前发射特殊水泡——保留浅弧 Cubic Bézier 轨迹，带多层透明泡体与光晕；命中怪物会把它套入大水泡并浮空困住 2 秒（重量 1 级，最轻）。重量更高的未来怪物会通过 `weightTrapFactor` 缩短禁锢时间。被困期间停止追猎/攻击/视野；结束落地后若玩家仍在视野中可重新索敌。
+- **复活甲**：新增宝箱被动道具（`revive_armor`，图标/数据位于 `items.json` / `loot_tables.json`）。携带时第一次致命捕获改为存活、自动消耗 1 件并进入 5 秒隐匿；隐匿期间怪物无法主动锁定，使用渐隐水泡护罩与 HUD 倒计时表示。当前白眼与复活甲均 100% 掉落、每箱各 1 件（演示阶段保底，可调）。数据与接口还预留了多人模式“瞄准倒地队友尸体 → 仅复活、不附带隐匿”的 `teammateRevive` 字段与 `reviveDownedPlayer()` 调用；本单机版没有其他玩家，对局中不会触发这条分支。
+- **怪物档案**：开始界面新增“怪物档案”入口，`game/monsters/` 读取怪物数据，提供 3D 模型预览、可切换的常态/巡行/追击/捕获动作、能力特性、视野示意图、重量/水泡禁锢数据与应对建议；只登记了 1 种临时怪物，后续可在 JSON 中追加。
+- **QA 与调试**：`node tools/qa-tools/monster_qa.mjs`，日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。当前结果为 **FINAL_ISSUES []**。为让旧的 `?qa` 回归测试稳定，`?qa` 默认停用怪物；怪物专项使用 `?qa&monsters=1`。可用 `window.__ashen.getMonsterInfo()`、`setMonsterVisionVisible(bool)`、`setMonstersEnabled(bool)`、`debugPlaceMonster(...)`、`getAudioInfo()` 与 `getStealthInfo()` 检查/调试。
+- **回归**：game_cdp_qa / night_xray_qa / tower_qa / new_characters_qa / sprint_mode_qa / characters_cdp_qa / map_visual_qa 全部通过。
+
+## 2026-12-22 地图、门禁、宝箱与战利品修复（历史）
+
+- **固定壁挂火炬**：改为 60 盏数据表驱动的固定墙面火炬（`game/data/torch_placements.json`，由 `tools/dania-maze/scripts/generate_torch_placements_v2.mjs` 生成）；挂点全部是实际墙体，覆盖所有主区域（钟楼院、匠坊院、淬火井院、堆场院、四座地标院、巢穴、撤离门厅、补给库、军械室、落点庭院）。绘制时视觉上全部存在，照明使用跟随玩家最近的 12 盏点光池（强度 20、距离 18、衰减 1.8），避免 60 个点光源带来的着色器开销。源 GLB 不变。
+- **核心可达性**：第二枚核心从藤蔓温室（verdant）建筑实体内移到**南侧大道中央**（cell [16,11]）；三枚核心均不再位于建筑 footprint 内，离线可达性审计确认都能走到拾取/自动拾取范围。目标提示与引导同步改为“南侧大道”。
+- **真实门禁**：钟楼院、匠坊院、淬火井院、堆场院、熔炉院侧翼（e_plaza）以及两间军械室的原开放通道被封成石墙，只保留可交互门/铁闸门；共新增 21 段运行时石墙（含军械室 8 段）。原 S01–S05 五扇只提供环路的“捷径闸门”改为**常开通道**（不能关/不计分/不挡路）。现在只有控制真实区域的 9 扇室内门与 4 座撤离门可交互；`door_gate_check.mjs` 验证关闭各门组时其内容不可达、打开后可达。
+- **宝箱交互**：修复 E 交互逻辑：准星对准时 E 优先作用于该宝箱/门；没有对准目标但靠近时，准星下方显示“附近 · E 开启宝箱”并可通过 E/点击开启。7 个宝箱逐一通过靠近 + E 测试（含高台宝箱、普通院落、两间军械室宝箱）。
+- **宝箱建模与开箱表现**：宝箱完全重做为地城奇幻风格：圆拱形木盖、木纹贴图、五道金色箍带与铆钉、盾形锁盘、青色宝石锁芯、侧环提手、金属包角与爪足；使用合并几何降低 draw call。开箱时箱盖以缓动打开约 110°，箱底出现金色地光、八束光柱、34 个金色粒子与逐渐衰减的点光；开盖后保留箱内微光。屏幕上方弹出 TREASURE FOUND 提示，显示道具图标、名称与数量。
+- **战利品数据表**：详见 [战利品与道具数据说明](../docs/game/LOOT_DATA_GUIDE.md)；新增 `game/data/items.json`（道具定义/堆叠上限/使用效果）与 `game/data/loot_tables.json`（宝箱→表映射、槽位、概率、数量范围、预留槽位）。当前白眼与复活甲均为 `chance=100`、每箱各 1 个；槽位 3–4 预留给后续宝箱道具；7 个宝箱全部显式映射到默认表。物品与概率字段可从“后台”数据直接扩展，无需改 `play.js`。
+- **数量无上限**：移除 99 堆叠上限；同类道具无限合并，测试中 401/2001 个白眼都保持单格堆叠。背包 3×4 格与“快捷栏满（4 种道具）自动入包”逻辑保留。
+- **测试结论**：完整游戏 QA `FINAL_ISSUES []`；7/7 宝箱通过靠近+E；3 枚核心可拾取；门组门禁检查全部为 true；60 个固定火炬挂点全部通过墙面/法线/非门洞/非运行时封墙检查，所有主要区域至少 1 盏。日志与结果见下文“自动 QA”。
+
+## 2026-12-22 交互、系统与动作升级
+
+- **视角与鼠标**：修复第一人称视角拖出边界后卡住的问题；进入游戏后点击画面即可锁定鼠标（Pointer Lock），之后移动鼠标就能转动视角，无需长按鼠标键；按住 `Alt` 显示光标，松开后重新锁定。
+- **暂停菜单**：按 `Esc` 打开左侧边栏菜单，包含**设置 / 操作 / 画面 / 玩法介绍**四页；原 HUD 底部操作提示已移除并统一放进“操作”页；底部保留快捷栏、左下武器框和右下可点击的行囊图标。
+- **窗口/全屏**：开始界面设置和局内“画面”页都提供**窗口化 / 全屏**选项，默认窗口化；桌面启动脚本不再传入 `--start-maximized`。全屏通过浏览器 Fullscreen API 请求。
+- **准星提示**：视角中心对准可交互门、核心、宝箱时，在准星下方显示按键提示（如“E · 开启宝箱”），达妮娅显示 `F` 技能提示；第三人称同样显示准星。
+- **动作**：Dania v4.1 重烘 Run（更大步幅、抬膝、摆臂）与 StaffAttack（蓄势—挥杖—收势）；示例机器人不新增武器或技能动作。
+- **夜间照明**：FogExp2 夜色、降低环境光、角色短程点光；现在由 60 盏固定壁挂火炬和就近 12 盏点光池提供局部照明，离角色和光源越远越暗。
+- **宝箱与实体**：宝箱 5 → **7**，新增西北/东南封闭军械室宝箱。`game/play/sealedRooms.js` 定义区域封闭边，`setupSealedArmories()` 在运行时注入 21 段石墙并封闭对应墙体网格，**仅保留交互门作为入口**；同时把封闭军械室内的军械柜碰撞改为真实柜体尺寸、并重新摆放宝箱，门到宝箱路径可达。共 100 个实体碰撞项（93 个静态 + 7 个宝箱）。
+- **白眼**：从宝箱获得；选中后按 `R` 消耗 1 个，30 秒内透视所有未收集核心、全部房门、关键建筑（9 个）和四座撤离门；HUD 倒计时，到期自动关闭。
+- **快捷栏与背包**：4 格快捷栏 + **3×4 背包**；同类道具自动堆叠，**堆叠数量无上限**；快捷栏 4 个道具格都占用后，新道具自动进入背包；点击背包格移入当前快捷栏。
+- **角色预设**：角色列表右下角**选择确定**，编辑界面右下角**保存**；保存至浏览器 IndexedDB，替换该角色上一次预设；退出未保存会还原，恢复原预设按钮仍在；列表预览、头像缩略图与 3D 预览优先加载已保存涂装。
+- **游戏控制角色**：选择确定写入 localStorage；游戏可加载 Dania v4.1 或示例机器人并叠加已保存涂装。示例机器人当前无法杖/技能动作，武器框隐藏。
+- **通用基础建模**：`tools/character-base/AshenCharacterBase_v1.blend/.glb`：23 骨 A-pose 人偶 + Idle/Walk/Run，不在角色预览展示；`import_new_character.py` 在用户确认（yes 或 `--yes`）后把新模型按 1.8m 规整并自动绑定基础骨骼与动作。详见 [基础建模说明](../tools/character-base/README.md)。
+
+## 扩域功能（保留）
+
+- **第一 / 第三人称切换**：按 `Z` 切换；第一人称镜头在角色眼睛高度（1.62m），隐藏角色模型并显示准星；第三人称保留跟随、镜头收线与滚轮缩放。
+- **迷宫扩域**：原 v2 迷宫 GLB 在运行时缩放 **2× XZ / 1.4× Y**，道路净宽由约 2.4–2.5m 扩到约 5m，墙体由 3.6m 升到约 5.04m，世界约 192×192m；因路程加倍，局内倒计时由 180s 调整为 300s。门、地标、房间等随根节点等比扩大。
+- **实体碰撞**：`setupStaticColliders()` 生成 93 个静态碰撞体（4 个房间地标、5 个中央地标、75 个物资/补给点、3 段断墙、6 处碎石），加上 7 个宝箱共 **100 个实体碰撞项**；墙体、关闭门与高台另有专用碰撞。镜头与玩家移动都使用这些碰撞（镜头带高度过滤），已通过 Muster Yard 地标阻挡与全路径可达性测试。
+- **高处与楼梯**：Muster Yard 新建 3.2m 石台（顶高 2.2m）、11 级台阶/坡道（视觉为阶砖，移动由连续地面高度函数驱动）、护栏与火盆。高台宝箱在顶部；玩家必须沿楼梯登台才能打开（地面高度逻辑会阻止穿进台体或从边缘掉落）。
+- **距离 HUD**：左上目标卡改为“下一枚余烬核心 / 撤离门 · 直线 xx m”，不再显示方向箭头和罗盘。
+- **宝箱与道具**：7 个可交互宝箱（含高台与两个带铁闸门的封闭军械室），当前 **100% 概率掉落白眼 ×1 与复活甲 ×1**；宝箱数据见 `game/data/loot_tables.json`。快捷栏/背包、无限堆叠与白眼效果见上一节；左下武器框在达妮娅时为烬光法杖，示例机器人时隐藏。
+- **环境**：运行时程序化的不规则 Voronoi 石材贴图；1152 片曲面藤蔓叶片 + 藤茎；60 盏固定壁挂火炬（视觉火焰/光晕/体积光锥；12 盏就近点光源池；无碰撞/不可拾取）和高台火盆。夜景下角色短程灯光、火炬局部光与距离雾衰减共同决定能见度。**全部环境细节在浏览器内生成，不修改源 GLB。**
+- **开始界面**：左侧标题 + 五键菜单：开始游戏 / 角色预览 / 怪物档案 / 设置 / 开发者说明。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
+- **角色预览**：`game/characters/`。单击头像切换、双击进入角色界面；左键涂抹、右键旋转、滚轮缩放；编辑界面右下**保存**、底部**恢复原预设**与返回；列表右下**选择确定**。保存至 IndexedDB 并替换旧预设，未保存退出会还原；列表、缩略图与 3D 预览优先加载保存涂装。Dania 用真实 UV，RobotExpressive 生成球面 UV；都不会写回 GLB。
+- **角色 v4.1 HQ 精修与分区涂装**：Dania 拆成 **头发 / 面部五官 / 身体 / 衣服 / 法杖** 5 个独立 mesh（140,002 tris，双面材质）；预览按圆心命中部件隔离，外圈不串色；橡皮擦、撤回/恢复（掉头箭头，Ctrl+Z/Ctrl+Y）、圆形笔刷预览（6–120 px）保留。v4.1 更新 Run/StaffAttack 与预设保存；详见 [v4 角色 README](../../tools/dania-tripo/README_v4.md)、[模型 v4 QA](../../docs/dania-tripo/QA_REPORT_v4_Refine.md) 与 [v4.1 动画 QA](../../docs/dania-tripo/QA_REPORT_v4_1_Animation.md)。
+- **新增资产/文件**：`game/assets/models/RobotExpressive.glb`、`game/play/environment.js`、`game/play/sealedRooms.js`、`game/data/{items,loot_tables,torch_placements}.json`、`game/characters/`（含 `presetStore.js`）、`tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb`、`tools/qa-tools/{game_cdp_qa,characters_cdp_qa,controls_cdp_qa,chest_access_cdp_qa,chest_deep_qa,door_gate_check,maze_expanded_nav_check,torch_placement_check}.mjs`、`tools/character-base/`。
+
+## 操作
+
+| 输入 | 功能 |
+| --- | --- |
+| W / A / S / D | 相对镜头方向移动 |
+| Shift | 奔跑（2.6 → 5.0 m/s） |
+| 鼠标移动（锁定后） | 转动视角；第三人称滚轮缩放 |
+| 按住 Alt | 临时显示鼠标光标，松开后重新锁定 |
+| Z | 第一 / 第三人称切换 |
+| 鼠标左键 | 准星交互 / 拾取；对准目标显示按键提示 |
+| E | 交互最近的门 / 宝箱 / 撤离门 / 准星核心 |
+| B 或右下角行囊图标 | 打开 / 关闭 3×4 背包 |
+| 1–4 | 选择快捷道具栏槽位 |
+| R | 使用快捷栏选中的道具（白眼：30 秒透视；复活甲是被动道具，携带即自动触发） |
+| F | 达妮娅向前发射水泡，命中怪物后浮空困住约 2 秒；示例机器人/新增 Q 版角色暂无技能动作 |
+| Esc | 暂停 / 继续 |
+
+## 玩法与计分
+
+- 目标：3 枚余烬核心（匠坊院 → 核心塔顶 → 撤离门前）+ 7 个宝箱；倒计时 **10:00**（600s）。
+- 计分：核心 ×100；每扇门首次开启 +20；成功撤离 +500；撤离时剩余每秒 +5。宝箱不直接加分，只给道具。
+- 胜利/失败：撤离成功显示最终得分、通关用时、核心、开门数；倒计时归零进入“撤离失败”，显示当前分数/核心/门数。两者都可重新加载一局或返回开始界面。
+- 核心与吊桥式目标仍用自动拾取（1.45m）或点击拾取（3.4m）；宝箱用 E 或点击（2.7m，高台需在同一高度层附近）。
+
+## 环境与渲染（本机 GPU）
+
+- 渲染、蒙皮、粒子、光线拾取、墙体贴图生成、藤蔓实例、火炬/宝箱灯光全部在访问游戏的这台主机的浏览器中完成；服务器只提供静态文件，无服务端渲染/像素流。
+- 实测：约 **507 draw calls / 704,982 triangles / 760 个粒子**（初始，含阴影 pass、v4.1 角色双面阴影、7 个宝箱、60 盏固定火炬与 21 段封闭石墙；扩展前为 292 / 508,402）；1152 片藤叶曲面实例、12 盏就近火炬点光（60 盏视觉火炬）、7 个宝箱、9 扇室内可交互门 + 4 座撤离门（另有 5 段常开捷径）；按帧耗时自动把内部像素比从 1.5 降到 1（画质=自动时）。画质高/均衡可覆盖像素比和阴影分辨率。
+- 运行时扩域是等比缩放整张迷宫（门、房间、地标同样放大），因此路宽、墙高与门洞宽度都变大；如后续只要道路变宽，而门/建筑保持原比例，需要进一步在 Blender/布局生成器里重建 LOD/比例。
+
+## 自动 QA
+
+- 网页游戏：`node tools/qa-tools/game_cdp_qa.mjs`（Edge CDP，QA 模式 `?qa` 跳过指针锁定以测试旧交互；`?qa` 默认停用怪物，因此旧回归不受怪物影响）。日志：`docs/game/game_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_WebGame_v1.md`。覆盖加载、门碰撞/E、核心、撤离、暂停四个页签、法术、真实鼠标拾取、分数、倒计时失败、重试、Z 视角、7 个宝箱、3×4 背包、无限堆叠、白眼/30 秒透视、附近 E 提示、第一人称 360°、门封区域、固定 60 火炬与灯光参数、角色档案；**0 console errors/warnings、`FINAL_ISSUES []`**。
+- 宝箱交互 QA：`node tools/qa-tools/chest_access_cdp_qa.mjs`（日志 `docs/game/chest_access_cdp_qa_log.txt`）——打开全部真实房间门后，7/7 宝箱均通过靠近 + 瞄准 + E 打开并掉落白眼，最终白眼 ×7 在同一快捷栏格。
+- 宝箱模型/战利品数据 QA：`node tools/qa-tools/chest_deep_qa.mjs`（日志 `docs/game/chest_deep_qa_log.txt`）——白眼数据读取、100% 概率、预留 3 个槽位、开箱弹窗与无限堆叠验证；`game_cdp_qa.mjs` 亦包含附近提示、开箱弹窗、7 宝箱与 60 火炬。
+- 封闭军械室门禁 QA：`node tools/qa-tools/sealed_room_access_check.mjs`（结果 `docs/game/sealed_room_access_check.json`）——全部 4 个性能项均为 true：仅闸门边保留为边界开口、闸门关闭时两箱不可达、打开后可达、其它宝箱始终可达。
+- 地图门禁 QA：`node tools/qa-tools/door_gate_check.mjs`（结果 `docs/game/door_gate_check.json`）——9 扇室内交互门按 6 个区域分组，关闭任一门组其核心/宝箱/侧翼不可达、打开后可达，且没有未分组的可交互室内门；S01–S05 常开通道验证通过。
+- 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
+- 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始四键、设置（含窗口模式）与开发者说明；**0 issues**。
+- 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
+- 怪物系统：`node tools/qa-tools/monster_qa.mjs`（日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)）：3 台机器人加载、朝向扇形检测/墙遮挡、进入视野触发锁定音效与追击音乐、脱离视野停止追击/音乐、达妮娅水泡浮空困住 2 秒并停止追击、自然捕获触发复活甲免死与 5 秒隐匿、隐匿后重新索敌、无复活甲捕获失败、宝箱掉落复活甲、怪物档案 3D 与动作预览；**FINAL_ISSUES []**。怪物 QA 日志截图为 `monster_qa_*.png`。
+- 测试截图：`docs/game/game_qa_*.png`（含 `game_qa_11_backpack.png`、`game_qa_15_whiteeye.png`、`game_qa_16_aim_prompt.png`、`game_qa_17_sealed_armory.png`、`game_qa_18_chest_closed.png`、`game_qa_19_chest_open.png`）、`docs/game/map_qa_01_spawn.png`、`map_qa_02_core2.png`、`map_qa_03_torch.png`、`map_qa_04_chest_closed.png`、`map_qa_05_chest_open.png`、`docs/game/chest_qa_*.png`、`docs/game/characters_qa_*.png`、`docs/game/controls_headed_qa_*.png`；模型对比：[DaniaTripo_v4_before_after_head.jpg](../docs/dania-tripo/DaniaTripo_v4_before_after_head.jpg)；动作对比：[v41_run_side_sheet.jpg](../docs/dania-tripo/v4_1_refine/renders/v41_run_side_sheet.jpg)。
+
+## 已知限制
+
+- 当前音频只包含怪物锁定/追击、水泡和复活甲相关提示音与音乐，尚未加入全局音量/静音设置、环境音与角色语音；宝箱当前只产出白眼与复活甲（演示阶段 100%/每箱 1 件），`loot_tables.json` 的槽位 3–4 用于后续道具。
+- 当前只有“示警机器人”一种临时怪物（同一示例机器人模型的 3 个实例）；没有联机，复活甲对“其他玩家的尸体仅复活”的分支只完成了数据与接口预留，正常单机对局不会触发。
+- 怪物目前是固定路线巡逻 + 直接追击（视野保持才追），不使用 A* 寻路；丢失目标后沿足迹返回。若未来加入绕弯追击/多楼层怪物需要扩展寻路与竖直感知。
+- 地图扩域通过运行时缩放完成，门洞和地标同步放大；源 `DaniaMaze_v2.glb` / `maze_layout_v2.json` 未改。专属 `/maze/` 预览仍是 v2 原比例。
+- 墙体石纹是运行时替换贴图，仍使用原 UV 铺贴；没有重新烘焙光照贴图；大范围看似随机（Voronoi 块 + 苔藓/裂纹），但贴图仍会在墙面重复。 
+- 藤蔓/叶片和火炬是额外程序化装饰，不参与碰撞/拾取；火炬挂点来自数据表而非 GLB 源文件，原 `SM_Foliage_IvyCards` 仍保留。
+- RobotExpressive 的球面生成 UV 在接缝/极点可能有轻微变形；可随角色预设保存，但示例机器人暂无法杖/技能动作。 
+- Unity/Unreal 中导入的仍是源 v2 迷宫和 v3 角色（本扩域版只改了网页运行时逻辑）。
+- Dania v4.1 的 “五官” 仍与面部皮肤同一 mesh（源模型没有独立眼球/眼睑/口腔几何）；发饰归入“头发”部件。翅形发饰/流苏的装饰开孔属于原高模设计，保留不封。v4.1 尚未重导 FBX 或重跑引擎导入。
+- 初始场景三角面约 70.5 万（含阴影 pass、60 个固定火炬与 21 段封墙）；低端集显可能需要“均衡”画质或后续专门制作更省的游戏 LOD。角色预设存在当前浏览器的 IndexedDB，不写回 GLB；清除站点数据会丢失保存的涂装/选择。
+- 通用基础建模的 `import_new_character.py` 自动绑权流程尚未用真实新角色实测，使用前请先在副本检查权重；基础模型不在角色预览展示，后续角色如需成为网页玩家角色还需手动接入。
+- 组员姓名、最终分工与开题报告正文仍待补。
+
+## 素材与许可
+
+- Three.js r187（MIT，本地 vendored）。
+- Dania Tripo v4 HQ（LOD0 级几何 + 5 部位拆分；课程非商业同人）。
+- RobotExpressive：Tomás Laulhé / Don McCurdy，CC0 1.0（详见 `game/assets/models/RobotExpressive-README.md`）。
+- 项目迷宫、界面、运行时环境细节、怪物名册/逻辑、复活甲与程序化音频（`game/assets/audio/`，由 `tools/qa-tools/generate_audio_assets.py` 合成）为本工程自制/程序化生成。
