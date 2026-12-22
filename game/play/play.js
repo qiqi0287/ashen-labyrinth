@@ -34,15 +34,15 @@ const PLAYABLE_CHARACTERS = {
     url: ROBOT_GLB_URL, weapon: false, targetHeight: 1.68,
   },
   blonde: {
-    id: 'blonde', name: '金发礼帽', label: '通用基础骨骼 · 金发礼帽少女',
+    id: 'blonde', name: '菲八', label: '通用基础骨骼 · 黄色头发 / 白色礼帽',
     url: new URL('../assets/models/characters/blonde.glb', import.meta.url).href, weapon: false, targetHeight: null,
   },
   mint: {
-    id: 'mint', name: '薄荷发少女', label: '通用基础骨骼 · 薄荷发红衣少女',
+    id: 'mint', name: '糯糯', label: '通用基础骨骼 · 薄荷发 / 红色衣服',
     url: new URL('../assets/models/characters/mint.glb', import.meta.url).href, weapon: false, targetHeight: null,
   },
   ram: {
-    id: 'ram', name: '羊角警员', label: '通用基础骨骼 · 羊角警员',
+    id: 'ram', name: '牛马', label: '通用基础骨骼 · 牛马',
     url: new URL('../assets/models/characters/ram.glb', import.meta.url).href, weapon: false, targetHeight: null,
   },
 };

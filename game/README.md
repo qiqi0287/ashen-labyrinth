@@ -3,10 +3,12 @@
 **⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
+> **2026-12-22 角色修复：** 菲八（黄色头发）修复侧面缺失贴图与长发塌陷；糯糯（红色衣服）用纠正的四视图重建，修复背面重复正脸；三名新角色统一命名为 **菲八 / 糯糯 / 牛马**。详见 [QA_REPORT_CharacterFix_v1.md](../docs/game/QA_REPORT_CharacterFix_v1.md)。
+>
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。最新 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
-> **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及金发礼帽、薄荷发少女、羊角警员三名基础骨骼新角色。最新 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文带"最新"标记的 300 秒/南侧大道等内容为历史记录，以该报告为准。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（扩域版 + v4.1 交互/系统升级已部署，提交 `4f4f10b`；根链接自动跳转到 `/game/`）。  
+> **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。最新 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文带"最新"标记的 300 秒/南侧大道等内容为历史记录，以该报告为准。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（角色修复版已部署；Pages build=built；根链接自动跳转到 `/game/`）。  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
