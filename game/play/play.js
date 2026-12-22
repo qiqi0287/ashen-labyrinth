@@ -5,6 +5,8 @@ import { setupEnvironment, updateEnvironment } from './environment.js';
 import { SEALED_ARMORY_ROOMS, EXTRA_GATE_ZONES, PASS_THROUGH_DOOR_IDS } from './sealedRooms.js';
 import { loadCharacterPreset, getSelectedCharacter, characterOverlayKey } from '../characters/presetStore.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { setupNightSky, updateNightSky, computeMoonDirection, NIGHT_CYCLE_SECONDS } from './nightSky.js';
+import { setupCoreTower, coreTowerHeightAt, CORE_TOWER, CORE_TOWER_TOP_Y } from './coreTower.js';
 
 /* 灰幕回廊 · 余烬试炼
  * 浏览器端 WebGL 小游戏：Dania v4 HQ 角色 + DaniaMaze_v2 迷宫。
@@ -27,6 +29,18 @@ const PLAYABLE_CHARACTERS = {
     id: 'robot', name: '示例机器人', label: 'RobotExpressive · CC0',
     url: ROBOT_GLB_URL, weapon: false, targetHeight: 1.68,
   },
+  blonde: {
+    id: 'blonde', name: '金发礼帽', label: '通用基础骨骼 · 金发礼帽少女',
+    url: new URL('../assets/models/characters/blonde.glb', import.meta.url).href, weapon: false, targetHeight: null,
+  },
+  mint: {
+    id: 'mint', name: '薄荷发少女', label: '通用基础骨骼 · 薄荷发红衣少女',
+    url: new URL('../assets/models/characters/mint.glb', import.meta.url).href, weapon: false, targetHeight: null,
+  },
+  ram: {
+    id: 'ram', name: '羊角警员', label: '通用基础骨骼 · 羊角警员',
+    url: new URL('../assets/models/characters/ram.glb', import.meta.url).href, weapon: false, targetHeight: null,
+  },
 };
 
 // v3 gameplay world: the authored v2 maze is scaled 2x on X/Z and 1.4x on Y in-game.
@@ -42,7 +56,9 @@ const WALL_HALF = 0.5;
 const PLAYER_RADIUS = 0.32;
 const WALK_SPEED = 2.6;
 const RUN_SPEED = 5.0;
-const TIME_LIMIT = 300;               // seconds: enlarged map 2x line scale -> 5-minute window
+const TIME_LIMIT = NIGHT_CYCLE_SECONDS; // seconds: 10-minute night per round
+const FOG_BASE_DENSITY = 0.015;
+const FOG_FINAL_DENSITY = 0.040;
 const SHARD_SCORE = 100;
 const DOOR_SCORE = 20;
 const EXTRACTION_SCORE = 500;
@@ -52,20 +68,21 @@ const SPAWN_CELL = [3, 3];
 const SPAWN_B = [18, 18];
 const SHARD_DEFS = [
   { cell: [11, 10], name: '匠坊院', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
-  { cell: [16, 11], name: '南侧大道', detail: '前往核心庭院南侧的大道，沿路寻找第二枚余烬核心。' },
+  { cell: [16, 16], pos_m: [48, 48], baseY: CORE_TOWER_TOP_Y, name: '核心塔顶', detail: '从核心庭院东侧（或绕开封石后的南侧）正门进入扩建后的核心塔，沿两侧石阶登上顶层，取回核心。' },
   { cell: [16, 3], name: '撤离门前', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
 ];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const SUN_OFFSET = new THREE.Vector3(-30, 52, 24);
 const FIRST_PERSON_EYE = 1.62;
 const SETTINGS_KEY = 'ashen.settings';
-const DEFAULT_SETTINGS = { defaultView: 'third', sensitivity: 1, quality: 'auto', windowMode: 'windowed' };
+const DEFAULT_SETTINGS = { defaultView: 'third', sprintMode: 'hold', sensitivity: 1, quality: 'auto', windowMode: 'windowed' };
 function readSettings() {
   try {
     const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
     merged.defaultView = merged.defaultView === 'first' ? 'first' : 'third';
     merged.quality = ['auto', 'high', 'balanced'].includes(merged.quality) ? merged.quality : 'auto';
     merged.windowMode = merged.windowMode === 'fullscreen' ? 'fullscreen' : 'windowed';
+    merged.sprintMode = merged.sprintMode === 'toggle' ? 'toggle' : 'hold';
     const sens = Number(merged.sensitivity);
     merged.sensitivity = Number.isFinite(sens) ? clamp(sens, 0.5, 2) : 1;
     return merged;
@@ -115,7 +132,7 @@ const ui = {
   backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
   pauseTabs: Array.from(document.querySelectorAll('.pause-tab')), pausePanes: Array.from(document.querySelectorAll('.pause-pane')),
   pauseSensitivity: $('pause-sensitivity'), pauseSensitivityValue: $('pause-sensitivity-value'),
-  pauseDefaultView: $('pause-default-view'), pauseWindowMode: $('pause-window-mode'), pauseQuality: $('pause-quality'),
+  pauseDefaultView: $('pause-default-view'), pauseWindowMode: $('pause-window-mode'), pauseQuality: $('pause-quality'), pauseSprintMode: $('pause-sprint-mode'),
   win: $('win'), winTime: $('win-time'), winShards: $('win-shards'), winDoors: $('win-doors'), winScore: $('win-score'),
   winCopy: $('win-copy'), resumeButton: $('resume-button'), replayButton: $('replay-button'),
   lose: $('lose'), loseCopy: $('lose-copy'), loseScore: $('lose-score'), loseShards: $('lose-shards'), loseDoors: $('lose-doors'), retryButton: $('retry-button'),
@@ -139,6 +156,13 @@ const state = {
   xrayUntil: 0,
   xrayShownSecond: -1,
   xrayShardMarkers: new Map(),
+  xrayStyle: 'outline',
+  xrayOverlays: [],
+  sprintToggled: false,
+  sky: null,
+  moonDir: new THREE.Vector3(0, 1, 0),
+  skyPhase: 0,
+  nightProgress: 0,
   chests: [],
   chestById: new Map(),
   solids: [],
@@ -160,6 +184,8 @@ const state = {
   mixer: null,
   actions: {},
   locomotion: null,
+  heroMotion: null,
+  runBlend: 0,
   attacking: false,
   attackAction: null,
   attackEnd: 0,
@@ -314,6 +340,7 @@ function syncPauseSettingsUi() {
   if (ui.pauseSensitivity) ui.pauseSensitivity.value = String(settings.sensitivity);
   if (ui.pauseSensitivityValue) ui.pauseSensitivityValue.textContent = Number(settings.sensitivity).toFixed(2);
   if (ui.pauseDefaultView) ui.pauseDefaultView.value = settings.defaultView;
+  if (ui.pauseSprintMode) ui.pauseSprintMode.value = settings.sprintMode;
   if (ui.pauseWindowMode) ui.pauseWindowMode.value = settings.windowMode;
   if (ui.pauseQuality) ui.pauseQuality.value = settings.quality;
 }
@@ -341,6 +368,13 @@ function bindMenuUi() {
     savePlaySettings();
     toggleView(settings.defaultView);
     syncPauseSettingsUi();
+  });
+  ui.pauseSprintMode?.addEventListener('change', () => {
+    settings.sprintMode = ui.pauseSprintMode.value === 'toggle' ? 'toggle' : 'hold';
+    state.sprintToggled = false;
+    savePlaySettings();
+    syncPauseSettingsUi();
+    showToast(settings.sprintMode === 'toggle' ? '奔跑方式：按 Shift 切换开启/关闭' : '奔跑方式：按住 Shift 奔跑', 1800);
   });
   ui.pauseWindowMode?.addEventListener('change', async () => {
     await setWindowMode(ui.pauseWindowMode.value);
@@ -461,10 +495,8 @@ function findAimedTarget() {
   if (shardIndex != null) {
     const shard = state.shards[shardIndex];
     if (!shard || shard.collected) return null;
-    const dx = state.playerRoot.position.x - shard.position.x;
-    const dz = state.playerRoot.position.z - shard.position.z;
-    const inRange = Math.hypot(dx, dz) <= SHARD_PICK_RANGE;
-    return { type: 'shard', shard, inRange };
+    const distance = shardPickDistance(shard);
+    return { type: 'shard', shard, inRange: distance <= SHARD_PICK_RANGE };
   }
   const chestId = obj.userData.ashenChestId;
   if (chestId) {
@@ -755,7 +787,7 @@ function initRenderer() {
   scene.add(hemi);
   state.hemi = hemi;
 
-  const sun = new THREE.DirectionalLight(0x9fb7ff, 0.95);
+  const sun = new THREE.DirectionalLight(0xb4c8ff, 0.98); // winter moon light; intensity stays constant
   sun.castShadow = true;
   const shadowSize = settings.quality === 'balanced' ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -782,15 +814,24 @@ function initRenderer() {
   onResize();
 }
 
-function positionSun(force = false) {
-  if (!state.sun || !state.playerRoot) return;
-  const p = state.playerRoot.position;
-  if (!force && p.distanceToSquared(state.sunTargetLast) < 4) return;
-  state.sunTargetLast.copy(p);
-  state.sun.position.copy(p).add(SUN_OFFSET);
-  state.sun.target.position.copy(p);
-  state.sun.target.updateMatrixWorld();
+function updateNightAtmosphere() {
+  const progress = clamp(state.elapsed / Math.max(1, TIME_LIMIT), 0, 1);
+  state.nightProgress = progress;
+  state.skyPhase = (progress * (TIME_LIMIT / NIGHT_CYCLE_SECONDS)) % 1;
+  computeMoonDirection(state.skyPhase, state.moonDir);
+  // The closing night shrinks visibility by thickening the environmental fog. Light sources
+  // (moon directional light, torches, player lantern) keep their baseline intensities.
+  if (state.scene.fog) {
+    state.scene.fog.density = FOG_BASE_DENSITY + (FOG_FINAL_DENSITY - FOG_BASE_DENSITY) * Math.pow(progress, 1.35);
+  }
+  const p = state.playerRoot ? state.playerRoot.position : state.camera.position;
+  if (state.sun) {
+    state.sun.position.copy(p).addScaledVector(state.moonDir, 94);
+    state.sun.target.position.copy(p);
+    state.sun.target.updateMatrixWorld();
+  }
   if (state.playerLight) state.playerLight.position.set(p.x, p.y + 1.75, p.z);
+  if (state.sky) updateNightSky(state.sky, { time: state.elapsed, phase: state.skyPhase, camera: state.camera, moonDir: state.moonDir });
 }
 
 function applyGameData(itemData, lootData) {
@@ -875,15 +916,21 @@ async function setupHero(heroGltf, characterId = state.characterId) {
   state.characterMeta = meta;
   state.heroGltf = heroGltf;
   const root = new THREE.Group();
-  root.name = meta.id === 'dania' ? 'DaniaController' : 'RobotController';
+  root.name = meta.id === 'dania' ? 'DaniaController' : meta.id === 'robot' ? 'RobotController' : meta.id + 'Controller';
   const visual = heroGltf.scene;
-  root.add(visual);
+  // A thin motion layer adds stride-synced lean/surge/bob in front of the in-place clips so
+  // running reads as travelling forward instead of stepping on the spot.
+  const motion = new THREE.Group();
+  motion.name = 'HeroMotionLayer';
+  root.add(motion);
+  motion.add(visual);
   root.position.copy(B(SPAWN_B[0], SPAWN_B[1], 0));
   root.rotation.y = Math.PI;
   state.facing = Math.PI;
   state.scene.add(root);
   state.playerRoot = root;
   state.playerVisual = visual;
+  state.heroMotion = motion;
 
   root.updateMatrixWorld(true);
   if (meta.targetHeight) {
@@ -1107,13 +1154,16 @@ function makeGlowTexture() {
 
 /* Ch10 course knowledge: GPU particle field + procedural value-noise / FBM in the vertex shader. */
 function createAshParticles() {
-  const count = 760;
+  // Fixed world-space ash field. The old field followed the player, which made it read as
+  // a screen/camera-attached cloud when turning the view. These particles now live in the
+  // world, rise from the ground, and never depend on camera rotation.
+  const count = 6400;
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() * 2 - 1) * 10;
-    positions[i * 3 + 1] = Math.random() * 8;
-    positions[i * 3 + 2] = (Math.random() * 2 - 1) * 10;
+    positions[i * 3] = Math.random() * MAZE_M;
+    positions[i * 3 + 1] = Math.pow(Math.random(), 1.15) * 8;
+    positions[i * 3 + 2] = -Math.random() * MAZE_M;
     seeds[i * 4] = Math.random();
     seeds[i * 4 + 1] = Math.random();
     seeds[i * 4 + 2] = Math.random();
@@ -1174,7 +1224,8 @@ function createAshParticles() {
     '  vColor = mix(vec3(0.46, 0.52, 0.58), vec3(1.0, 0.58, 0.31), warm);',
     '  float groundFade = smoothstep(0.0, 0.8, p.y);',
     '  float skyFade = 1.0 - smoothstep(7.2, 8.2, p.y);',
-    '  vAlpha = (0.26 + 0.68 * aSeed.x) * (0.38 + warm * 0.62) * groundFade * skyFade;',
+    '  float rangeFade = 1.0 - smoothstep(48.0, 112.0, dist);',
+    '  vAlpha = (0.26 + 0.68 * aSeed.x) * (0.38 + warm * 0.62) * groundFade * skyFade * rangeFade;',
     '}',
   ].join('\n');
   const fragmentShader = [
@@ -1184,7 +1235,7 @@ function createAshParticles() {
     '  vec2 uv = gl_PointCoord - 0.5;',
     '  float d = length(uv);',
     '  if (d > 0.5) discard;',
-    '  float glow = smoothstep(0.5, 0.05, d);',
+    '  float glow = 1.0 - smoothstep(0.05, 0.5, d);',
     '  gl_FragColor = vec4(vColor, vAlpha * glow);',
     '  #include <tonemapping_fragment>',
     '  #include <colorspace_fragment>',
@@ -1198,7 +1249,8 @@ function createAshParticles() {
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   points.renderOrder = 3;
-  points.position.set(state.playerRoot.position.x, 0, state.playerRoot.position.z);
+  points.name = 'Ashen_GroundAsh';
+  points.position.set(0, 0, 0);
   state.scene.add(points);
   state.ash = points;
 }
@@ -1207,7 +1259,6 @@ function updateAsh(dt) {
   if (!state.ash) return;
   state.ashTime += dt;
   state.ash.material.uniforms.uTime.value = state.ashTime;
-  if (state.playerRoot) state.ash.position.set(state.playerRoot.position.x, 0, state.playerRoot.position.z);
 }
 
 /* Ch11 course knowledge: cubic Bezier projectile arc (THREE.CubicBezierCurve3 + TubeGeometry). */
@@ -1449,12 +1500,20 @@ function doorPrompt(door) {
   return { text: 'E · ' + (door.open ? '关闭 ' : '开启 ') + rec.name_zh, locked: false };
 }
 
+function shardPickDistance(shard) {
+  if (!state.playerRoot || !shard) return Infinity;
+  const p = state.playerRoot.position;
+  const base = shard.group ? shard.group.position : shard.position;
+  // Pick against the floating crystal, not the base of the pillar.
+  const targetY = (base ? base.y : 0) + 1.25;
+  return Math.hypot(p.x - shard.position.x, p.y + 1.0 - targetY, p.z - shard.position.z);
+}
 function nearestShardInPickRange() {
   if (!state.playerRoot) return null;
   let best = null, bestDistance = Infinity;
   for (const shard of state.shards) {
     if (shard.collected) continue;
-    const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.z - shard.position.z);
+    const distance = shardPickDistance(shard);
     if (distance <= SHARD_PICK_RANGE && distance < bestDistance) { best = shard; bestDistance = distance; }
   }
   return best;
@@ -1594,7 +1653,8 @@ function setupShards() {
   SHARD_DEFS.forEach((def, index) => {
     const group = new THREE.Group();
     group.name = 'EmberCore_' + (index + 1);
-    const base = cellCenter(def.cell);
+    const base = def.pos_m ? layoutPoint(def.pos_m) : cellCenter(def.cell);
+    if (def.baseY) base.y = def.baseY;
     group.position.copy(base);
     const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.21, 0), material);
     crystal.scale.y = 1.55;
@@ -2049,15 +2109,21 @@ function setupPlatform() {
   console.info('[ashen] high platform + stairs at', base.x.toFixed(2), base.z.toFixed(2), 'height', height);
 }
 
-function groundHeightAt(px, pz) {
+function groundHeightAt(px, pz, fromY = 0) {
+  const candidates = [0];
   const p = state.platform;
-  if (!p) return 0;
-  if (px >= p.x - p.half && px <= p.x + p.half && pz >= p.z - p.half && pz <= p.z + p.half) return p.height;
-  const s = p.stairs;
-  if (px >= s.xMin && px <= s.xMax && pz >= p.z - s.width * 0.5 && pz <= p.z + s.width * 0.5) {
-    return p.height * clamp((px - s.xMin) / s.run, 0, 1);
+  if (p) {
+    if (px >= p.x - p.half && px <= p.x + p.half && pz >= p.z - p.half && pz <= p.z + p.half) candidates.push(p.height);
+    const s = p.stairs;
+    if (px >= s.xMin && px <= s.xMax && pz >= p.z - s.width * 0.5 && pz <= p.z + s.width * 0.5) {
+      candidates.push(p.height * clamp((px - s.xMin) / s.run, 0, 1));
+    }
   }
-  return 0;
+  if (state.coreTower) candidates.push(coreTowerHeightAt(state.coreTower, px, pz, fromY));
+  const limit = fromY + 0.5 + 1e-5;
+  let best = 0;
+  for (const h of candidates) if (h <= limit && h > best) best = h;
+  return best;
 }
 
 function setupChests() {
@@ -2230,7 +2296,7 @@ function handlePick(clientX, clientY) {
   if (shardIndex != null) {
     const shard = state.shards[shardIndex];
     if (!shard || shard.collected) return false;
-    const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.z - shard.position.z);
+    const distance = shardPickDistance(shard);
     if (distance > SHARD_PICK_RANGE) {
       showToast('距离太远，靠近核心后再点击拾取');
       return false;
@@ -2283,7 +2349,8 @@ function updateShards(dt, time) {
     if (!state.playerRoot) continue;
     const dx = state.playerRoot.position.x - shard.position.x;
     const dz = state.playerRoot.position.z - shard.position.z;
-    if (dx * dx + dz * dz < 1.45 * 1.45) collectShard(shard);
+    const dy = state.playerRoot.position.y - shard.group.position.y;
+    if (Math.abs(dy) < 1.2 && dx * dx + dz * dz < 1.45 * 1.45) collectShard(shard);
   }
 }
 
@@ -2304,8 +2371,8 @@ function nextObjectiveTarget() {
   if (state.shardCount < SHARD_DEFS.length) {
     const shard = state.shards.find((item) => !item.collected);
     if (shard) {
-      const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.z - shard.position.z);
-      return { position: shard.position, label: '下一枚核心 · ' + Math.round(distance) + ' m', title: shard.def.name };
+      const distance = Math.hypot(state.playerRoot.position.x - shard.position.x, state.playerRoot.position.y - (shard.group.position.y + 1.25), state.playerRoot.position.z - shard.position.z);
+      return { position: shard.position, height: shard.group.position.y, label: '下一枚核心 · ' + Math.round(distance) + ' m', title: shard.def.name };
     }
   }
   const gate = nearestEvacGate();
@@ -2324,7 +2391,7 @@ function updateObjectiveUi() {
   } else if (state.shardCount === 0) {
     detail = '先找到匠坊院，打开铁门，在露天锻炉旁取出第一枚核心。跟着光柱前进。';
   } else if (state.shardCount === 1) {
-    detail = '沿南侧大道继续向南，第二枚核心位于道路中央。';
+    detail = '核心塔在核心庭院中央：从东侧正门（或绕开封石后的南门）进入，沿西侧石阶上中层，再沿东侧石阶登顶，第二枚核心就在塔顶祭台。';
   } else if (state.shardCount === 2) {
     detail = '前方回廊尽头还有最后一枚核心，取回后即可开启撤离门。';
   } else {
@@ -2346,8 +2413,9 @@ function updateObjectiveDistance() {
     return;
   }
   const dx = target.position.x - state.playerRoot.position.x;
+  const dy = (target.height || target.position.y || 0) - state.playerRoot.position.y;
   const dz = target.position.z - state.playerRoot.position.z;
-  const distance = Math.hypot(dx, dz);
+  const distance = Math.hypot(dx, dy, dz);
   const label = state.shardCount < SHARD_DEFS.length ? '下一枚余烬核心' : '撤离门';
   if (ui.objectiveDistance) ui.objectiveDistance.textContent = label + ' · 直线 ' + Math.round(distance) + ' m';
 }
@@ -2584,118 +2652,156 @@ function updateHud() {
   refreshTimerDisplay();
 }
 
-/* ---------- white eye / 30s x-ray ---------- */
-function makeXrayLabelTexture(label, color, shape) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  const font = '700 46px "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif';
-  ctx.font = font;
-  const textW = Math.ceil(ctx.measureText(label).width);
-  const width = Math.max(256, textW + 138);
-  const height = 128;
-  canvas.width = width; canvas.height = height;
-  ctx.font = font;
-  ctx.textBaseline = 'middle';
-  const x0 = 5, y0 = 5, w = width - 10, h = height - 10, r = 28;
-  ctx.beginPath();
-  ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r); ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
-  ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + w, y0, r); ctx.closePath();
-  ctx.fillStyle = 'rgba(4, 9, 17, 0.86)';
-  ctx.fill();
-  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.shadowColor = color; ctx.shadowBlur = 16; ctx.stroke();
-  ctx.shadowBlur = 0;
-  const cx = 62, cy = height / 2;
-  if (shape === 'diamond') {
-    ctx.beginPath(); ctx.moveTo(cx, cy - 29); ctx.lineTo(cx + 28, cy); ctx.lineTo(cx, cy + 29); ctx.lineTo(cx - 28, cy); ctx.closePath();
-    ctx.fillStyle = color; ctx.fill();
-  } else if (shape === 'door') {
-    ctx.beginPath(); ctx.moveTo(cx - 22, cy + 27); ctx.lineTo(cx - 22, cy - 20); ctx.lineTo(cx + 18, cy - 27); ctx.lineTo(cx + 18, cy + 27); ctx.closePath();
-    ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx + 6, cy + 4, 5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-  } else if (shape === 'building') {
-    ctx.beginPath(); ctx.moveTo(cx - 28, cy + 26); ctx.lineTo(cx - 28, cy - 8); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 28, cy - 8); ctx.lineTo(cx + 28, cy + 26); ctx.closePath();
-    ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
-    ctx.fillStyle = color; ctx.fillRect(cx - 7, cy + 4, 14, 22);
-  } else {
-    ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx - 20, cy); ctx.quadraticCurveTo(cx, cy - 16, cx + 20, cy); ctx.quadraticCurveTo(cx, cy + 16, cx - 20, cy); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-  }
-  ctx.fillStyle = '#f8f0e8';
-  ctx.fillText(label, 102, height / 2 + 2);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false;
-  return { texture, width, height };
+/* ---------- white eye / 30s x-ray outlines ---------- */
+// White-eye now renders real rim-light silhouettes attached to the actual door, core and
+// landmark meshes (plus thin 3D boxes for room features). No floating text labels are used.
+const XRAY_CATEGORY_COLORS = {
+  core: 0xffc27a, door: 0x7ddeff, evac: 0x93ffbf, building: 0xf2a8ff,
+};
+const XRAY_VERTEX = [
+  'varying vec3 vNormalView;',
+  'varying vec3 vViewDir;',
+  'void main() {',
+  '  vNormalView = normalize(normalMatrix * normal);',
+  '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+  '  vViewDir = normalize(-mv.xyz);',
+  '  gl_Position = projectionMatrix * mv;',
+  '}',
+].join('\n');
+const XRAY_FRAGMENT = [
+  'uniform vec3 uColor;',
+  'uniform float uOpacity;',
+  'varying vec3 vNormalView;',
+  'varying vec3 vViewDir;',
+  'void main() {',
+  '  float facing = abs(dot(normalize(vNormalView), normalize(vViewDir)));',
+  '  float rim = pow(1.0 - clamp(facing, 0.0, 1.0), 1.55);',
+  '  float alpha = clamp(0.055 + rim * 0.96, 0.0, 1.0) * uOpacity;',
+  '  vec3 color = uColor * (0.50 + rim * 1.35);',
+  '  gl_FragColor = vec4(color, alpha);',
+  '}',
+].join('\n');
+
+function makeXrayRimMaterial(colorHex) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: 0.92 } },
+    vertexShader: XRAY_VERTEX, fragmentShader: XRAY_FRAGMENT,
+    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+  });
 }
+function makeXrayLineMaterial(colorHex) {
+  return new THREE.LineBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+  });
+}
+function makeXrayOverlayMesh(source, material, store) {
+  if (!source) return null;
+  // GLTFLoader can wrap a named GLB node in a Group (even when it holds one mesh), while
+  // door leaves found through extras can be groups as well. Overlay every Mesh descendant.
+  const meshes = [];
+  source.traverse((child) => { if (child.isMesh && child.geometry && !child.userData.ashenXrayOverlay) meshes.push(child); });
+  if (!meshes.length) return null;
+  let first = null;
+  for (const mesh of meshes) {
+    const overlay = new THREE.Mesh(mesh.geometry, material);
+    overlay.name = 'WhiteEyeOutline';
+    overlay.renderOrder = 1050;
+    overlay.castShadow = false; overlay.receiveShadow = false;
+    overlay.frustumCulled = false;
+    overlay.visible = false;
+    overlay.userData.ashenXrayOverlay = true;
+    mesh.add(overlay);
+    store.push(overlay);
+    if (!first) first = overlay;
+  }
+  return first;
+}
+
 function setupXrayMarkers() {
   if (state.xrayGroup) return state.xrayGroup;
   const group = new THREE.Group();
-  group.name = 'WhiteEyeXrayMarkers';
-  group.visible = false;
-  group.renderOrder = 1000;
-  state.scene.add(group);
+  group.name = 'WhiteEyeOutlineState';
+  group.visible = false; // logical flag; real overlays live on the target meshes
   state.xrayGroup = group;
   state.xrayShardMarkers = new Map();
-  const palette = { core: '#ffb56f', door: '#9be5ff', evac: '#a7e8c4', building: '#f1b8d1' };
-  const materialCache = new Map();
-  const marker = (label, color, shape, x, y, z, meta) => {
-    const key = label + '|' + color + '|' + shape;
-    let entry = materialCache.get(key);
-    if (!entry) {
-      const data = makeXrayLabelTexture(label, color, shape);
-      const material = new THREE.SpriteMaterial({
-        map: data.texture, transparent: true, depthTest: false, depthWrite: false,
-        toneMapped: false, fog: false, sizeAttenuation: true,
-      });
-      entry = { material, width: data.width, height: data.height };
-      materialCache.set(key, entry);
-    }
-    const sprite = new THREE.Sprite(entry.material);
-    const worldHeight = 1.45;
-    sprite.position.set(x, y, z);
-    sprite.scale.set(worldHeight * entry.width / entry.height, worldHeight, 1);
-    sprite.renderOrder = 1000;
-    sprite.userData.xrayMarker = true;
-    sprite.userData.category = meta && meta.category || 'other';
-    group.add(sprite);
-    return sprite;
+  state.xrayOverlays = [];
+  const stores = { core: [], door: [], evac: [], building: [] };
+  const rimMaterials = {
+    core: makeXrayRimMaterial(XRAY_CATEGORY_COLORS.core),
+    door: makeXrayRimMaterial(XRAY_CATEGORY_COLORS.door),
+    evac: makeXrayRimMaterial(XRAY_CATEGORY_COLORS.evac),
+    building: makeXrayRimMaterial(XRAY_CATEGORY_COLORS.building),
   };
-  let coreMarkers = 0, doorMarkers = 0, evacMarkers = 0, buildingMarkers = 0;
+  state.xrayMaterials = rimMaterials;
+  const counts = { core: 0, door: 0, evac: 0, building: 0 };
+
+  // Cores: wrap the octahedron crystal itself (and its ring) in a rim material; the group's
+  // own visibility hides it once collected.
   for (const shard of state.shards) {
-    const sprite = marker('余烬核心', palette.core, 'diamond', shard.position.x, shard.position.y + 3.1, shard.position.z, { category: 'core' });
-    state.xrayShardMarkers.set(shard.index, sprite);
-    coreMarkers++;
+    const overlays = [];
+    const crystal = makeXrayOverlayMesh(shard.crystal, rimMaterials.core, stores.core);
+    if (crystal) overlays.push(crystal);
+    const ring = makeXrayOverlayMesh(shard.ring, rimMaterials.core, stores.core);
+    if (ring) overlays.push(ring);
+    state.xrayShardMarkers.set(shard.index, overlays);
+    counts.core++;
   }
+
+  // Doors: outline the real swinging leaves, including the open shortcut passages and evac gates.
   for (const door of state.doors.values()) {
     const rec = door.rec;
-    const center = (rec.portal && rec.portal.center_m) || (rec.interaction && rec.interaction.center_m);
-    if (!center) continue;
-    const pos = layoutPoint(center);
-    if (rec.group === 'phase3_evac') {
-      marker(rec.name_zh, palette.evac, 'ring', pos.x, (Number(center[2]) || 0) + 2.8, pos.z, { category: 'evac' });
-      evacMarkers++;
-    } else {
-      marker('房门', palette.door, 'door', pos.x, (Number(center[2]) || 0) + 2.3, pos.z, { category: 'door' });
-      doorMarkers++;
+    const evac = rec.group === 'phase3_evac';
+    const material = evac ? rimMaterials.evac : rimMaterials.door;
+    let any = false;
+    for (const leaf of door.leaves) {
+      if (makeXrayOverlayMesh(leaf.node, material, stores[evac ? 'evac' : 'door'])) any = true;
+    }
+    if (any) counts[evac ? 'evac' : 'door']++;
+  }
+
+  // Key buildings: actual landmark geometry from the maze GLB.
+  const landmarkNodes = {
+    core_spire: 'SM_Landmark_CoreSpire', cistern: 'SM_Landmark_Cistern', foundry: 'SM_Landmark_Foundry',
+    verdant: 'SM_Landmark_Verdant', relay: 'SM_Landmark_Relay',
+  };
+  for (const landmark of state.layout.landmarks || []) {
+    const nodeName = landmarkNodes[landmark.id];
+    const node = landmark.id === 'core_spire' && state.coreTower ? state.coreTower.group : (nodeName ? state.mazeScene.getObjectByName(nodeName) : null);
+    if (node) {
+      makeXrayOverlayMesh(node, rimMaterials.building, stores.building);
+      counts.building++;
     }
   }
-  for (const landmark of state.layout.landmarks || []) {
-    if (!landmark.center_m) continue;
-    const pos = layoutPoint(landmark.center_m);
-    marker(landmark.name_zh || '关键建筑', palette.building, 'building', pos.x, 6.8, pos.z, { category: 'building' });
-    buildingMarkers++;
-  }
+  // Room features (bell frame, smithy, quench well, muster crane): their GLB nodes are merged
+  // into whole-room meshes, so use compact world-space wire boxes at their documented footprints.
+  const featureLineMaterial = makeXrayLineMaterial(XRAY_CATEGORY_COLORS.building);
   for (const feature of state.layout.room_features || []) {
-    if (!feature.center_m) continue;
-    const pos = layoutPoint(feature.center_m);
-    const y = (Number(feature.height_m) || 4) * MAZE_SCALE_Y + 0.9;
-    marker(feature.name_zh || '关键建筑', palette.building, 'building', pos.x, y, pos.z, { category: 'building' });
-    buildingMarkers++;
+    const rect = feature.footprint_rect_m;
+    if (!rect) continue;
+    const [x0, y0, x1, y1] = rect;
+    const center = feature.center_m || [(x0 + x1) / 2, (y0 + y1) / 2];
+    const pos = layoutPoint(center);
+    const w = Math.max(0.4, (x1 - x0) * MAZE_SCALE_XZ);
+    const d = Math.max(0.4, (y1 - y0) * MAZE_SCALE_XZ);
+    const h = Math.max(0.6, Number(feature.height_m) * MAZE_SCALE_Y || 3.0);
+    const box = new THREE.BoxGeometry(w, h, d);
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(box), featureLineMaterial);
+    lines.position.set(pos.x, h * 0.5, pos.z);
+    lines.renderOrder = 1051;
+    lines.visible = false;
+    lines.userData.ashenXrayOverlay = true;
+    state.scene.add(lines);
+    stores.building.push(lines);
+    counts.building++;
+    box.dispose();
   }
-  state.xrayMarkers = { core: coreMarkers, door: doorMarkers, evac: evacMarkers, building: buildingMarkers, total: group.children.length };
-  console.info('[ashen] white-eye markers', JSON.stringify(state.xrayMarkers));
+
+  state.xrayOverlays = [...stores.core, ...stores.door, ...stores.evac, ...stores.building];
+  const targetTotal = counts.core + counts.door + counts.evac + counts.building;
+  state.xrayMarkers = { ...counts, total: targetTotal, outlines: state.xrayOverlays.length, style: 'outline', labels: false };
+  console.info('[ashen] white-eye outlines', JSON.stringify(state.xrayMarkers));
   return group;
 }
 function updateXrayHud(force = false) {
@@ -2713,18 +2819,25 @@ function updateXrayHud(force = false) {
   }
   ui.xrayStatus.hidden = false;
 }
+function setXrayOverlayVisibility(visible) {
+  for (const overlay of state.xrayOverlays || []) overlay.visible = !!visible;
+  if (visible) {
+    for (const [index, overlays] of state.xrayShardMarkers || []) {
+      const shard = state.shards[index];
+      const show = !!(shard && !shard.collected);
+      for (const overlay of overlays) overlay.visible = show;
+    }
+  }
+}
 function activateWhiteEye(seconds = XRAY_SECONDS) {
   setupXrayMarkers();
   state.xrayActive = true;
   state.xrayUntil = state.elapsed + Math.max(0.1, Number(seconds) || XRAY_SECONDS);
   state.xrayShownSecond = -1;
   if (state.xrayGroup) state.xrayGroup.visible = true;
-  for (const [index, sprite] of state.xrayShardMarkers || []) {
-    const shard = state.shards[index];
-    sprite.visible = !!(shard && !shard.collected);
-  }
+  setXrayOverlayVisibility(true);
   updateXrayHud(true);
-  showToast('白眼生效 · ' + Math.round(Number(seconds) || XRAY_SECONDS) + ' 秒内透视核心、房门、关键建筑与撤离门', 2600);
+  showToast('白眼生效 · ' + Math.round(Number(seconds) || XRAY_SECONDS) + ' 秒内透视轮廓：核心、房门、关键建筑与撤离门', 2600);
 }
 function deactivateWhiteEye(announce = false) {
   if (!state.xrayActive) return;
@@ -2732,6 +2845,7 @@ function deactivateWhiteEye(announce = false) {
   state.xrayUntil = 0;
   state.xrayShownSecond = -1;
   if (state.xrayGroup) state.xrayGroup.visible = false;
+  setXrayOverlayVisibility(false);
   if (ui.xrayStatus) ui.xrayStatus.hidden = true;
   if (announce) showToast('白眼效果结束 · 视线恢复正常', 1600);
 }
@@ -2739,9 +2853,15 @@ function updateXray() {
   if (!state.xrayActive) return;
   const remaining = state.xrayUntil - state.elapsed;
   if (remaining <= 0) { deactivateWhiteEye(true); return; }
-  for (const [index, sprite] of state.xrayShardMarkers || []) {
+  for (const [index, overlays] of state.xrayShardMarkers || []) {
     const shard = state.shards[index];
-    if (sprite) sprite.visible = !!(shard && !shard.collected);
+    const show = !!(shard && !shard.collected);
+    for (const overlay of overlays) overlay.visible = show;
+  }
+  // Gentle breathing highlight, keeping the outlines readable without strobing.
+  const pulse = 0.84 + 0.10 * Math.sin(state.elapsed * 3.1);
+  for (const material of Object.values(state.xrayMaterials || {})) {
+    if (material && material.uniforms && material.uniforms.uOpacity) material.uniforms.uOpacity.value = pulse;
   }
   updateXrayHud();
 }
@@ -2918,6 +3038,12 @@ function bindInput() {
       useSelectedItem();
       return;
     }
+    if (settings.sprintMode === 'toggle' && (event.code === 'ShiftLeft' || event.code === 'ShiftRight')) {
+      event.preventDefault();
+      state.sprintToggled = !state.sprintToggled;
+      showToast(state.sprintToggled ? '奔跑：开启（再按 Shift 关闭）' : '奔跑：关闭', 1100);
+      return;
+    }
     if (MOVE_KEYS.has(event.code)) {
       event.preventDefault();
       state.keys.add(event.code);
@@ -2929,6 +3055,7 @@ function bindInput() {
   });
   window.addEventListener('blur', () => {
     state.keys.clear();
+    state.sprintToggled = false;
     state.dragging = false;
     state.pointerId = null;
     ui.stage.classList.remove('dragging');
@@ -3040,7 +3167,7 @@ function tryMove(dx, dz) {
   const steps = Math.max(1, Math.ceil(distance / 0.12));
   const sx = dx / steps, sz = dz / steps;
   const tryCandidate = (nx, nz) => {
-    const targetY = groundHeightAt(nx, nz);
+    const targetY = groundHeightAt(nx, nz, state.playerGroundY);
     if (targetY - state.playerGroundY > 0.5) return false;
     if (state.playerGroundY - targetY > 0.5) return false;
     if (collidesAt(nx, nz, PLAYER_RADIUS, state.playerGroundY)) return false;
@@ -3056,6 +3183,32 @@ function tryMove(dx, dz) {
     if (tryCandidate(root.position.x, root.position.z + sz)) continue;
     break;
   }
+}
+
+/* ---------- locomotion presentation ---------- */
+function updateHeroMotion(dt) {
+  const motion = state.heroMotion;
+  if (!motion) return;
+  const active = state.mode === 'playing' && !state.attacking;
+  const isRun = active && state.moving && state.running;
+  const isWalk = active && state.moving && !state.running;
+  const target = isRun ? 1 : (isWalk ? 0.16 : 0);
+  state.runBlend = (state.runBlend || 0) + (target - (state.runBlend || 0)) * Math.min(1, dt * 9.5);
+  const action = isWalk ? state.actions.walk : state.actions.run;
+  let phase = 0;
+  if (action) {
+    const dur = Math.max(0.05, action.getClip().duration || 1);
+    phase = (action.time / dur) * Math.PI * 2;
+  } else {
+    phase = (state.elapsed || 0) * 9.0;
+  }
+  const blend = state.runBlend;
+  const bob = Math.abs(Math.sin(phase)) * 0.058 * blend;
+  const surge = Math.sin(phase) * 0.060 * blend;
+  motion.position.y = bob;
+  motion.position.z = surge;
+  motion.rotation.x = 0.155 * blend;       // forward lean (local +Z is the character's facing)
+  motion.rotation.z = Math.sin(phase) * 0.020 * blend;
 }
 
 /* ---------- camera & player update ---------- */
@@ -3077,7 +3230,8 @@ function updatePlayer(dt) {
   let forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
   let strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
   const moving = forward !== 0 || strafe !== 0;
-  state.running = moving && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+  const holdShift = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  state.running = moving && (settings.sprintMode === 'toggle' ? state.sprintToggled : holdShift);
 
   if (moving) {
     const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
@@ -3107,7 +3261,7 @@ function updatePlayer(dt) {
   } else {
     finishAttackIfDue();
   }
-  state.playerGroundY = groundHeightAt(root.position.x, root.position.z);
+  state.playerGroundY = groundHeightAt(root.position.x, root.position.z, state.playerGroundY);
   root.position.y = state.playerGroundY;
 }
 
@@ -3165,10 +3319,10 @@ function frame(now) {
       updatePlayer(dt);
       updateDoors(dt);
       if (state.mixer) state.mixer.update(dt);
+      updateHeroMotion(dt);
       updateShards(dt, state.elapsed);
       updateChests(dt);
       updatePrompt();
-      positionSun();
       if (now - state.lastHudUpdate > 180) {
         refreshTimerDisplay();
         updateObjectiveDistance();
@@ -3180,11 +3334,11 @@ function frame(now) {
     updateDoors(dt);
     updateChests(dt);
     if (state.mixer) state.mixer.update(dt);
+    updateHeroMotion(dt);
     if (state.mode === 'extracting') {
       state.extractionTimer += dt;
       if (state.extractionTimer > 1.15) showVictory();
     }
-    positionSun();
   } else if (state.mode === 'paused' || state.mode === 'lost' || state.mode === 'inventory') {
     // keep the current frame; do not advance simulation time
   }
@@ -3193,7 +3347,8 @@ function frame(now) {
     updateSpells(dt);
   }
   updateCamera(dt);
-  updateEnvironment(state.environment, dt, state.elapsed, state.playerRoot ? state.playerRoot.position : state.camera.position);
+  updateNightAtmosphere();
+  updateEnvironment(state.environment, dt, state.elapsed, state.playerRoot ? state.playerRoot.position : state.camera.position, state.camera);
   updateXray();
   state.renderer.render(state.scene, state.camera);
 
@@ -3234,8 +3389,10 @@ async function init() {
   createAshParticles();
   state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M, torchPlacements: TORCH_DATA });
   setupSealedArmories();
+  state.coreTower = setupCoreTower({ scene: state.scene, mazeScene: state.mazeScene, solids: state.solids, pickables: state.pickables, center: layoutPoint(CORE_TOWER.centerM) });
   setupXrayMarkers();
-  positionSun(true);
+  state.sky = await setupNightSky({ scene: state.scene, renderer: state.renderer });
+  updateNightAtmosphere();
   state.lastTime = performance.now();
   state.mode = 'playing';
   state.ready = true;
@@ -3260,12 +3417,12 @@ async function init() {
     get camera() { return state.camera; },
     get renderer() { return state.renderer; },
     get player() { return { x: state.playerRoot.position.x, y: state.playerRoot.position.y, z: state.playerRoot.position.z }; },
-    listShards() { return state.shards.map((s) => ({ index: s.index, cell: s.def.cell, name: s.def.name, collected: s.collected, position: { x: s.position.x, z: s.position.z } })); },
+    listShards() { return state.shards.map((s) => ({ index: s.index, cell: s.def.cell, name: s.def.name, collected: s.collected, position: { x: s.position.x, y: s.group.position.y, z: s.position.z } })); },
     listDoors() { return Array.from(state.doors.values()).map((d) => ({ id: d.rec.id, name: d.rec.name_zh, group: d.rec.group, open: d.open, raw: d.raw, target: d.target, leaves: d.leaves.length, passThrough: !!d.passThrough })); },
     nearestDoor() { const d = findNearestDoor(); return d ? d.rec.id : null; },
     prompt() { return state.promptText; },
-    teleportBlender(x, y) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; const gy = groundHeightAt(px, pz); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); updateCamera(0.016); },
-    teleportCell(cx, cy) { const px = (cx + 0.5) * CELL_M, pz = -(cy + 0.5) * CELL_M; const gy = groundHeightAt(px, pz); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); },
+    teleportBlender(x, y, fromY = 0) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; const gy = groundHeightAt(px, pz, fromY); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); updateCamera(0.016); },
+    teleportCell(cx, cy, fromY = 0) { const px = (cx + 0.5) * CELL_M, pz = -(cy + 0.5) * CELL_M; const gy = groundHeightAt(px, pz, fromY); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); },
     openDoor(id, open = true, force = false) { const ok = setDoorOpen(id, open, { force }); if (ok) updateHud(); return ok; },
     interact() { interact(); return true; },
     collectShard(index) { collectShard(state.shards[index]); return state.shardCount; },
@@ -3290,6 +3447,13 @@ async function init() {
     listChests() { return state.chests.map((c) => ({ id: c.id, name: c.name, pos_m: c.def.pos_m, opened: c.opened, lootGiven: c.lootGiven, world: { x: c.group.position.x, y: c.group.position.y, z: c.group.position.z } })); },
     listTorches() { if (!state.environment) return []; return state.environment.torches.map((t) => { const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(t.group.quaternion); return { x: t.group.position.x, z: t.group.position.z, nx: normal.x, nz: normal.z }; }); },
     getPlatform() { return state.platform; },
+    getMovementInfo() { return { viewMode: state.viewMode, moving: !!state.moving, running: !!state.running, sprintToggled: !!state.sprintToggled, sprintMode: settings.sprintMode, speed: state.running ? RUN_SPEED : WALK_SPEED, playerGroundY: state.playerGroundY }; },
+    getCoreTowerInfo() {
+      const t = state.coreTower;
+      if (!t) return null;
+      return { center: { x: t.center.x, z: t.center.z }, outerHalf: t.outerHalf, wallHeight: t.wallHeight, midY: t.midY, topY: t.topY, floors: t.floors, stairs: t.stairs, lights: t.lights.length, oldMeshesHidden: t.oldMeshes, pickMeshes: t.pickMeshes.length, solids: state.solids.filter((s) => (s.tag || '').startsWith('tower:')).length };
+    },
+    sampleGround(x, y, fromY = 0) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; return groundHeightAt(px, pz, fromY); },
     setTimeLeft(seconds) { const left = Math.max(0, Number(seconds) || 0); state.elapsed = clamp(TIME_LIMIT - left, 0, TIME_LIMIT); updateHud(); return TIME_LIMIT - state.elapsed; },
     projectShard(index) {
       const shard = state.shards[index];
@@ -3306,6 +3470,20 @@ async function init() {
     look(dx, dy) { applyLookDelta(Number(dx) || 0, Number(dy) || 0); return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch }; },
     getViewAngles() { return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch, viewMode: state.viewMode }; },
     getCameraForward() { const v = new THREE.Vector3(); state.camera.getWorldDirection(v); return { x: v.x, y: v.y, z: v.z }; },
+    aimFirstPersonAt3D(point) {
+      if (!state.playerRoot || !Array.isArray(point)) return null;
+      const target = new THREE.Vector3(point[0], point[1] || 0, point[2]);
+      const p = state.playerRoot.position;
+      const eye = new THREE.Vector3(p.x, p.y + FIRST_PERSON_EYE, p.z);
+      const dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
+      state.viewMode = 'first';
+      state.yaw = wrapYaw(Math.atan2(-dx, -dz));
+      state.fpPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -1.32, 1.32);
+      state.cameraSnap = true;
+      updateViewVisuals();
+      updateCamera(0.016);
+      return { yaw: state.yaw, fpPitch: state.fpPitch, target: { x: target.x, y: target.y, z: target.z } };
+    },
     aimFirstPersonAt(centerM) {
       if (!state.playerRoot || !Array.isArray(centerM)) return null;
       const target = layoutPoint(centerM);
@@ -3333,6 +3511,7 @@ async function init() {
         label: state.characterMeta ? state.characterMeta.label : '',
         weapon: !!(state.characterMeta && state.characterMeta.weapon),
         presetOverlaysApplied: Number(state.presetOverlaysApplied || 0),
+        visualVisible: state.playerVisual ? !!state.playerVisual.visible : null,
         bodyClass: document.body.className,
       };
     },
@@ -3361,17 +3540,42 @@ async function init() {
         torchLightCount: env && env.torchLights ? env.torchLights.length : 0,
         torchExample: env && env.torchLights && env.torchLights[0] ? { baseIntensity: env.torchBaseIntensity, distance: env.torchLightDistance, decay: env.torchLightDecay, currentIntensity: env.torchLights[0].intensity } : null,
         torchPlacementCount: env && env.torchPlacementCount != null ? env.torchPlacementCount : null,
+        torchEmberCount: env && env.torchEmberCount != null ? env.torchEmberCount : 0,
         environmentIntensity: state.scene.environmentIntensity,
+        moonLightIntensity: state.sun ? state.sun.intensity : null,
+        moonLightColor: state.sun ? '#' + state.sun.color.getHexString() : null,
+        moonDirection: state.moonDir ? { x: Number(state.moonDir.x.toFixed(4)), y: Number(state.moonDir.y.toFixed(4)), z: Number(state.moonDir.z.toFixed(4)) } : null,
+        skyPhase: Number(state.skyPhase.toFixed(4)),
+        nightProgress: Number(state.nightProgress.toFixed(4)),
       };
     },
     useItem() { return useSelectedItem(); },
+    getTorchEmberInfo() {
+      const embers = state.environment && state.environment.torchEmbers;
+      if (!embers) return null;
+      const e = embers.entries && embers.entries[0];
+      return { count: embers.count, mode: 'instanced', sampleOrigin: e ? [e.origin.x, e.origin.y, e.origin.z] : null, sampleDirection: e ? [e.dir.x, e.dir.y, e.dir.z] : null, material: embers.mesh ? { transparent: embers.mesh.material.transparent, depthTest: embers.mesh.material.depthTest, blending: embers.mesh.material.blending } : null };
+    },
+    getSkyInfo() {
+      return {
+        present: !!state.sky, phase: Number(state.skyPhase.toFixed(4)), elapsed: Number(state.elapsed.toFixed(2)), cycleSeconds: NIGHT_CYCLE_SECONDS,
+        moonDirection: { x: Number(state.moonDir.x.toFixed(4)), y: Number(state.moonDir.y.toFixed(4)), z: Number(state.moonDir.z.toFixed(4)) },
+        moonLightIntensity: state.sun ? state.sun.intensity : null, fogDensity: state.scene.fog ? state.scene.fog.density : null,
+        fogBase: FOG_BASE_DENSITY, fogFinal: FOG_FINAL_DENSITY, visibilityProgress: Number(state.nightProgress.toFixed(4)),
+        cloudTexture: !!state.sky?.cloudTex, moonTexture: !!state.sky?.moonTex,
+      };
+    },
     getXrayState() {
+      const overlays = state.xrayOverlays || [];
+      const materials = overlays.map((overlay) => overlay.material).filter(Boolean);
       return {
         active: state.xrayActive,
         remaining: state.xrayActive ? Math.max(0, state.xrayUntil - state.elapsed) : 0,
-        visible: !!(state.xrayGroup && state.xrayGroup.visible),
+        visible: !!(state.xrayGroup && state.xrayGroup.visible) && overlays.some((overlay) => overlay.visible),
         markers: state.xrayMarkers ? { ...state.xrayMarkers } : null,
-        depthTestOff: !!(state.xrayGroup && state.xrayGroup.children[0] && state.xrayGroup.children[0].material && state.xrayGroup.children[0].material.depthTest === false),
+        style: 'outline', labels: false,
+        overlayCount: overlays.length,
+        depthTestOff: materials.length > 0 && materials.every((material) => material.depthTest === false),
       };
     },
     setXrayRemaining(seconds) { if (state.xrayActive) { state.xrayUntil = state.elapsed + Math.max(0, Number(seconds) || 0); updateXrayHud(true); } return state.xrayActive; },
@@ -3398,9 +3602,9 @@ async function init() {
         };
       });
     },
-    canStandAtBlender(x, y) {
+    canStandAtBlender(x, y, fromY = 0) {
       const gx = x * MAZE_SCALE_XZ, gz = -y * MAZE_SCALE_XZ;
-      const gy = groundHeightAt(gx, gz);
+      const gy = groundHeightAt(gx, gz, fromY);
       return !collidesAt(gx, gz, PLAYER_RADIUS, gy);
     },
     getTarget() { return nextObjectiveTarget(); },

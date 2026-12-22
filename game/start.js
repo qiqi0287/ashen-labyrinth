@@ -1,7 +1,7 @@
 // 开始界面：主菜单、设置与开发者说明。游戏本体在 /game/play/，角色预览在 /game/characters/。
 (() => {
   const SETTINGS_KEY = 'ashen.settings';
-  const DEFAULTS = Object.freeze({ defaultView: 'third', sensitivity: 1, quality: 'auto', windowMode: 'windowed' });
+  const DEFAULTS = Object.freeze({ defaultView: 'third', sprintMode: 'hold', sensitivity: 1, quality: 'auto', windowMode: 'windowed' });
 
   function readSettings() {
     try {
@@ -10,6 +10,7 @@
       merged.defaultView = merged.defaultView === 'first' ? 'first' : 'third';
       merged.quality = ['auto', 'high', 'balanced'].includes(merged.quality) ? merged.quality : 'auto';
       merged.windowMode = merged.windowMode === 'fullscreen' ? 'fullscreen' : 'windowed';
+      merged.sprintMode = merged.sprintMode === 'toggle' ? 'toggle' : 'hold';
       const sens = Number(merged.sensitivity);
       merged.sensitivity = Number.isFinite(sens) ? Math.min(2, Math.max(0.5, sens)) : 1;
       return merged;
@@ -32,6 +33,7 @@
   const sensitivityValue = document.getElementById('sensitivity-value');
   const qualitySelect = document.getElementById('setting-quality');
   const windowModeSelect = document.getElementById('setting-window-mode');
+  const sprintModeSelect = document.getElementById('setting-sprint-mode');
   const settingsStatus = document.getElementById('settings-status');
   const settingsReset = document.getElementById('settings-reset');
   const settingsDone = document.getElementById('settings-done');
@@ -96,6 +98,7 @@
     sensitivityRange.value = String(settings.sensitivity);
     qualitySelect.value = settings.quality;
     if (windowModeSelect) windowModeSelect.value = settings.windowMode;
+    if (sprintModeSelect) sprintModeSelect.value = settings.sprintMode;
     if (sensitivityValue) sensitivityValue.textContent = Number(settings.sensitivity).toFixed(2);
     if (settingsStatus) settingsStatus.textContent = '';
   }
@@ -105,6 +108,7 @@
     settings.sensitivity = Number.isFinite(sens) ? Math.min(2, Math.max(0.5, sens)) : 1;
     settings.quality = ['auto', 'high', 'balanced'].includes(qualitySelect?.value) ? qualitySelect.value : 'auto';
     settings.windowMode = windowModeSelect?.value === 'fullscreen' ? 'fullscreen' : 'windowed';
+    settings.sprintMode = sprintModeSelect?.value === 'toggle' ? 'toggle' : 'hold';
     if (sensitivityValue) sensitivityValue.textContent = settings.sensitivity.toFixed(2);
     saveSettings(settings);
     if (settingsStatus) settingsStatus.textContent = '已保存 · 重新进入游戏后生效';
@@ -116,6 +120,7 @@
   }
   qualitySelect?.addEventListener('change', applySettingChange);
   windowModeSelect?.addEventListener('change', applySettingChange);
+  sprintModeSelect?.addEventListener('change', applySettingChange);
   settingsReset?.addEventListener('click', () => {
     settings = { ...DEFAULTS };
     saveSettings(settings);

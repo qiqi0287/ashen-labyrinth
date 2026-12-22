@@ -44,7 +44,7 @@
       <div class="hud-card objective-card">
         <p class="eyebrow">灰幕回廊 · 余烬试炼</p>
         <h1 id="objective-title">搜集余烬核心</h1>
-        <p id="objective-detail">在匠坊院与南侧大道找到 3 枚余烬核心。</p>
+        <p id="objective-detail">在匠坊院、核心塔顶与撤离门前找到 3 枚余烬核心。</p>
         <p id="objective-distance" class="objective-distance">直线距离 -- m</p>
         <div class="progress-dots" id="shard-dots" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
@@ -53,7 +53,7 @@
         <div class="stat-row"><span>分数</span><strong id="score-counter">0</strong></div>
         <div class="stat-row"><span>核心</span><strong id="shard-counter">0 / 3</strong></div>
         <div class="stat-row"><span>已开门</span><strong id="door-counter">0</strong></div>
-        <div class="stat-row"><span>剩余</span><strong id="timer">05:00</strong></div>
+        <div class="stat-row"><span>剩余</span><strong id="timer">10:00</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
     </div>
     <div id="xray-status" class="xray-status" role="status" aria-live="polite" hidden>
       <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>
-      <span>白眼 · 透视 <b id="xray-time">30</b>s</span>
+      <span>白眼 · 轮廓透视 <b id="xray-time">30</b>s</span>
     </div>
 
     <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
@@ -146,6 +146,13 @@
               <span><strong>鼠标视角灵敏度</strong><small><b id="pause-sensitivity-value">1.00</b>×</small></span>
               <input id="pause-sensitivity" type="range" min="0.5" max="2" step="0.05" value="1">
             </label>
+            <label class="pause-setting" for="pause-sprint-mode">
+              <span><strong>奔跑方式</strong><small>长按 Shift 奔跑，或按一次 Shift 切换奔跑状态。</small></span>
+              <select id="pause-sprint-mode">
+                <option value="hold">按住 Shift 奔跑</option>
+                <option value="toggle">按 Shift 切换</option>
+              </select>
+            </label>
             <label class="pause-setting" for="pause-default-view">
               <span><strong>默认视角</strong><small>进入游戏时的视角，局内也可以按 Z 切换。</small></span>
               <select id="pause-default-view">
@@ -161,7 +168,7 @@
               <div class="control-row"><span><kbd>鼠标移动</kbd></span><span>转动视角；进入游戏后点击画面锁定鼠标，锁定后无需按住屏幕。</span></div>
               <div class="control-row"><span><kbd>Alt</kbd> 按住</span><span>暂时显示鼠标光标，松开后重新锁定鼠标。</span></div>
               <div class="control-row"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div>
-              <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑</span></div>
+              <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑（方式可在“设置”中选择长按或切换）</span></div>
               <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；也可以靠近目标按 <kbd>E</kbd>。</span></div>
               <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱或撤离门交互</span></div>
               <div class="control-row"><span><kbd>F</kbd></span><span>余烬法术（达妮娅会挥舞法杖）</span></div>
@@ -198,9 +205,11 @@
               <li><strong>核心与撤离：</strong>靠近核心自动拾取；集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
               <li><strong>门与房间：</strong>现在只剩真正控制通行的门可以交互（靠近或对准后按 <kbd>E</kbd> 开关），原先的捷径闸门已改为常开通道；宝箱藏在带门房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
               <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
-              <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透过墙壁看到所有余烬核心、房门、关键建筑与撤离门的光标。</li>
+              <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透视显示余烬核心、房门、关键建筑与撤离门的轮廓高亮（不显示名字）。</li>
               <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；一格存放一个道具，同类道具无限堆叠。快捷栏放满不同类型后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。</li>
-              <li><strong>夜行：</strong>夜色会随离角色距离增加而变暗，固定挂在墙上的火把会提供局部照明；记得沿火光辨认道路。</li>
+              <li><strong>夜行：</strong>这一夜有 10 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把与月光保持照明，但环境雾会随着剩余时间减少而收拢视野——记得沿火光辨认道路。</li>
+              <li><strong>核心塔：</strong>核心庭院中央的扩建核心塔可从东侧正门（或绕开封石后的南门）进入；进门后沿西侧石阶上中层，再沿东侧石阶登顶，第二枚核心在顶层祭台。塔内两层楼板均可站立，下楼梯时请沿石阶原路返回。</li>
+              <li><strong>新角色：</strong>金发礼帽、薄荷发少女、羊角警员在角色预览页可选并带入游戏；通用基础骨骼的 Idle / Walk / Run 动作用于三人的奔跑与行走表现。</li>
             </ul>
           </div>
         </section>

@@ -10,6 +10,24 @@ const CHARACTERS = {
     fallback: 'D',
     url: new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb', import.meta.url).href,
   },
+  blonde: {
+    name: '金发礼帽',
+    sub: '通用基础骨骼 · 金发礼帽少女',
+    fallback: '金',
+    url: new URL('../assets/models/characters/blonde.glb', import.meta.url).href,
+  },
+  mint: {
+    name: '薄荷发少女',
+    sub: '通用基础骨骼 · 薄荷发红衣少女',
+    fallback: '薄',
+    url: new URL('../assets/models/characters/mint.glb', import.meta.url).href,
+  },
+  ram: {
+    name: '羊角警员',
+    sub: '通用基础骨骼 · 羊角警员',
+    fallback: '羊',
+    url: new URL('../assets/models/characters/ram.glb', import.meta.url).href,
+  },
   robot: {
     name: '示例机器人',
     sub: 'RobotExpressive · CC0 1.0',
@@ -60,6 +78,9 @@ const els = {
   avatars: {
     dania: { img: document.getElementById('avatar-dania'), fallback: document.getElementById('avatar-dania-fallback') },
     robot: { img: document.getElementById('avatar-robot'), fallback: document.getElementById('avatar-robot-fallback') },
+    blonde: { img: document.getElementById('avatar-blonde'), fallback: document.getElementById('avatar-blonde-fallback') },
+    mint: { img: document.getElementById('avatar-mint'), fallback: document.getElementById('avatar-mint-fallback') },
+    ram: { img: document.getElementById('avatar-ram'), fallback: document.getElementById('avatar-ram-fallback') },
   },
 };
 
@@ -110,6 +131,8 @@ for (const id of Object.keys(CHARACTERS)) {
     id,
     meta: CHARACTERS[id],
     loaded: false,
+    loading: false,
+    loadPromise: null,
     error: null,
     root: null,
     bbox: null,
@@ -462,19 +485,48 @@ function setupCharacter(id, gltf) {
 
 async function loadCharacter(id) {
   const meta = CHARACTERS[id];
-  const gltf = await new Promise((resolve, reject) => {
-    state.gltfLoader.load(meta.url, resolve, (event) => {
-      if (id === state.activeId && event.total) {
-        const pct = Math.round(clamp(event.loaded / event.total, 0, 1) * 100);
-        if (els.loadingText) els.loadingText.textContent = '正在加载' + meta.name + '… ' + pct + '%';
-      }
-    }, (error) => reject(error));
-  });
-  setupCharacter(id, gltf);
-  await applySavedPreset(id);
-  try { renderThumbnail(id); } catch (error) { console.warn('[characters] thumbnail after preset failed', error); }
-  if (state.activeId === id && !state.customizing) applyActiveUi(false);
-  return true;
+  const c = state.characters[id];
+  if (!meta || !c) throw new Error('未知角色：' + id);
+  if (c.loaded) return true;
+  if (c.loadPromise) return c.loadPromise;
+  c.loading = true;
+  c.error = null;
+  c.loadPromise = (async () => {
+    try {
+      const gltf = await new Promise((resolve, reject) => {
+        state.gltfLoader.load(meta.url, resolve, (event) => {
+          if (id === state.activeId && event.total) {
+            const pct = Math.round(clamp(event.loaded / event.total, 0, 1) * 100);
+            if (els.loadingText) els.loadingText.textContent = '正在加载' + meta.name + '… ' + pct + '%';
+          }
+        }, (error) => reject(error));
+      });
+      setupCharacter(id, gltf);
+      await applySavedPreset(id);
+      try { renderThumbnail(id); } catch (error) { console.warn('[characters] thumbnail after preset failed', error); }
+      if (state.activeId === id && !state.customizing) applyActiveUi(false);
+      return true;
+    } catch (error) {
+      c.error = error && error.message ? error.message : String(error);
+      if (state.activeId === id) showError(meta.name + ' 加载失败：' + c.error);
+      throw error;
+    } finally {
+      c.loading = false;
+      c.loadPromise = null;
+    }
+  })();
+  return c.loadPromise;
+}
+async function ensureCharacterLoaded(id) {
+  const c = state.characters[id];
+  if (!c) return false;
+  if (c.loaded) return true;
+  try {
+    await loadCharacter(id);
+    return true;
+  } catch (error) {
+    return false;
+  }
 }
 function fitCamera(c) {
   if (!c || !c.loaded || !state.camera) return;
@@ -529,11 +581,12 @@ function applyActiveUi(resetCamera) {
   refreshSelectedUi();
 }
 
-function selectCharacter(id) {
+async function selectCharacter(id) {
   if (!CHARACTERS[id]) return;
   if (state.customizing || state.restoringPreset) return;
   state.activeId = id;
   applyActiveUi(true);
+  if (!state.characters[id].loaded) await ensureCharacterLoaded(id);
 }
 
 function enterCustomize(id) {
@@ -1314,9 +1367,14 @@ function onPointerLeave(event) {
 function bindUi() {
   els.cards.forEach((card) => {
     card.addEventListener('click', () => selectCharacter(card.dataset.character));
-    card.addEventListener('dblclick', (event) => {
+    card.addEventListener('dblclick', async (event) => {
       event.preventDefault();
-      enterCustomize(card.dataset.character);
+      const id = card.dataset.character;
+      if (!state.characters[id] || !state.characters[id].loaded) {
+        showToast('正在加载' + (CHARACTERS[id]?.name || '角色') + '…', 1500);
+        if (!(await ensureCharacterLoaded(id))) return;
+      }
+      enterCustomize(id);
     });
   });
   els.exitCustom?.addEventListener('click', exitCustomize);
@@ -1443,6 +1501,10 @@ async function init() {
     c.error = error && error.message ? error.message : String(error);
     if (state.activeId === 'robot') showError('机器人加载失败：' + c.error);
   }
+  const selectedId = state.selectedCharacter;
+  if (selectedId && state.characters[selectedId] && !state.characters[selectedId].loaded) {
+    ensureCharacterLoaded(selectedId).catch(() => {});
+  }
   state.initialized = true;
   window.__charactersReady = true;
 }
@@ -1454,6 +1516,8 @@ window.__characters = {
   savePreset: saveActivePreset,
   confirmCharacter: confirmCharacterSelection,
   getSelectedCharacter() { return state.selectedCharacter; },
+  getCharactersState() { return Object.fromEntries(Object.entries(state.characters).map(([id, c]) => [id, { loaded: !!c.loaded, loading: !!c.loading, error: c.error || null, name: c.meta ? c.meta.name : id }])); },
+  async ensureCharacterLoaded(id) { return ensureCharacterLoaded(id); },
   async savedPresetInfo(id = state.activeId) {
     const preset = await loadCharacterPreset(id);
     return preset ? { id: preset.id, savedAt: preset.savedAt, overlays: preset.overlays.map((o) => ({ key: o.key, meshName: o.meshName, materialIndex: o.materialIndex, partLabel: o.partLabel, bytes: o.dataUrl.length })) } : null;

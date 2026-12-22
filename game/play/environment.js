@@ -30,7 +30,7 @@ function makeCanvas(w, h) {
 /* ------------------------------------------------------------------ */
 /* Irregular, randomly varied stone wall textures                      */
 /* ------------------------------------------------------------------ */
-function makeStoneTexture(seed, palette, mortar, mossy) {
+export function makeStoneTexture(seed, palette, mortar, mossy) {
   const size = 768;
   const n = 7;
   const cell = size / n;
@@ -528,6 +528,8 @@ function addTorches(anchors, scene, renderer, rng) {
     torch.group.position.y = 0;
     torch.phase = rng() * 8.0;
     torch.lightPosition = new THREE.Vector3(0, 3.16, 0.42).applyQuaternion(torch.group.quaternion).add(torch.group.position);
+    // The visible light cone direction in world space. Ember threads follow this direction.
+    torch.lightDirection = new THREE.Vector3(0, -0.72, 0.62).normalize().applyQuaternion(torch.group.quaternion);
     torch.anchorKey = anchor.key || null;
     torch.zone = anchor.zone || null;
     scene.add(torch.group);
@@ -535,6 +537,94 @@ function addTorches(anchors, scene, renderer, rng) {
   }
   return torches;
 }
+
+/* Torch light-direction ember threads (one camera-facing InstancedMesh draw call).         */
+function makeEmberTexture() {
+  const canvas = makeCanvas(128, 128);
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,248,224,1)');
+  g.addColorStop(0.2, 'rgba(255,208,122,0.95)');
+  g.addColorStop(0.5, 'rgba(255,144,60,0.52)');
+  g.addColorStop(1, 'rgba(255,96,24,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function addTorchEmbers(torches, scene, rng) {
+  const PER_TORCH = 12;
+  const count = torches.length * PER_TORCH;
+  const entries = [];
+  const q = new THREE.Quaternion();
+  const local = new THREE.Vector3();
+  for (const torch of torches) {
+    q.copy(torch.group.quaternion);
+    const base = torch.lightPosition;
+    const dirBase = torch.lightDirection || new THREE.Vector3(0, -0.72, 0.62);
+    for (let k = 0; k < PER_TORCH; k++) {
+      local.set((rng() - 0.5) * 0.08, (rng() - 0.5) * 0.10, (rng() - 0.5) * 0.08).applyQuaternion(q);
+      const lateral = new THREE.Vector3((rng() - 0.5) * 0.34, (rng() - 0.5) * 0.12, (rng() - 0.5) * 0.24).applyQuaternion(q);
+      entries.push({
+        origin: new THREE.Vector3(base.x + local.x, base.y + local.y, base.z + local.z),
+        dir: new THREE.Vector3(dirBase.x + lateral.x, dirBase.y + lateral.y, dirBase.z + lateral.z),
+        sx: rng(), sy: rng(), sz: rng(), sw: rng(),
+        life: 1.8 + rng() * 1.35,
+        pulsePhase: rng() * 18.0,
+        swirlPhase: rng() * Math.PI * 2,
+      });
+    }
+  }
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const tex = makeEmberTexture();
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex, color: 0xffb46a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: true, side: THREE.DoubleSide, toneMapped: false, fog: false,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  mesh.name = 'Ashen_TorchEmbers';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // Initial transforms so the first frame is not empty.
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < count; i++) { dummy.scale.setScalar(0.001); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); }
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+  return { mesh, entries, count };
+}
+function updateTorchEmbers(embers, time, camera) {
+  if (!embers || !embers.mesh || !embers.entries || !camera) return;
+  const mesh = embers.mesh;
+  const count = embers.entries.length;
+  const bill = camera.quaternion;
+  const dummy = new THREE.Object3D();
+  const p = new THREE.Vector3();
+  const camPos = camera.position;
+  for (let i = 0; i < count; i++) {
+    const e = embers.entries[i];
+    const t = ((time / e.life + e.sy) % 1 + 1) % 1;
+    const travel = t * (0.72 + e.sz * 0.86);
+    p.copy(e.origin).addScaledVector(e.dir, travel);
+    p.x += Math.sin(t * 5.2 + e.sx * 31.0) * 0.030 * t + Math.sin(t * 1.8 + e.swirlPhase) * 0.012;
+    p.y += 0.05 * t * t + Math.cos(t * 4.4 + e.sw * 23.0) * 0.022 * t;
+    p.z += Math.cos(t * 4.7 + e.sx * 17.0) * 0.030 * t;
+    const fade = smooth01(t / 0.12) * (1.0 - smooth01((t - 0.60) / 0.40));
+    const pulse = 0.62 + 0.38 * Math.sin(t * 12.5663706 + e.pulsePhase);
+    const dist = Math.hypot(p.x - camPos.x, p.y - camPos.y, p.z - camPos.z);
+    const range = 1.0 - smooth01((dist - 42.0) / 54.0);
+    const size = Math.max(0.004, 0.085 * (0.42 + e.sz * 0.64) * pulse * fade * (0.75 + 0.25 * e.sw));
+    dummy.position.copy(p);
+    dummy.quaternion.copy(bill);
+    dummy.scale.set(size, size, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    dummy.scale.multiplyScalar(range);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
+function smooth01(x) { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); }
 
 /* ------------------------------------------------------------------ */
 /* Public API                                                         */
@@ -592,13 +682,17 @@ export function setupEnvironment({ scene, layout, mazeScene, renderer, cellM, to
   env.torchLightDecay = TORCH_LIGHT_DECAY;
   env.torchPlacementCount = torchAnchors.length;
   env.torches._order = env.torches.map((_, index) => index);
-  console.info('[ashen] environment', 'ivy patches', ivyAnchors.length, 'leaves', env.ivy.leaves, 'torches', env.torches.length, 'torch lights', env.torchLights.length, 'wall textures', env.wallTextures.replaced.length);
+  const embers = addTorchEmbers(env.torches, scene, rng);
+  env.torchEmbers = embers;
+  env.torchEmberCount = embers.count;
+  console.info('[ashen] environment', 'ivy patches', ivyAnchors.length, 'leaves', env.ivy.leaves, 'torches', env.torches.length, 'torch lights', env.torchLights.length, 'torch embers', env.torchEmberCount, 'wall textures', env.wallTextures.replaced.length);
   return env;
 }
 
-export function updateEnvironment(env, dt, time, focusPosition) {
+export function updateEnvironment(env, dt, time, focusPosition, camera) {
   if (!env) return;
   env.time = time;
+  updateTorchEmbers(env.torchEmbers, time, camera);
   for (const torch of env.torches) {
     const flicker = 0.92 + Math.sin(time * 7.4 + torch.phase) * 0.05 + Math.sin(time * 12.8 + torch.phase * 1.9) * 0.035;
     torch.currentFlicker = flicker;

@@ -3,7 +3,7 @@ const DB_NAME = 'ashen-character-presets';
 const DB_VERSION = 1;
 const STORE = 'presets';
 const SELECTED_KEY = 'ashen.selectedCharacter';
-const VALID = new Set(['dania', 'robot']);
+const VALID = new Set(['dania', 'robot', 'blonde', 'mint', 'ram']);
 
 export function characterOverlayKey(meshName, materialIndex) {
   return (meshName || '') + '::' + (Number(materialIndex) || 0);
