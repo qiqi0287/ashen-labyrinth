@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06080c">
+  <meta name="description" content="灰幕回廊增量更新器：选择本地已下载的游戏文件夹，只同步发生变化、新增或废弃的文件。">
+  <title>灰幕回廊 · 增量更新器</title>
+  <link rel="icon" href="../game/start_icon.ico">
+  <link rel="stylesheet" href="updater.css">
+</head>
+<body>
+  <main class="updater-shell">
+    <header class="updater-header">
+      <div>
+        <p class="eyebrow">THE ASHEN LABYRINTH · INCREMENTAL UPDATER</p>
+        <h1>灰幕回廊 · 增量更新器</h1>
+        <p class="lead">不用重新下载整包。选择已经下载到本机的游戏文件夹，比较线上最新版本，只添加或更新有变化的文件，并清理已废弃的旧文件。</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="../game/">返回游戏</a>
+        <a class="btn btn-ghost" href="https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.2-expanded" target="_blank" rel="noreferrer">完整包下载</a>
+      </div>
+    </header>
+
+    <section id="support-notice" class="notice" hidden role="alert"></section>
+
+    <section class="panel" aria-labelledby="latest-heading">
+      <div class="panel-title"><span class="step-number">00</span><h2 id="latest-heading">最新完整游戏</h2></div>
+      <p class="panel-note">更新范围：<span id="managed-scope">game/、tools/、vendor/、updater/</span>。README、docs、根目录其他文件和你的个人文件不会被改动。</p>
+      <div class="facts">
+        <div><span>文件</span><strong id="fact-count">读取中…</strong></div>
+        <div><span>总体积</span><strong id="fact-size">—</strong></div>
+        <div><span>清单生成时间</span><strong id="fact-time">—</strong></div>
+        <div><span>清单来源</span><strong id="fact-source" class="mono">—</strong></div>
+      </div>
+      <p id="manifest-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="choose-heading">
+      <div class="panel-title"><span class="step-number">01</span><h2 id="choose-heading">选择本地游戏文件夹</h2></div>
+      <p class="panel-note">请选择包含 <code>game/</code>、<code>tools/</code>、<code>vendor/</code> 的完整游戏根目录。浏览器会请求该文件夹的读写权限；所有文件读写都只发生在你的电脑上。</p>
+      <div class="folder-actions">
+        <button id="choose-folder" class="btn btn-primary" type="button" disabled>选择本地游戏文件夹</button>
+        <button id="rescan-folder" class="btn btn-ghost" type="button" hidden>重新扫描</button>
+        <span id="folder-label" class="folder-label">尚未选择</span>
+      </div>
+      <p id="folder-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="plan-panel" class="panel" hidden aria-labelledby="check-heading">
+      <div class="panel-title"><span class="step-number">02</span><h2 id="check-heading">检查差异</h2></div>
+      <div id="plan-summary" class="plan-summary"></div>
+      <div class="options">
+        <label><input type="checkbox" id="option-cleanup" checked> 清理已废弃文件：删除 <code>game/</code>、<code>vendor/</code>、<code>updater/</code> 中不存在于最新版的旧文件。</label>
+        <label><input type="checkbox" id="option-strict"> 严格镜像 <code>tools/</code>：同时删除其中不存在于最新版的额外文件（可能清理源码包或个人工具）。</label>
+      </div>
+      <div id="plan-lists" class="plan-lists"></div>
+      <div class="update-actions">
+        <button id="start-update" class="btn btn-primary" type="button" disabled>开始更新</button>
+        <div class="progress-wrap">
+          <progress id="update-progress" max="1" value="0"></progress>
+          <p id="update-status" class="status" role="status" aria-live="polite">选择文件夹并检查差异后，点击这里完成同步。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <p>本工具只在所选文件夹内读写文件，绝不上传本地数据；需要联网读取线上清单和差异文件。</p>
+      <p>需要 <strong>Microsoft Edge / Google Chrome</strong> 等支持 File System Access API 的浏览器，并通过 HTTPS 或 localhost 打开。</p>
+    </footer>
+  </main>
+  <script type="module" src="./updater.js"></script>
+</body>
+</html>

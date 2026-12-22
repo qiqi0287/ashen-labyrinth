@@ -20,6 +20,7 @@
         <button id="monsters-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">怪物档案</span><span class="menu-arrow">→</span></button>
         <button id="settings-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
         <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">05</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
+        <a id="update-button" class="menu-item" href="../updater/" target="_blank" rel="noreferrer" title="打开增量更新器：选择本地游戏文件夹，只同步发生变化的文件"><span class="menu-index">06</span><span class="menu-label">检查更新</span><span class="menu-arrow">↗</span></a>
       </nav>
       <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。</p>
     </section>
@@ -115,6 +116,11 @@
           <li>挂壁火炬由固定墙面锚点和 12 盏就近点光池提供局部暖光；角色不再有随身点光或自发光，只受月光、环境光与附近火把照明，离开光源的位置逐渐融入夜色；宝箱模型为浏览器内程序化合并网格（圆拱盖/木纹/金属件），鼠标锁定与 Alt 光标由浏览器 Pointer Lock API 实现。</li>
           <li>角色动作在 Blender 中重烘焙：奔跑增大步幅与摆臂，技能使用<strong>蓄势—挥杖—收势</strong>的 StaffAttack 动作；示例机器人暂不增加武器/技能动作。新角色的基础骨架比例按 Q 版调整，从通用 Ashen Base 的 Idle / Walk / Run 动作重定向烘焙，并保留基础骨骼与动作命名。</li>
           <li><strong>夜空：</strong>程序化天空球包含星点、夜空渐变、4 层射线平面夜云与连续薄雾和带环形山的月亮；去掉旧版月亮周围的人为留空与天顶淡出，云层更浓密、近月侧带银蓝边缘光；云层与月亮在 10 分钟一轮内连续变化，月光由方向光提供并随云影遮挡随机变暗，雾密度随剩余时间增大以收拢视野。灰烬粒子固定在世界空间，火把新增沿光锥方向运动并周期缩放的余烬粒子。</li>
+        </ul>
+        <h3>增量更新</h3>
+        <ul>
+          <li><strong>检查更新：</strong>开始菜单第 06 项“检查更新”会打开增量更新器。已下载过完整游戏或仓库副本时，在更新器里选择本地游戏根目录（包含 <code>game/</code>、<code>tools/</code>、<code>vendor/</code>），无需重新下载整包：它读取线上最新清单并逐文件比较，只下载、校验并写入新增或有变化的文件；默认清理 <code>game/</code>、<code>vendor/</code>、<code>updater/</code> 中不再存在的旧文件，<code>tools/</code> 中的额外文件默认保留，勾选“严格镜像”才会清理。</li>
+          <li><strong>范围与限制：</strong>只管理 <code>game/</code>、<code>tools/</code>、<code>vendor/</code>、<code>updater/</code> 四个目录，不修改或删除 README、docs、QA 文件、根目录其他文件和你的个人文件；忽略 <code>*.log</code>、隐藏文件与依赖缓存。需用 Microsoft Edge / Google Chrome（支持 File System Access API）并授予文件夹读写权限。旧的下载包没有该入口时，可直接访问 <code>https://qiqi0287.github.io/ashen-labyrinth/updater/</code>。更新完成后请刷新游戏页面。</li>
         </ul>
         <h3>素材与许可</h3>
         <ul>

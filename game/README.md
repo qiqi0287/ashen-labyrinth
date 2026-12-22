@@ -3,6 +3,8 @@
 **⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
+> **2026-12-22 增量更新器：** 开始界面新增 **06 检查更新**，选择本地游戏根目录即可与线上最新清单比较，只新增/更新/清理变化的运行文件，无需重下整包；也可直接访问 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。更新范围是 `game/`、`tools/`、`vendor/`、`updater/`，不会改动 README、docs 与根目录其他文件。详见 [增量更新器 QA](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+>
 > **2026-12-22 夜云、角色灯光、宝箱掉率与镜头修复更新：** 移除跟随角色的随身点光（人物不再自带光晕）；夜空重构为 4 层射线平面云 + 连续薄雾，云层更浓密、近月侧有银色边缘光，云影会随机遮挡月光并按透光率调制月光强度；宝箱改为每次只抽 1 件，白眼与复活甲各 50%；并修复在补给舱等小道具旁旋转第三人称镜头时的突然放大。详见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
 >
 > **2026-12-22 角色修复：** 菲八（黄色头发）修复侧面缺失贴图与长发塌陷；糯糯（红色衣服）用纠正的四视图重建，修复背面重复正脸；三名新角色统一命名为 **菲八 / 糯糯 / 牛马**。详见 [QA_REPORT_CharacterFix_v1.md](../docs/game/QA_REPORT_CharacterFix_v1.md)。
@@ -10,11 +12,21 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（夜空云雾 / 掉率 / 镜头修复版已部署；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为增量更新器版；根链接自动跳转到 `/game/`）。  
+**在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（最新）
+## 2026-12-22 增量更新器（最新）
+
+- **入口**：开始界面第 06 项“检查更新”会打开 `/updater/`；也可直接访问线上的 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。此前下载的旧版本没有该按钮，直接从网页入口打开更新器即可；第一次更新后，本地的 `updater/` 与第 06 项也会同步到位。
+- **增量流程**：部署时由 `tools/deploy/game_update_manifest.mjs` 生成 `updater/manifest.json`，登记受管目录中每个文件的相对路径、字节数和 SHA-256。浏览器选定本地游戏根目录后扫描本地文件、按大小与 SHA-256 分类为新增/更新/未变/废弃，再只下载发生变化或缺失的文件；下载得到的字节数与哈希必须匹配清单，写入完成后才删除废弃文件。扫描与写入使用 File System Access API，界面会先列出全部计划变更并要求确认。
+- **管理范围**：`game/`、`tools/`、`vendor/`、`updater/`。默认清理 `game/`、`vendor/`、`updater/` 中不在最新清单里的旧文件；`tools/` 中不属于线上版本的额外文件默认保留，勾选“严格镜像 tools/”才会删除。`README.md`、`docs/`、根目录其他文件、`*.log`、隐藏文件和 `updater/manifest.json` 不参与删除或更新。更新至少包含 `.js/.css/.html/.json` 文本与二进制资产；清单不包含文档和 QA 工具。
+- **浏览器要求**：Microsoft Edge / Google Chrome（支持 `showDirectoryPicker` 与 OPFS/File System Access API），必须通过 HTTPS 或 localhost 打开并联网；首次选择文件夹会请求读写权限。Firefox / Safari 不支持。从本机已有 `updater/` 打开时，页面会从官方站点的 `/updater/manifest.json` 读取最新清单（GitHub Pages 允许跨域读取）。
+- **防呆与安全**：只接受清单声明范围内的相对路径，拒绝 `..`、绝对路径、重复路径和不在格式内的哈希；路径文本全部用 `textContent` 渲染。下载失败或哈希校验失败会中止，已成功的写入不回滚，重新扫描即可继续；只有当前选中的文件夹可被读写，本地数据不上传。
+- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/严格镜像/忽略日志与缓存目录）及部署清单生成；12 项检查通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 67 文件清单载入、合成清单下的 2 新增/2 更新/2 删除计划、严格模式计划、下载 4 个变化文件并写入（SHA-256 校验）、删除 2 个废弃文件、保留日志/额外源码/README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**CHECKS 0 failed / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+
+## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（历史）
 
 - **移除角色随身灯光**：删除跟随角色的 `PointLight`（原强度 18、作用距离 22、衰减 1.6），人物现在只受月光、60 盏固定火炬、环境光和补光照明，不再自带发光光晕。`getLightingInfo().playerLight` 返回 `null`；`sky_cloud_qa.mjs` 校验通过，`game_cdp_qa.mjs` 完整回归通过（`FINAL_ISSUES []`）。
 - **夜空与云**：`game/play/nightSky.js` 使用新的 2048×1024 无缝程序化云纹理（`game/assets/sky/night_clouds.png`），重构为 4 层射线平面云叠加 + 连续高空薄雾；删除了旧版月亮周围强制留空与天顶淡出，因此屏幕中央和天顶不再出现人为空洞。每层云按不同尺度/高度/风向漂移，厚度大的云体内部更暗，近月侧叠加银蓝色边缘光。
@@ -69,7 +81,7 @@
 - **距离 HUD**：左上目标卡改为“下一枚余烬核心 / 撤离门 · 直线 xx m”，不再显示方向箭头和罗盘。
 - **宝箱与道具**：7 个可交互宝箱（含高台与两个带铁闸门的封闭军械室），当前每箱只抽 1 件，**白眼与复活甲各 50%**；宝箱数据见 `game/data/loot_tables.json`。快捷栏/背包、无限堆叠与白眼效果见上一节；左下武器框在达妮娅时为烬光法杖，示例机器人时隐藏。
 - **环境**：运行时程序化的不规则 Voronoi 石材贴图；1152 片曲面藤蔓叶片 + 藤茎；60 盏固定壁挂火炬（视觉火焰/光晕/体积光锥；12 盏就近点光源池；无碰撞/不可拾取）和高台火盆。夜景下月光（可被云层遮挡）、火炬局部光、环境光与距离雾衰减共同决定能见度。**全部环境细节在浏览器内生成，不修改源 GLB。**
-- **开始界面**：左侧标题 + 五键菜单：开始游戏 / 角色预览 / 怪物档案 / 设置 / 开发者说明。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
+- **开始界面**：左侧标题 + 六键菜单：开始游戏 / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
 - **角色预览**：`game/characters/`。单击头像切换、双击进入角色界面；左键涂抹、右键旋转、滚轮缩放；编辑界面右下**保存**、底部**恢复原预设**与返回；列表右下**选择确定**。保存至 IndexedDB 并替换旧预设，未保存退出会还原；列表、缩略图与 3D 预览优先加载保存涂装。Dania 用真实 UV，RobotExpressive 生成球面 UV；都不会写回 GLB。
 - **角色 v4.1 HQ 精修与分区涂装**：Dania 拆成 **头发 / 面部五官 / 身体 / 衣服 / 法杖** 5 个独立 mesh（140,002 tris，双面材质）；预览按圆心命中部件隔离，外圈不串色；橡皮擦、撤回/恢复（掉头箭头，Ctrl+Z/Ctrl+Y）、圆形笔刷预览（6–120 px）保留。v4.1 更新 Run/StaffAttack 与预设保存；详见 [v4 角色 README](../../tools/dania-tripo/README_v4.md)、[模型 v4 QA](../../docs/dania-tripo/QA_REPORT_v4_Refine.md) 与 [v4.1 动画 QA](../../docs/dania-tripo/QA_REPORT_v4_1_Animation.md)。
 - **新增资产/文件**：`game/assets/models/RobotExpressive.glb`、`game/play/environment.js`、`game/play/sealedRooms.js`、`game/data/{items,loot_tables,torch_placements}.json`、`game/characters/`（含 `presetStore.js`）、`tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb`、`tools/qa-tools/{game_cdp_qa,characters_cdp_qa,controls_cdp_qa,chest_access_cdp_qa,chest_deep_qa,door_gate_check,maze_expanded_nav_check,torch_placement_check}.mjs`、`tools/character-base/`。
@@ -106,6 +118,8 @@
 
 ## 自动 QA
 
+- 增量更新器核心/清单 QA：`node tools/qa-tools/updater_core_qa.mjs`——验证 `planUpdate` 的新增/更新/未变/删除分类、相同大小但哈希不同、省略清理范围、严格镜像、忽略日志/隐藏文件/依赖缓存、路径与清单校验，以及 `buildSiteManifest` 的文件筛选和 SHA-256；**12 项检查通过**。日志 `docs/game/updater_core_qa_log.txt`。
+- 增量更新器浏览器 QA：`node tools/qa-tools/updater_page_qa.mjs`——无头 Edge 实际载入 staging 站点的 `/updater/` 与真实清单，再用合成清单与 OPFS 文件夹走完“扫描 → 差异面板 → 严格镜像切换 → 下载/哈希校验/写入 → 删除 → 重扫 → 更新后的严格模式计划”的完整 UI 流程，同时验证开始菜单第 06 项、1366×768 适配与控制台无异常；**CHECKS 0 failed / ISSUES []**。日志 `docs/game/updater_page_qa_log.txt`，截图 `updater_page_qa_01_real_manifest.png`、`updater_page_qa_02_plan.png`、`updater_page_qa_03_after_sync.png`、`updater_page_qa_04_start_menu.png`。报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
 - 第三人称镜头 QA：`node tools/qa-tools/camera_zoom_qa.mjs`（日志 `docs/game/camera_zoom_qa_log.txt`，截图 `camera_zoom_qa_01_after.png`；修复前复现截图 `camera_zoom_qa_before.png`）——验证补给舱旁不再被拉近，结构遮挡仍然保留。
 - 夜空云雾与角色灯光 QA：`node tools/qa-tools/sky_cloud_qa.mjs`（日志 `docs/game/sky_cloud_qa_log.txt`，截图 `sky_cloud_qa_*.png`）——扫描 10 分钟夜空并校验 `cloudLayers=4`、云纹理/CPU 采样可用、月光透过率与月光直射同步变化，同时检查角色随身点光为 `null`；**CHECKS 0 failed / ISSUES []**。见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
 - 网页游戏：`node tools/qa-tools/game_cdp_qa.mjs`（Edge CDP，QA 模式 `?qa` 跳过指针锁定以测试旧交互；`?qa` 默认停用怪物，因此旧回归不受怪物影响）。日志：`docs/game/game_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_WebGame_v1.md`。覆盖加载、门碰撞/E、核心、撤离、暂停四个页签、法术、真实鼠标拾取、分数、倒计时失败、重试、Z 视角、7 个宝箱、3×4 背包、无限堆叠、白眼/30 秒透视、附近 E 提示、第一人称 360°、门封区域、固定 60 火炬与灯光参数、角色档案；**0 console errors/warnings、`FINAL_ISSUES []`**。
@@ -114,13 +128,14 @@
 - 封闭军械室门禁 QA：`node tools/qa-tools/sealed_room_access_check.mjs`（结果 `docs/game/sealed_room_access_check.json`）——全部 4 个性能项均为 true：仅闸门边保留为边界开口、闸门关闭时两箱不可达、打开后可达、其它宝箱始终可达。
 - 地图门禁 QA：`node tools/qa-tools/door_gate_check.mjs`（结果 `docs/game/door_gate_check.json`）——9 扇室内交互门按 6 个区域分组，关闭任一门组其核心/宝箱/侧翼不可达、打开后可达，且没有未分组的可交互室内门；S01–S05 常开通道验证通过。
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
-- 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始四键、设置（含窗口模式）与开发者说明；**0 issues**。
+- 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始菜单、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
 - 怪物系统：`node tools/qa-tools/monster_qa.mjs`（日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)）：3 台机器人加载、朝向扇形检测/墙遮挡、进入视野触发锁定音效与追击音乐、脱离视野停止追击/音乐、达妮娅水泡浮空困住 2 秒并停止追击、自然捕获触发复活甲免死与 5 秒隐匿、隐匿后重新索敌、无复活甲捕获失败、宝箱 50/50 单件掉落（未抽到时由 QA 调试补齐复活甲以继续分支测试）、怪物档案 3D 与动作预览；**FINAL_ISSUES []**。怪物 QA 日志截图为 `monster_qa_*.png`。
 - 测试截图：`docs/game/game_qa_*.png`（含 `game_qa_11_backpack.png`、`game_qa_15_whiteeye.png`、`game_qa_16_aim_prompt.png`、`game_qa_17_sealed_armory.png`、`game_qa_18_chest_closed.png`、`game_qa_19_chest_open.png`）、`docs/game/map_qa_01_spawn.png`、`map_qa_02_core2.png`、`map_qa_03_torch.png`、`map_qa_04_chest_closed.png`、`map_qa_05_chest_open.png`、`docs/game/chest_qa_*.png`、`docs/game/characters_qa_*.png`、`docs/game/controls_headed_qa_*.png`；模型对比：[DaniaTripo_v4_before_after_head.jpg](../docs/dania-tripo/DaniaTripo_v4_before_after_head.jpg)；动作对比：[v41_run_side_sheet.jpg](../docs/dania-tripo/v4_1_refine/renders/v41_run_side_sheet.jpg)。
 
 ## 已知限制
 
+- 增量更新器仅管理运行目录（game/tools/vendor/updater），不会同步 README、docs、源码包的 QA 工具或根目录其他文件；需要 Edge/Chrome、HTTPS/localhost 与联网，浏览器目录选择弹窗需用户手动确认。GitHub Pages 上的旧下载包若缺少第 06 项，仍需先手动打开 `/updater/`。
 - 当前音频只包含怪物锁定/追击、水泡和复活甲相关提示音与音乐，尚未加入全局音量/静音设置、环境音与角色语音；宝箱当前只产出白眼与复活甲（每箱二选一，各 50%），`loot_tables.json` 的槽位 3–4 用于后续道具。
 - 当前只有“示警机器人”一种临时怪物（同一示例机器人模型的 3 个实例）；没有联机，复活甲对“其他玩家的尸体仅复活”的分支只完成了数据与接口预留，正常单机对局不会触发。
 - 怪物目前是固定路线巡逻 + 直接追击（视野保持才追），不使用 A* 寻路；丢失目标后沿足迹返回。若未来加入绕弯追击/多楼层怪物需要扩展寻路与竖直感知。

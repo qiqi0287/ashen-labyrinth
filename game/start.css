@@ -50,6 +50,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
 }
 .menu-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ember);transform:scaleY(0);transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .menu-item:hover,.menu-item:focus-visible{color:#fff;background:linear-gradient(90deg,rgba(255,181,111,.09),transparent 70%);padding-left:.8rem;outline:none}
+a.menu-item{text-decoration:none;cursor:pointer}
 .menu-item:hover::before,.menu-item:focus-visible::before{transform:scaleY(1)}
 .menu-index{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--faint);font-size:.64rem;letter-spacing:.14em}
 .menu-primary{color:var(--ember)}
