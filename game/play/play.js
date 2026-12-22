@@ -63,6 +63,8 @@ const RUN_SPEED = 5.0;
 const TIME_LIMIT = NIGHT_CYCLE_SECONDS; // seconds: 10-minute night per round
 const FOG_BASE_DENSITY = 0.015;
 const FOG_FINAL_DENSITY = 0.040;
+const MOON_BASE_INTENSITY = 0.98;
+const MOON_CLOUD_MIN = 0.30;
 const SHARD_SCORE = 100;
 const DOOR_SCORE = 20;
 const EXTRACTION_SCORE = 500;
@@ -553,8 +555,11 @@ function segmentDistance(px, py, x1, y1, x2, y2) {
  * Circle-vs-walls test. World (Three.js) x/z is converted to the maze's Blender x/y.
  * Closed interior door edges are blockers until opened. Boundary evacuation gates are not
  * grid edges and are handled by the interaction/win check instead.
+ * options.ignoreSmallProps is used by the third-person camera: supply pods, chests and
+ * debris are pickup-sized props and must not yank the camera into a close-up when the player
+ * walks beside them. Walls, doors, rooms, landmarks and collapsed walls still block it.
  */
-function collidesAt(px, pz, radius = PLAYER_RADIUS, footY = null) {
+function collidesAt(px, pz, radius = PLAYER_RADIUS, footY = null, options = null) {
   if (!state.layout) return true;
   const bx = px;
   const by = -pz;
@@ -612,6 +617,7 @@ function collidesAt(px, pz, radius = PLAYER_RADIUS, footY = null) {
 
   // Solid buildings, room landmarks, crates and ruins (all except the wall grid).
   for (const solid of state.solids) {
+    if (options && options.ignoreSmallProps && solid.tag && /^(loot|chest|debris):/.test(solid.tag)) continue;
     if (footY != null) {
       const lo = solid.yMin == null ? 0 : solid.yMin;
       const hi = solid.yMax == null ? 100 : solid.yMax;
@@ -815,7 +821,7 @@ function initRenderer() {
   scene.add(hemi);
   state.hemi = hemi;
 
-  const sun = new THREE.DirectionalLight(0xb4c8ff, 0.98); // winter moon light; intensity stays constant
+  const sun = new THREE.DirectionalLight(0xb4c8ff, MOON_BASE_INTENSITY); // winter moon light; intensity is modulated by cloud transmission
   sun.castShadow = true;
   const shadowSize = settings.quality === 'balanced' ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -831,12 +837,8 @@ function initRenderer() {
   scene.add(fill);
   state.fill = fill;
 
-  // A short-range lantern around the acting character: near surroundings stay readable,
-  // while far corridors fall into darkness unless a torch or another light source reaches them.
-  const playerLight = new THREE.PointLight(0xffd1a3, 18, 22, 1.6);
-  playerLight.position.set(0, 2, 0);
-  scene.add(playerLight);
-  state.playerLight = playerLight;
+  // Deliberately no character-following light: the hero is lit only by the moon, torches and
+  // the ambient/fill lights. This avoids a self-glow halo around the player.
 
   window.addEventListener('resize', onResize);
   onResize();
@@ -847,8 +849,8 @@ function updateNightAtmosphere() {
   state.nightProgress = progress;
   state.skyPhase = (progress * (TIME_LIMIT / NIGHT_CYCLE_SECONDS)) % 1;
   computeMoonDirection(state.skyPhase, state.moonDir);
-  // The closing night shrinks visibility by thickening the environmental fog. Light sources
-  // (moon directional light, torches, player lantern) keep their baseline intensities.
+  // The closing night shrinks visibility by thickening the environmental fog. Torch light stays
+  // at baseline; the moon directional light is dimmed when drifting clouds cover the moon.
   if (state.scene.fog) {
     state.scene.fog.density = FOG_BASE_DENSITY + (FOG_FINAL_DENSITY - FOG_BASE_DENSITY) * Math.pow(progress, 1.35);
   }
@@ -858,8 +860,11 @@ function updateNightAtmosphere() {
     state.sun.target.position.copy(p);
     state.sun.target.updateMatrixWorld();
   }
-  if (state.playerLight) state.playerLight.position.set(p.x, p.y + 1.75, p.z);
-  if (state.sky) updateNightSky(state.sky, { time: state.elapsed, phase: state.skyPhase, camera: state.camera, moonDir: state.moonDir });
+  if (state.sky) {
+    updateNightSky(state.sky, { time: state.elapsed, phase: state.skyPhase, camera: state.camera, moonDir: state.moonDir });
+    const transmission = state.sky.moonTransmission == null ? 1 : state.sky.moonTransmission;
+    if (state.sun) state.sun.intensity = MOON_BASE_INTENSITY * (MOON_CLOUD_MIN + (1 - MOON_CLOUD_MIN) * transmission);
+  }
 }
 
 function applyGameData(itemData, lootData) {
@@ -2441,14 +2446,40 @@ function rollChestLoot(chest) {
   const table = LOOT_DATA.tables && LOOT_DATA.tables[tableId];
   const drops = [];
   if (!table || !Array.isArray(table.slots)) return drops;
+  const rollMode = table.rollMode || LOOT_DATA.rollMode || 'independent_slots';
+  const quantityFor = (slot) => {
+    const min = Math.max(1, Math.floor(Number(slot.min) || 1));
+    const max = Math.max(min, Math.floor(Number(slot.max) || min));
+    return min + Math.floor(Math.random() * (max - min + 1));
+  };
+  if (rollMode === 'weighted_pick') {
+    // One chest gives exactly one item. chance acts as the pick weight, so 50/50 gives each
+    // currently listed chest item half of the rolls (never two items, never zero items).
+    const candidates = [];
+    let totalWeight = 0;
+    for (const slot of table.slots) {
+      if (!slot || !slot.item || !ITEMS[slot.item]) continue;
+      const chance = Number(slot.chance);
+      if (!(chance > 0)) continue;
+      candidates.push({ slot, weight: chance });
+      totalWeight += chance;
+    }
+    if (!candidates.length || !(totalWeight > 0)) return drops;
+    let roll = Math.random() * totalWeight;
+    let chosen = candidates[candidates.length - 1].slot;
+    for (const candidate of candidates) {
+      roll -= candidate.weight;
+      if (roll < 0) { chosen = candidate.slot; break; }
+    }
+    drops.push({ id: chosen.item, name: ITEMS[chosen.item].name, qty: quantityFor(chosen) });
+    return drops;
+  }
+  // Legacy independent per-slot rolls (kept supported for data files that opt into it).
   for (const slot of table.slots) {
     if (!slot || !slot.item || !ITEMS[slot.item]) continue;
     const chance = Number(slot.chance);
     if (!(chance > 0) || Math.random() * 100 >= chance) continue;
-    const min = Math.max(1, Math.floor(Number(slot.min) || 1));
-    const max = Math.max(min, Math.floor(Number(slot.max) || min));
-    const qty = min + Math.floor(Math.random() * (max - min + 1));
-    drops.push({ id: slot.item, name: ITEMS[slot.item].name, qty });
+    drops.push({ id: slot.item, name: ITEMS[slot.item].name, qty: quantityFor(slot) });
   }
   return drops;
 }
@@ -3585,11 +3616,12 @@ function updateCamera(dt) {
     if (y > 5.2) break;
     const x = target.x + dir.x * d;
     const z = target.z + dir.z * d;
-    if (collidesAt(x, z, 0.13, y)) {
+    if (collidesAt(x, z, 0.13, y, { ignoreSmallProps: true })) {
       allowed = Math.max(1.05, d - 0.32);
       break;
     }
   }
+  state.cameraAllowedDist = allowed;
   state.camDistCurrent = THREE.MathUtils.damp(state.camDistCurrent, allowed, 14, dt);
   const desired = target.clone().addScaledVector(dir, state.camDistCurrent);
   if (state.cameraSnap) {
@@ -3731,7 +3763,7 @@ async function init() {
     pickAt(x, y) { return handlePick(x, y); },
     setView(mode) { return toggleView(mode); },
     giveItem(id, quantity = 1) { return giveItem(id, quantity); },
-    getLootData() { return { items: ITEM_DATABASE, tables: LOOT_DATA.tables || {}, chests: LOOT_DATA.chests || {}, chanceUnit: LOOT_DATA.chanceUnit || null, reservedSlots: Object.values(LOOT_DATA.tables || {}).flatMap((table) => (table.slots || []).filter((slot) => slot && slot.reserved).map((slot) => ({ table: table.name, slot: slot.slot }))) }; },
+    getLootData() { return { items: ITEM_DATABASE, tables: LOOT_DATA.tables || {}, chests: LOOT_DATA.chests || {}, chanceUnit: LOOT_DATA.chanceUnit || null, rollMode: LOOT_DATA.rollMode || 'independent_slots', reservedSlots: Object.values(LOOT_DATA.tables || {}).flatMap((table) => (table.slots || []).filter((slot) => slot && slot.reserved).map((slot) => ({ table: table.name, slot: slot.slot }))) }; },
     selectHotbar(slot) { selectHotbar(slot); return state.hotbarSelected; },
     getInventory() {
       rebuildInventoryTotals();
@@ -3769,6 +3801,7 @@ async function init() {
     setCamera(yaw, pitch, dist) { if (Number.isFinite(yaw)) state.yaw = wrapYaw(yaw); if (Number.isFinite(pitch)) state.pitch = clamp(pitch, 0.055, 0.92); if (Number.isFinite(dist)) state.camDist = clamp(dist, 3.1, 7.6); },
     look(dx, dy) { applyLookDelta(Number(dx) || 0, Number(dy) || 0); return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch }; },
     getViewAngles() { return { yaw: state.yaw, fpPitch: state.fpPitch, pitch: state.pitch, viewMode: state.viewMode }; },
+    getCameraInfo() { return { viewMode: state.viewMode, yaw: state.yaw, pitch: state.pitch, fpPitch: state.fpPitch, camDist: state.camDist, camDistCurrent: state.camDistCurrent, camDistAllowed: state.cameraAllowedDist == null ? state.camDist : state.cameraAllowedDist, blocked: state.cameraAllowedDist != null && state.cameraAllowedDist < state.camDist - 0.01 }; },
     getCameraForward() { const v = new THREE.Vector3(); state.camera.getWorldDirection(v); return { x: v.x, y: v.y, z: v.z }; },
     aimFirstPersonAt3D(point) {
       if (!state.playerRoot || !Array.isArray(point)) return null;
@@ -3844,7 +3877,7 @@ async function init() {
         hemiIntensity: state.hemi ? state.hemi.intensity : null,
         sunIntensity: state.sun ? state.sun.intensity : null,
         fillIntensity: state.fill ? state.fill.intensity : null,
-        playerLight: state.playerLight ? { intensity: state.playerLight.intensity, distance: state.playerLight.distance, decay: state.playerLight.decay } : null,
+        playerLight: null,
         torchCount: env ? env.torches.length : 0,
         torchLightCount: env && env.torchLights ? env.torchLights.length : 0,
         torchExample: env && env.torchLights && env.torchLights[0] ? { baseIntensity: env.torchBaseIntensity, distance: env.torchLightDistance, decay: env.torchLightDecay, currentIntensity: env.torchLights[0].intensity } : null,
@@ -3872,6 +3905,10 @@ async function init() {
         moonLightIntensity: state.sun ? state.sun.intensity : null, fogDensity: state.scene.fog ? state.scene.fog.density : null,
         fogBase: FOG_BASE_DENSITY, fogFinal: FOG_FINAL_DENSITY, visibilityProgress: Number(state.nightProgress.toFixed(4)),
         cloudTexture: !!state.sky?.cloudTex, moonTexture: !!state.sky?.moonTex,
+        cloudLayers: state.sky?.cloudLayers || 0, cloudSampling: !!state.sky?.cloudData,
+        cloudTextureSize: state.sky?.cloudTex?.image ? [state.sky.cloudTex.image.width || state.sky.cloudTex.image.naturalWidth || 0, state.sky.cloudTex.image.height || state.sky.cloudTex.image.naturalHeight || 0] : null,
+        moonTransmission: state.sky?.moonTransmission == null ? 1 : Number(state.sky.moonTransmission.toFixed(4)),
+        moonLightBase: MOON_BASE_INTENSITY, moonLightFloor: MOON_CLOUD_MIN,
       };
     },
     getXrayState() {

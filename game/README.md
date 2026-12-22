@@ -3,22 +3,33 @@
 **⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
+> **2026-12-22 夜云、角色灯光、宝箱掉率与镜头修复更新：** 移除跟随角色的随身点光（人物不再自带光晕）；夜空重构为 4 层射线平面云 + 连续薄雾，云层更浓密、近月侧有银色边缘光，云影会随机遮挡月光并按透光率调制月光强度；宝箱改为每次只抽 1 件，白眼与复活甲各 50%；并修复在补给舱等小道具旁旋转第三人称镜头时的突然放大。详见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
+>
 > **2026-12-22 角色修复：** 菲八（黄色头发）修复侧面缺失贴图与长发塌陷；糯糯（红色衣服）用纠正的四视图重建，修复背面重复正脸；三名新角色统一命名为 **菲八 / 糯糯 / 牛马**。详见 [QA_REPORT_CharacterFix_v1.md](../docs/game/QA_REPORT_CharacterFix_v1.md)。
 >
-> **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。最新 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
+> **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
-> **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。最新 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文带"最新"标记的 300 秒/南侧大道等内容为历史记录，以该报告为准。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（角色修复版已部署；Pages build=built；根链接自动跳转到 `/game/`）。  
+> **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（夜空云雾 / 掉率 / 镜头修复版已部署；根链接自动跳转到 `/game/`）。  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-22 怪物系统升级（最新）
+## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（最新）
+
+- **移除角色随身灯光**：删除跟随角色的 `PointLight`（原强度 18、作用距离 22、衰减 1.6），人物现在只受月光、60 盏固定火炬、环境光和补光照明，不再自带发光光晕。`getLightingInfo().playerLight` 返回 `null`；`sky_cloud_qa.mjs` 校验通过，`game_cdp_qa.mjs` 完整回归通过（`FINAL_ISSUES []`）。
+- **夜空与云**：`game/play/nightSky.js` 使用新的 2048×1024 无缝程序化云纹理（`game/assets/sky/night_clouds.png`），重构为 4 层射线平面云叠加 + 连续高空薄雾；删除了旧版月亮周围强制留空与天顶淡出，因此屏幕中央和天顶不再出现人为空洞。每层云按不同尺度/高度/风向漂移，厚度大的云体内部更暗，近月侧叠加银蓝色边缘光。
+- **随机月光遮挡**：云场与月光共用同一层采样。每帧在月亮方向计算云层可见度，`state.sun` 的强度按 `0.30 + 0.70 × 可见度` 调制（基准 0.98）；`getSkyInfo()` 暴露 `cloudLayers`、`moonTransmission` 与 `moonLightIntensity`。10 分钟扫描中月光透过率约 0.20–0.94，月光直射约 0.43–0.94 随云层变化。
+- **宝箱掉率**：`loot_tables.json` 改为 `rollMode: "weighted_pick"`，每次开箱只从有效槽位抽 1 件；默认表白眼与复活甲各 `chance=50`（各 50%）。槽位 3–4 继续预留；7 个宝箱全部使用默认表。
+- **第三人称镜头修复**：玩家在补给舱/掉落舱（碰撞标签 `loot:`）旁旋转视角时，镜头收线会把舱体当成遮挡物，把相机压到最近 1.05 m 特写。现在 `collidesAt` 支持 `ignoreSmallProps`，镜头检查会忽略 `loot:`、`chest:` 与 `debris:` 等小型道具碰撞，墙体、关闭门、房间/地标与断墙仍正常阻挡。新增 `getCameraInfo()` 调试接口与 `camera_zoom_qa.mjs`：补给舱旁 360° 每 20° 均保持 5.2 m 镜头距离，结构阻挡仍在 4.33 m 处生效。
+- **回归与 QA 适配**：`monster_qa.mjs` 校验了 50/50 数据、单箱只出 1 件，并在当次未抽到复活甲时用调试接口补齐以继续测试复活甲分支；`chest_access_cdp_qa.mjs` 记录 7 个宝箱每箱恰好 1 件并计入白眼/复活甲两种累计数量。新增 `sky_cloud_qa.mjs`；日志与截图见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
+
+## 2026-12-22 怪物系统升级（历史）
 
 - **怪物系统**：对局中加入 3 台“示警机器人”（`game/data/monsters.json`，当前临时使用示例机器人 RobotExpressive 模型），分别沿西南廊、东廊与南廊固定路线巡逻。每台机器人拥有 14 m / 70° 的朝向扇形视野，按视线射线裁切到墙体、关闭的门与大型障碍；当前把视野直接画在地面（常态琥珀色、追击红色），后续可用调试接口隐藏。
 - **状态机**：玩家进入视野 → 锁定音效并开始循环追击音乐、切换 Running 追击动作；玩家离开扇形/被遮挡/进入隐匿/被水泡困住 → 立刻退出追击并停止音乐；贴近后播放捕获挥击，命中时触发捕获事件（无复活甲即失败）。视野丢失后会沿追击足迹返回巡逻路线。
 - **音频**：新增 `game/play/audio.js`，Web Audio API 播放 5 个由 `tools/qa-tools/generate_audio_assets.py` 程序化合成的 WAV：锁定音效、约 15 秒追击循环、水泡施放、水泡命中/困住、复活甲触发。暂停/打开背包会挂起音频，继续时恢复。
 - **达妮娅水泡**：`F` 技能替换为向前发射特殊水泡——保留浅弧 Cubic Bézier 轨迹，带多层透明泡体与光晕；命中怪物会把它套入大水泡并浮空困住 2 秒（重量 1 级，最轻）。重量更高的未来怪物会通过 `weightTrapFactor` 缩短禁锢时间。被困期间停止追猎/攻击/视野；结束落地后若玩家仍在视野中可重新索敌。
-- **复活甲**：新增宝箱被动道具（`revive_armor`，图标/数据位于 `items.json` / `loot_tables.json`）。携带时第一次致命捕获改为存活、自动消耗 1 件并进入 5 秒隐匿；隐匿期间怪物无法主动锁定，使用渐隐水泡护罩与 HUD 倒计时表示。当前白眼与复活甲均 100% 掉落、每箱各 1 件（演示阶段保底，可调）。数据与接口还预留了多人模式“瞄准倒地队友尸体 → 仅复活、不附带隐匿”的 `teammateRevive` 字段与 `reviveDownedPlayer()` 调用；本单机版没有其他玩家，对局中不会触发这条分支。
+- **复活甲**：新增宝箱被动道具（`revive_armor`，图标/数据位于 `items.json` / `loot_tables.json`）。携带时第一次致命捕获改为存活、自动消耗 1 件并进入 5 秒隐匿；隐匿期间怪物无法主动锁定，使用渐隐水泡护罩与 HUD 倒计时表示。当前掉率为每箱只抽 1 件、白眼/复活甲各 50%（旧版 100% 保底已在后续更新中调整）。数据与接口还预留了多人模式“瞄准倒地队友尸体 → 仅复活、不附带隐匿”的 `teammateRevive` 字段与 `reviveDownedPlayer()` 调用；本单机版没有其他玩家，对局中不会触发这条分支。
 - **怪物档案**：开始界面新增“怪物档案”入口，`game/monsters/` 读取怪物数据，提供 3D 模型预览、可切换的常态/巡行/追击/捕获动作、能力特性、视野示意图、重量/水泡禁锢数据与应对建议；只登记了 1 种临时怪物，后续可在 JSON 中追加。
 - **QA 与调试**：`node tools/qa-tools/monster_qa.mjs`，日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。当前结果为 **FINAL_ISSUES []**。为让旧的 `?qa` 回归测试稳定，`?qa` 默认停用怪物；怪物专项使用 `?qa&monsters=1`。可用 `window.__ashen.getMonsterInfo()`、`setMonsterVisionVisible(bool)`、`setMonstersEnabled(bool)`、`debugPlaceMonster(...)`、`getAudioInfo()` 与 `getStealthInfo()` 检查/调试。
 - **回归**：game_cdp_qa / night_xray_qa / tower_qa / new_characters_qa / sprint_mode_qa / characters_cdp_qa / map_visual_qa 全部通过。
@@ -30,7 +41,7 @@
 - **真实门禁**：钟楼院、匠坊院、淬火井院、堆场院、熔炉院侧翼（e_plaza）以及两间军械室的原开放通道被封成石墙，只保留可交互门/铁闸门；共新增 21 段运行时石墙（含军械室 8 段）。原 S01–S05 五扇只提供环路的“捷径闸门”改为**常开通道**（不能关/不计分/不挡路）。现在只有控制真实区域的 9 扇室内门与 4 座撤离门可交互；`door_gate_check.mjs` 验证关闭各门组时其内容不可达、打开后可达。
 - **宝箱交互**：修复 E 交互逻辑：准星对准时 E 优先作用于该宝箱/门；没有对准目标但靠近时，准星下方显示“附近 · E 开启宝箱”并可通过 E/点击开启。7 个宝箱逐一通过靠近 + E 测试（含高台宝箱、普通院落、两间军械室宝箱）。
 - **宝箱建模与开箱表现**：宝箱完全重做为地城奇幻风格：圆拱形木盖、木纹贴图、五道金色箍带与铆钉、盾形锁盘、青色宝石锁芯、侧环提手、金属包角与爪足；使用合并几何降低 draw call。开箱时箱盖以缓动打开约 110°，箱底出现金色地光、八束光柱、34 个金色粒子与逐渐衰减的点光；开盖后保留箱内微光。屏幕上方弹出 TREASURE FOUND 提示，显示道具图标、名称与数量。
-- **战利品数据表**：详见 [战利品与道具数据说明](../docs/game/LOOT_DATA_GUIDE.md)；新增 `game/data/items.json`（道具定义/堆叠上限/使用效果）与 `game/data/loot_tables.json`（宝箱→表映射、槽位、概率、数量范围、预留槽位）。当前白眼与复活甲均为 `chance=100`、每箱各 1 个；槽位 3–4 预留给后续宝箱道具；7 个宝箱全部显式映射到默认表。物品与概率字段可从“后台”数据直接扩展，无需改 `play.js`。
+- **战利品数据表**：详见 [战利品与道具数据说明](../docs/game/LOOT_DATA_GUIDE.md)；新增 `game/data/items.json`（道具定义/堆叠上限/使用效果）与 `game/data/loot_tables.json`（宝箱→表映射、槽位、概率、数量范围、预留槽位）。当前 `rollMode="weighted_pick"`，每次开箱只抽 1 件，白眼与复活甲各 `chance=50`（各 50%）；槽位 3–4 预留给后续宝箱道具；7 个宝箱全部显式映射到默认表。物品与概率字段可从“后台”数据直接扩展，无需改 `play.js`。
 - **数量无上限**：移除 99 堆叠上限；同类道具无限合并，测试中 401/2001 个白眼都保持单格堆叠。背包 3×4 格与“快捷栏满（4 种道具）自动入包”逻辑保留。
 - **测试结论**：完整游戏 QA `FINAL_ISSUES []`；7/7 宝箱通过靠近+E；3 枚核心可拾取；门组门禁检查全部为 true；60 个固定火炬挂点全部通过墙面/法线/非门洞/非运行时封墙检查，所有主要区域至少 1 盏。日志与结果见下文“自动 QA”。
 
@@ -41,7 +52,7 @@
 - **窗口/全屏**：开始界面设置和局内“画面”页都提供**窗口化 / 全屏**选项，默认窗口化；桌面启动脚本不再传入 `--start-maximized`。全屏通过浏览器 Fullscreen API 请求。
 - **准星提示**：视角中心对准可交互门、核心、宝箱时，在准星下方显示按键提示（如“E · 开启宝箱”），达妮娅显示 `F` 技能提示；第三人称同样显示准星。
 - **动作**：Dania v4.1 重烘 Run（更大步幅、抬膝、摆臂）与 StaffAttack（蓄势—挥杖—收势）；示例机器人不新增武器或技能动作。
-- **夜间照明**：FogExp2 夜色、降低环境光、角色短程点光；现在由 60 盏固定壁挂火炬和就近 12 盏点光池提供局部照明，离角色和光源越远越暗。
+- **夜间照明**：FogExp2 夜色、较低环境光；**不再有跟随角色的随身点光 / 自发光**，由 60 盏固定壁挂火炬和就近 12 盏点光池提供局部照明，离开光源越远越暗；月光直射会随云层遮挡变化。
 - **宝箱与实体**：宝箱 5 → **7**，新增西北/东南封闭军械室宝箱。`game/play/sealedRooms.js` 定义区域封闭边，`setupSealedArmories()` 在运行时注入 21 段石墙并封闭对应墙体网格，**仅保留交互门作为入口**；同时把封闭军械室内的军械柜碰撞改为真实柜体尺寸、并重新摆放宝箱，门到宝箱路径可达。共 100 个实体碰撞项（93 个静态 + 7 个宝箱）。
 - **白眼**：从宝箱获得；选中后按 `R` 消耗 1 个，30 秒内透视所有未收集核心、全部房门、关键建筑（9 个）和四座撤离门；HUD 倒计时，到期自动关闭。
 - **快捷栏与背包**：4 格快捷栏 + **3×4 背包**；同类道具自动堆叠，**堆叠数量无上限**；快捷栏 4 个道具格都占用后，新道具自动进入背包；点击背包格移入当前快捷栏。
@@ -56,8 +67,8 @@
 - **实体碰撞**：`setupStaticColliders()` 生成 93 个静态碰撞体（4 个房间地标、5 个中央地标、75 个物资/补给点、3 段断墙、6 处碎石），加上 7 个宝箱共 **100 个实体碰撞项**；墙体、关闭门与高台另有专用碰撞。镜头与玩家移动都使用这些碰撞（镜头带高度过滤），已通过 Muster Yard 地标阻挡与全路径可达性测试。
 - **高处与楼梯**：Muster Yard 新建 3.2m 石台（顶高 2.2m）、11 级台阶/坡道（视觉为阶砖，移动由连续地面高度函数驱动）、护栏与火盆。高台宝箱在顶部；玩家必须沿楼梯登台才能打开（地面高度逻辑会阻止穿进台体或从边缘掉落）。
 - **距离 HUD**：左上目标卡改为“下一枚余烬核心 / 撤离门 · 直线 xx m”，不再显示方向箭头和罗盘。
-- **宝箱与道具**：7 个可交互宝箱（含高台与两个带铁闸门的封闭军械室），当前 **100% 概率掉落白眼 ×1 与复活甲 ×1**；宝箱数据见 `game/data/loot_tables.json`。快捷栏/背包、无限堆叠与白眼效果见上一节；左下武器框在达妮娅时为烬光法杖，示例机器人时隐藏。
-- **环境**：运行时程序化的不规则 Voronoi 石材贴图；1152 片曲面藤蔓叶片 + 藤茎；60 盏固定壁挂火炬（视觉火焰/光晕/体积光锥；12 盏就近点光源池；无碰撞/不可拾取）和高台火盆。夜景下角色短程灯光、火炬局部光与距离雾衰减共同决定能见度。**全部环境细节在浏览器内生成，不修改源 GLB。**
+- **宝箱与道具**：7 个可交互宝箱（含高台与两个带铁闸门的封闭军械室），当前每箱只抽 1 件，**白眼与复活甲各 50%**；宝箱数据见 `game/data/loot_tables.json`。快捷栏/背包、无限堆叠与白眼效果见上一节；左下武器框在达妮娅时为烬光法杖，示例机器人时隐藏。
+- **环境**：运行时程序化的不规则 Voronoi 石材贴图；1152 片曲面藤蔓叶片 + 藤茎；60 盏固定壁挂火炬（视觉火焰/光晕/体积光锥；12 盏就近点光源池；无碰撞/不可拾取）和高台火盆。夜景下月光（可被云层遮挡）、火炬局部光、环境光与距离雾衰减共同决定能见度。**全部环境细节在浏览器内生成，不修改源 GLB。**
 - **开始界面**：左侧标题 + 五键菜单：开始游戏 / 角色预览 / 怪物档案 / 设置 / 开发者说明。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
 - **角色预览**：`game/characters/`。单击头像切换、双击进入角色界面；左键涂抹、右键旋转、滚轮缩放；编辑界面右下**保存**、底部**恢复原预设**与返回；列表右下**选择确定**。保存至 IndexedDB 并替换旧预设，未保存退出会还原；列表、缩略图与 3D 预览优先加载保存涂装。Dania 用真实 UV，RobotExpressive 生成球面 UV；都不会写回 GLB。
 - **角色 v4.1 HQ 精修与分区涂装**：Dania 拆成 **头发 / 面部五官 / 身体 / 衣服 / 法杖** 5 个独立 mesh（140,002 tris，双面材质）；预览按圆心命中部件隔离，外圈不串色；橡皮擦、撤回/恢复（掉头箭头，Ctrl+Z/Ctrl+Y）、圆形笔刷预览（6–120 px）保留。v4.1 更新 Run/StaffAttack 与预设保存；详见 [v4 角色 README](../../tools/dania-tripo/README_v4.md)、[模型 v4 QA](../../docs/dania-tripo/QA_REPORT_v4_Refine.md) 与 [v4.1 动画 QA](../../docs/dania-tripo/QA_REPORT_v4_1_Animation.md)。
@@ -95,20 +106,22 @@
 
 ## 自动 QA
 
+- 第三人称镜头 QA：`node tools/qa-tools/camera_zoom_qa.mjs`（日志 `docs/game/camera_zoom_qa_log.txt`，截图 `camera_zoom_qa_01_after.png`；修复前复现截图 `camera_zoom_qa_before.png`）——验证补给舱旁不再被拉近，结构遮挡仍然保留。
+- 夜空云雾与角色灯光 QA：`node tools/qa-tools/sky_cloud_qa.mjs`（日志 `docs/game/sky_cloud_qa_log.txt`，截图 `sky_cloud_qa_*.png`）——扫描 10 分钟夜空并校验 `cloudLayers=4`、云纹理/CPU 采样可用、月光透过率与月光直射同步变化，同时检查角色随身点光为 `null`；**CHECKS 0 failed / ISSUES []**。见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
 - 网页游戏：`node tools/qa-tools/game_cdp_qa.mjs`（Edge CDP，QA 模式 `?qa` 跳过指针锁定以测试旧交互；`?qa` 默认停用怪物，因此旧回归不受怪物影响）。日志：`docs/game/game_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_WebGame_v1.md`。覆盖加载、门碰撞/E、核心、撤离、暂停四个页签、法术、真实鼠标拾取、分数、倒计时失败、重试、Z 视角、7 个宝箱、3×4 背包、无限堆叠、白眼/30 秒透视、附近 E 提示、第一人称 360°、门封区域、固定 60 火炬与灯光参数、角色档案；**0 console errors/warnings、`FINAL_ISSUES []`**。
-- 宝箱交互 QA：`node tools/qa-tools/chest_access_cdp_qa.mjs`（日志 `docs/game/chest_access_cdp_qa_log.txt`）——打开全部真实房间门后，7/7 宝箱均通过靠近 + 瞄准 + E 打开并掉落白眼，最终白眼 ×7 在同一快捷栏格。
-- 宝箱模型/战利品数据 QA：`node tools/qa-tools/chest_deep_qa.mjs`（日志 `docs/game/chest_deep_qa_log.txt`）——白眼数据读取、100% 概率、预留 3 个槽位、开箱弹窗与无限堆叠验证；`game_cdp_qa.mjs` 亦包含附近提示、开箱弹窗、7 宝箱与 60 火炬。
+- 宝箱交互 QA：`node tools/qa-tools/chest_access_cdp_qa.mjs`（日志 `docs/game/chest_access_cdp_qa_log.txt`）——打开全部真实房间门后，7/7 宝箱均通过靠近 + 瞄准 + E 打开；记录每箱恰好掉落 1 件且为白眼/复活甲之一，并汇总两种道具的累计数量。
+- 宝箱模型/战利品数据 QA：`node tools/qa-tools/chest_deep_qa.mjs`（日志 `docs/game/chest_deep_qa_log.txt`）——战利品表读取（数值模式/权重）、预留槽位、开箱弹窗与无限堆叠验证；`monster_qa.mjs` 另校验 50/50 数据与单箱只出 1 件；`game_cdp_qa.mjs` 亦包含附近提示、开箱弹窗、7 宝箱与 60 火炬。
 - 封闭军械室门禁 QA：`node tools/qa-tools/sealed_room_access_check.mjs`（结果 `docs/game/sealed_room_access_check.json`）——全部 4 个性能项均为 true：仅闸门边保留为边界开口、闸门关闭时两箱不可达、打开后可达、其它宝箱始终可达。
 - 地图门禁 QA：`node tools/qa-tools/door_gate_check.mjs`（结果 `docs/game/door_gate_check.json`）——9 扇室内交互门按 6 个区域分组，关闭任一门组其核心/宝箱/侧翼不可达、打开后可达，且没有未分组的可交互室内门；S01–S05 常开通道验证通过。
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
 - 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始四键、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
-- 怪物系统：`node tools/qa-tools/monster_qa.mjs`（日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)）：3 台机器人加载、朝向扇形检测/墙遮挡、进入视野触发锁定音效与追击音乐、脱离视野停止追击/音乐、达妮娅水泡浮空困住 2 秒并停止追击、自然捕获触发复活甲免死与 5 秒隐匿、隐匿后重新索敌、无复活甲捕获失败、宝箱掉落复活甲、怪物档案 3D 与动作预览；**FINAL_ISSUES []**。怪物 QA 日志截图为 `monster_qa_*.png`。
+- 怪物系统：`node tools/qa-tools/monster_qa.mjs`（日志 `docs/game/monster_qa_log.txt`，报告 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)）：3 台机器人加载、朝向扇形检测/墙遮挡、进入视野触发锁定音效与追击音乐、脱离视野停止追击/音乐、达妮娅水泡浮空困住 2 秒并停止追击、自然捕获触发复活甲免死与 5 秒隐匿、隐匿后重新索敌、无复活甲捕获失败、宝箱 50/50 单件掉落（未抽到时由 QA 调试补齐复活甲以继续分支测试）、怪物档案 3D 与动作预览；**FINAL_ISSUES []**。怪物 QA 日志截图为 `monster_qa_*.png`。
 - 测试截图：`docs/game/game_qa_*.png`（含 `game_qa_11_backpack.png`、`game_qa_15_whiteeye.png`、`game_qa_16_aim_prompt.png`、`game_qa_17_sealed_armory.png`、`game_qa_18_chest_closed.png`、`game_qa_19_chest_open.png`）、`docs/game/map_qa_01_spawn.png`、`map_qa_02_core2.png`、`map_qa_03_torch.png`、`map_qa_04_chest_closed.png`、`map_qa_05_chest_open.png`、`docs/game/chest_qa_*.png`、`docs/game/characters_qa_*.png`、`docs/game/controls_headed_qa_*.png`；模型对比：[DaniaTripo_v4_before_after_head.jpg](../docs/dania-tripo/DaniaTripo_v4_before_after_head.jpg)；动作对比：[v41_run_side_sheet.jpg](../docs/dania-tripo/v4_1_refine/renders/v41_run_side_sheet.jpg)。
 
 ## 已知限制
 
-- 当前音频只包含怪物锁定/追击、水泡和复活甲相关提示音与音乐，尚未加入全局音量/静音设置、环境音与角色语音；宝箱当前只产出白眼与复活甲（演示阶段 100%/每箱 1 件），`loot_tables.json` 的槽位 3–4 用于后续道具。
+- 当前音频只包含怪物锁定/追击、水泡和复活甲相关提示音与音乐，尚未加入全局音量/静音设置、环境音与角色语音；宝箱当前只产出白眼与复活甲（每箱二选一，各 50%），`loot_tables.json` 的槽位 3–4 用于后续道具。
 - 当前只有“示警机器人”一种临时怪物（同一示例机器人模型的 3 个实例）；没有联机，复活甲对“其他玩家的尸体仅复活”的分支只完成了数据与接口预留，正常单机对局不会触发。
 - 怪物目前是固定路线巡逻 + 直接追击（视野保持才追），不使用 A* 寻路；丢失目标后沿足迹返回。若未来加入绕弯追击/多楼层怪物需要扩展寻路与竖直感知。
 - 地图扩域通过运行时缩放完成，门洞和地标同步放大；源 `DaniaMaze_v2.glb` / `maze_layout_v2.json` 未改。专属 `/maze/` 预览仍是 v2 原比例。
