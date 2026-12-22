@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { setupEnvironment, updateEnvironment } from './environment.js';
+import { SEALED_ARMORY_ROOMS } from './sealedRooms.js';
 import { loadCharacterPreset, getSelectedCharacter, characterOverlayKey } from '../characters/presetStore.js';
 
 /* 灰幕回廊 · 余烬试炼
@@ -89,8 +90,8 @@ const CHEST_DEFS = [
   { id: 'chest_quench', name: '淬火井院宝箱', zone: 'quench_court', pos_m: [76.4, 58.8] },
   { id: 'chest_muster', name: '堆场院宝箱', zone: 'muster_yard', pos_m: [71.0, 18.0] },
   { id: 'chest_high', name: '高台宝箱', zone: 'muster_yard', pos_m: [68.6, 18.45], elevated: true },
-  { id: 'chest_armory_nw', name: '西北军械室宝箱', zone: 'nw_t2', pos_m: [31.4, 70.2] },
-  { id: 'chest_armory_se', name: '东南军械室宝箱', zone: 'se_t2', pos_m: [64.3, 19.3] },
+  { id: 'chest_armory_nw', name: '西北封闭军械室宝箱', zone: 'nw_t2', pos_m: [30.0, 71.2] },
+  { id: 'chest_armory_se', name: '东南封闭军械室宝箱', zone: 'se_t2', pos_m: [63.0, 20.8] },
 ];
 const PLATFORM_CONFIG = {
   center_m: [68.6, 18.45],
@@ -571,11 +572,16 @@ function setupStaticColliders() {
   const lootRadius = { supply_crate: 0.42, drop_pod: 0.68, ring_cache: 0.4, armory_locker: 0.62, plaza_cache: 0.48, hive_relic: 0.42, vault_seal_south: 0.62, vault_seal_north: 0.62, dead_end_cache: 0.42 };
   for (const point of (layout.loot && layout.loot.points) || []) {
     if (!point.pos_m) continue;
+    const sealedVault = SEALED_ARMORY_ROOMS.some((room) => room.zone === point.zone);
+    // The original loot radii were deliberately generous. Inside the newly door-sealed vaults
+    // they would fuse the three lockers into a solid wall and block the door-to-chest path;
+    // use the real bank footprint there (0.36 layout m = 0.72 world m radius).
+    const lootRadiusM = point.kind === 'armory_locker' && sealedVault ? 0.36 : (lootRadius[point.kind] || 0.4);
     solids.push({
       type: 'circle',
       x: point.pos_m[0] * MAZE_SCALE_XZ,
       z: -point.pos_m[1] * MAZE_SCALE_XZ,
-      r: (lootRadius[point.kind] || 0.4) * MAZE_SCALE_XZ,
+      r: lootRadiusM * MAZE_SCALE_XZ,
       yMin: 0,
       yMax: 2.2,
       tag: 'loot:' + point.id,
@@ -608,6 +614,60 @@ function setupStaticColliders() {
   console.info('[ashen] solid colliders', solids.length, '(buildings, landmarks, crate props, ruins)');
 }
 
+
+function setupSealedArmories() {
+  if (!state.layout || state.sealedRoomGroup) return state.sealedRoomGroup;
+  const walls = state.layout.walls;
+  // The maze GLB was authored with open service thresholds. Close every threshold around
+  // the two armories except the armory shutter edge so the rooms become true door-only vaults.
+  let wallSource = null;
+  state.mazeScene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (!mat || !mat.map) continue;
+      const name = mat.name || '';
+      if (name.includes('random_stone') && name.includes('Wall')) { wallSource = mat; break; }
+    }
+  });
+  const material = wallSource ? wallSource.clone() : new THREE.MeshStandardMaterial({ color: 0x5c554a, roughness: 0.92, metalness: 0.03 });
+  material.name = 'MAT_SealedArmoryStone';
+  material.side = THREE.DoubleSide;
+  const group = new THREE.Group();
+  group.name = 'SealedArmoryWalls';
+  const wallHeight = 3.6 * MAZE_SCALE_Y;
+  const thickness = 0.5 * MAZE_SCALE_XZ;
+  const meshes = [];
+  for (const room of SEALED_ARMORY_ROOMS) {
+    for (const edge of room.sealEdges) {
+      const [type, ix, iy] = edge;
+      const vertical = type === 'v';
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(vertical ? thickness : CELL_M, wallHeight, vertical ? CELL_M : thickness),
+        material
+      );
+      if (vertical) mesh.position.set(ix * CELL_M, wallHeight * 0.5, -(iy + 0.5) * CELL_M);
+      else mesh.position.set((ix + 0.5) * CELL_M, wallHeight * 0.5, -iy * CELL_M);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.name = 'SealWall_' + room.zone + '_' + edge.join('_');
+      mesh.userData.sealedWall = true;
+      mesh.userData.sealedRoomZone = room.zone;
+      group.add(mesh);
+      meshes.push(mesh);
+      const row = walls[type];
+      if (row && row[ix]) row[ix][iy] = 1;
+    }
+  }
+  state.scene.add(group);
+  state.sealedRoomGroup = group;
+  state.sealedWallMeshes = meshes;
+  // setupPicking() ran earlier; add the new stone panels so center-aimed picking cannot
+  // see through them to armory doors or chests.
+  if (Array.isArray(state.pickables)) state.pickables.push(...meshes);
+  console.info('[ashen] sealed armory walls', meshes.length, 'segments', SEALED_ARMORY_ROOMS.map((room) => room.zone).join(', '));
+  return group;
+}
 
 function doorEdgeBlockDistance(bx, by, edge) {
   if (!edge || edge[0] === 'boundary') return Infinity;
@@ -2896,6 +2956,7 @@ async function init() {
   setupPicking();
   createAshParticles();
   state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M });
+  setupSealedArmories();
   setupXrayMarkers();
   positionSun(true);
   state.lastTime = performance.now();
@@ -3037,6 +3098,28 @@ async function init() {
     getStats() {
       const info = state.renderer.info.render;
       return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
+    },
+    getSealedRooms() {
+      return SEALED_ARMORY_ROOMS.map((room) => {
+        const zone = (state.layout.zones || []).find((z) => z.id === room.zone);
+        const door = state.doors.get(room.doorId);
+        const chest = state.chestById.get(room.chestId);
+        return {
+          zone: room.zone, name: room.nameZh, doorId: room.doorId, chestId: room.chestId,
+          sealEdges: room.sealEdges.map((edge) => edge.join(':')),
+          boundsM: room.boundsM,
+          doorEdge: door && door.rec.edge ? door.rec.edge.join(':') : null,
+          doorOpen: !!(door && door.open),
+          chestPos: chest && chest.def ? chest.def.pos_m : null,
+          visualWalls: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0,
+          zoneCenter: zone && zone.center_m ? zone.center_m : null,
+        };
+      });
+    },
+    canStandAtBlender(x, y) {
+      const gx = x * MAZE_SCALE_XZ, gz = -y * MAZE_SCALE_XZ;
+      const gy = groundHeightAt(gx, gz);
+      return !collidesAt(gx, gz, PLAYER_RADIUS, gy);
     },
     getTarget() { return nextObjectiveTarget(); },
   };
