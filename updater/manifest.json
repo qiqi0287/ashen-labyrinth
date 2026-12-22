@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T14:53:43.411Z",
-  "label": "v1.7",
+  "generatedAt": "2026-12-22T15:36:53.116Z",
+  "label": "",
   "managed": [
     "game/",
     "tools/",
@@ -10,12 +10,9 @@
   ],
   "deleteScopes": [
     "game/",
-    "vendor/",
     "updater/"
   ],
-  "strictDeleteScopes": [
-    "tools/"
-  ],
+  "strictDeleteScopes": [],
   "ignore": [
     "*.log",
     "*.tmp",
@@ -25,7 +22,8 @@
     "__pycache__",
     "Thumbs.db",
     "desktop.ini",
-    "updater/manifest.json"
+    "updater/manifest.json",
+    "*.md"
   ],
   "files": [
     {
@@ -82,11 +80,6 @@
       "path": "game/assets/models/characters/ram.glb",
       "size": 24663988,
       "sha256": "cabe8e8dc7df417b94d98977cf32e2c1aa303ec98a11e3a37964aacefde98453"
-    },
-    {
-      "path": "game/assets/models/RobotExpressive-README.md",
-      "size": 452,
-      "sha256": "54084b6e0450afd37e93798314eaeba180a4419a461f12000838f13a2810f757"
     },
     {
       "path": "game/assets/models/RobotExpressive.glb",
@@ -229,11 +222,6 @@
       "sha256": "94c0847fbb959bf1d211184579ff54ab5dd42bd9794dd6e910390c9b400631dd"
     },
     {
-      "path": "game/README.md",
-      "size": 34170,
-      "sha256": "8d34c24d818c847ca874e1631e143246141d4f015f3d3880cb523428bd42a5eb"
-    },
-    {
       "path": "game/start_icon_256.png",
       "size": 38524,
       "sha256": "03e57b55cf3de9c355360c8918c36758dbb8605316da9badc5ef073dc8f83ede"
@@ -267,11 +255,6 @@
       "path": "tools/character-base/AshenCharacterBase_v1.glb",
       "size": 391236,
       "sha256": "b004a40be8f7cf5098df220e91c0e59db10e6d682728d86a60348a5dad9e4117"
-    },
-    {
-      "path": "tools/character-base/README.md",
-      "size": 2850,
-      "sha256": "07d151abf44ed35e155811d05555d7adf13b84efe7caf2143e6742a79d6de478"
     },
     {
       "path": "tools/dania-maze/DaniaMaze_v2.glb",
@@ -364,6 +347,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 186981232,
-  "fileCount": 67
+  "totalBytes": 186943760,
+  "fileCount": 64
 }
