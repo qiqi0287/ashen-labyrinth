@@ -1,0 +1,59 @@
+{
+  "_comment": "宝箱战利品配置。每个宝箱按 chests 映射到 tables 中的一张表；每个有 item 的 slot 独立按 chance（百分比）掷骰。当前只有白眼，概率 100%；slot 2–4 预留给后续宝箱道具。数量无上限由 items.json 的 stackLimit:null 和背包逻辑保证。",
+  "version": 1,
+  "updated": "2026-12-22",
+  "chanceUnit": "percent",
+  "rollMode": "independent_slots",
+  "tables": {
+    "chest_default": {
+      "name": "标准宝箱",
+      "slots": [
+        {
+          "slot": 1,
+          "item": "white_eye",
+          "chance": 100,
+          "min": 1,
+          "max": 1,
+          "guaranteed": true
+        },
+        {
+          "slot": 2,
+          "item": null,
+          "chance": 0,
+          "min": 0,
+          "max": 0,
+          "reserved": true,
+          "note": "预留：后续宝箱道具"
+        },
+        {
+          "slot": 3,
+          "item": null,
+          "chance": 0,
+          "min": 0,
+          "max": 0,
+          "reserved": true,
+          "note": "预留：后续宝箱道具"
+        },
+        {
+          "slot": 4,
+          "item": null,
+          "chance": 0,
+          "min": 0,
+          "max": 0,
+          "reserved": true,
+          "note": "预留：后续宝箱道具"
+        }
+      ]
+    }
+  },
+  "chests": {
+    "default": "chest_default",
+    "chest_bell": "chest_default",
+    "chest_workshop": "chest_default",
+    "chest_quench": "chest_default",
+    "chest_muster": "chest_default",
+    "chest_high": "chest_default",
+    "chest_armory_nw": "chest_default",
+    "chest_armory_se": "chest_default"
+  }
+}

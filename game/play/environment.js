@@ -3,6 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const TORCH_LIGHT_POOL = 12;
+const TORCH_BASE_INTENSITY = 20.0;
+const TORCH_LIGHT_DISTANCE = 18.0;
+const TORCH_LIGHT_DECAY = 1.8;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -508,10 +512,7 @@ function buildTorchFactory(renderer) {
     cone.renderOrder = 1;
     group.add(cone);
 
-    const light = new THREE.PointLight(0xffb35c, 14.0, 16, 1.8);
-    light.position.set(0, 3.16, 0.42);
-    group.add(light);
-    return { group, flame, halo, flameMat, haloMat, light, baseIntensity: 14.0, phase: Math.random() * 6.283, cone };
+    return { group, flame, halo, flameMat, haloMat, baseIntensity: TORCH_BASE_INTENSITY, phase: Math.random() * 6.283, cone };
   };
 }
 
@@ -526,6 +527,9 @@ function addTorches(anchors, scene, renderer, rng) {
     torch.group.position.addScaledVector(anchor.normal, 0.005);
     torch.group.position.y = 0;
     torch.phase = rng() * 8.0;
+    torch.lightPosition = new THREE.Vector3(0, 3.16, 0.42).applyQuaternion(torch.group.quaternion).add(torch.group.position);
+    torch.anchorKey = anchor.key || null;
+    torch.zone = anchor.zone || null;
     scene.add(torch.group);
     torches.push(torch);
   }
@@ -535,7 +539,7 @@ function addTorches(anchors, scene, renderer, rng) {
 /* ------------------------------------------------------------------ */
 /* Public API                                                         */
 /* ------------------------------------------------------------------ */
-export function setupEnvironment({ scene, layout, mazeScene, renderer, cellM }) {
+export function setupEnvironment({ scene, layout, mazeScene, renderer, cellM, torchPlacements }) {
   const rng = mulberry32(20261221);
   const env = { wallTextures: null, ivy: null, torches: [], time: 0 };
   env.wallTextures = applyIrregularWallTextures(mazeScene, renderer);
@@ -544,33 +548,79 @@ export function setupEnvironment({ scene, layout, mazeScene, renderer, cellM }) 
   const torchAnchors = [];
   for (const group of groups) {
     const list = group.candidates.slice();
-    // deterministic shuffle
+    // deterministic shuffle (ivy keeps its original seeded placement)
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
-    const isDrop = group.type === 'drop_court';
-    const ivyCount = Math.min(isDrop ? 2 : 2, list.length);
+    const ivyCount = Math.min(2, list.length);
     for (let i = 0; i < ivyCount; i++) ivyAnchors.push(list[i]);
-    const torchStart = ivyCount;
-    const torchCount = isDrop ? Math.min(2, Math.max(0, list.length - torchStart)) : Math.min(1, Math.max(0, list.length - torchStart));
-    for (let i = 0; i < torchCount; i++) torchAnchors.push(list[torchStart + i]);
   }
   env.ivy = addIvy(ivyAnchors, scene, rng);
+
+  // Fixed, table-driven wall torches. Each entry was generated on a real wall face whose
+  // normal points into reachable space (see tools/dania-maze/scripts/generate_torch_placements_v2.mjs).
+  const wallT = 0.5 * (cellM / 3);
+  for (const placement of (torchPlacements || [])) {
+    if (!placement || !Array.isArray(placement.edge)) continue;
+    const [kind, ix, iy] = placement.edge;
+    const n = Array.isArray(placement.normal) ? placement.normal : [0, -1];
+    const normal = new THREE.Vector3(Number(n[0]) || 0, 0, Number(n[1]) || 0);
+    if (normal.lengthSq() < 0.5) continue;
+    normal.normalize();
+    const center = kind === 'v'
+      ? new THREE.Vector3(ix * cellM, 0, -(iy + 0.5) * cellM)
+      : new THREE.Vector3((ix + 0.5) * cellM, 0, -iy * cellM);
+    const tangent = new THREE.Vector3().crossVectors(UP, normal).normalize();
+    const surface = center.clone().addScaledVector(normal, wallT * 0.5 + 0.035);
+    torchAnchors.push({ key: placement.id, center, surface, normal, tangent, zone: placement.zone || null });
+  }
   env.torches = addTorches(torchAnchors, scene, renderer, rng);
-  console.info('[ashen] environment', 'ivy patches', ivyAnchors.length, 'leaves', env.ivy.leaves, 'torches', env.torches.length, 'wall textures', env.wallTextures.replaced.length);
+
+  // A small pool of point lights follows the nearest fixed torches. Only these lights exist
+  // in the scene, so the number of wall torches can be large without multiplying shader cost.
+  env.torchLights = [];
+  const poolCount = Math.min(TORCH_LIGHT_POOL, env.torches.length);
+  for (let i = 0; i < poolCount; i++) {
+    const light = new THREE.PointLight(0xffb35c, 0, TORCH_LIGHT_DISTANCE, TORCH_LIGHT_DECAY);
+    light.position.set(0, 3.16, 0);
+    scene.add(light);
+    env.torchLights.push(light);
+  }
+  env.torchBaseIntensity = TORCH_BASE_INTENSITY;
+  env.torchLightDistance = TORCH_LIGHT_DISTANCE;
+  env.torchLightDecay = TORCH_LIGHT_DECAY;
+  env.torchPlacementCount = torchAnchors.length;
+  env.torches._order = env.torches.map((_, index) => index);
+  console.info('[ashen] environment', 'ivy patches', ivyAnchors.length, 'leaves', env.ivy.leaves, 'torches', env.torches.length, 'torch lights', env.torchLights.length, 'wall textures', env.wallTextures.replaced.length);
   return env;
 }
 
-export function updateEnvironment(env, dt, time) {
+export function updateEnvironment(env, dt, time, focusPosition) {
   if (!env) return;
   env.time = time;
   for (const torch of env.torches) {
     const flicker = 0.92 + Math.sin(time * 7.4 + torch.phase) * 0.05 + Math.sin(time * 12.8 + torch.phase * 1.9) * 0.035;
-    torch.light.intensity = torch.baseIntensity * flicker;
+    torch.currentFlicker = flicker;
     const s = 0.92 + Math.sin(time * 9.1 + torch.phase) * 0.06 + Math.sin(time * 15.7 + torch.phase * 2.3) * 0.035;
     torch.flame.scale.set(0.34 * s, 0.62 * (0.94 + (s - 0.92) * 0.9), 1);
     torch.flameMat.opacity = 0.83 + Math.sin(time * 13.3 + torch.phase) * 0.8 * 0.06;
     torch.haloMat.opacity = 0.42 + Math.sin(time * 5.8 + torch.phase) * 0.08;
+  }
+  if (env.torchLights && env.torchLights.length && env.torches.length) {
+    const fx = focusPosition ? focusPosition.x : 0;
+    const fz = focusPosition ? focusPosition.z : 0;
+    const order = env.torches._order || (env.torches._order = env.torches.map((_, index) => index));
+    order.sort((a, b) => {
+      const x = env.torches[a].lightPosition, y = env.torches[b].lightPosition;
+      return ((x.x - fx) * (x.x - fx) + (x.z - fz) * (x.z - fz)) - ((y.x - fx) * (y.x - fx) + (y.z - fz) * (y.z - fz));
+    });
+    for (let i = 0; i < env.torchLights.length; i++) {
+      const light = env.torchLights[i];
+      const torch = order[i] != null ? env.torches[order[i]] : null;
+      if (!torch) { light.intensity = 0; continue; }
+      light.position.copy(torch.lightPosition);
+      light.intensity = env.torchBaseIntensity * (torch.currentFlicker || 0.95);
+    }
   }
 }

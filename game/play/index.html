@@ -44,7 +44,7 @@
       <div class="hud-card objective-card">
         <p class="eyebrow">灰幕回廊 · 余烬试炼</p>
         <h1 id="objective-title">搜集余烬核心</h1>
-        <p id="objective-detail">在匠坊院与南侧回廊找到 3 枚余烬核心。</p>
+        <p id="objective-detail">在匠坊院与南侧大道找到 3 枚余烬核心。</p>
         <p id="objective-distance" class="objective-distance">直线距离 -- m</p>
         <div class="progress-dots" id="shard-dots" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
@@ -62,6 +62,13 @@
       <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> 余烬法术</span>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="loot-popup" class="loot-popup" role="status" aria-live="assertive" hidden>
+      <div class="loot-popup-card">
+        <p class="loot-popup-kicker">TREASURE FOUND</p>
+        <h2>宝箱开启</h2>
+        <div id="loot-popup-items" class="loot-popup-items"></div>
+      </div>
+    </div>
     <div id="xray-status" class="xray-status" role="status" aria-live="polite" hidden>
       <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>
       <span>白眼 · 透视 <b id="xray-time">30</b>s</span>
@@ -189,10 +196,11 @@
             <p class="guide-lead">在灰幕合拢前找到三枚余烬核心、开启宝箱，并从撤离门离开长廊。</p>
             <ul class="guide-list">
               <li><strong>核心与撤离：</strong>靠近核心自动拾取；集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
-              <li><strong>门与房间：</strong>可交互门会阻挡通行，靠近或对准后按 <kbd>E</kbd> 开关；宝箱藏在带门的房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
+              <li><strong>门与房间：</strong>现在只剩真正控制通行的门可以交互（靠近或对准后按 <kbd>E</kbd> 开关），原先的捷径闸门已改为常开通道；宝箱藏在带门房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
+              <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
               <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透过墙壁看到所有余烬核心、房门、关键建筑与撤离门的光标。</li>
-              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；一格存放一个道具，同类道具堆叠。快捷栏满后新道具自动进入背包，点击右下角行囊图标或按 <kbd>B</kbd> 打开。</li>
-              <li><strong>夜行：</strong>夜色会随离角色距离增加而变暗，墙上的火把会照亮附近区域；记得沿火光辨认道路。</li>
+              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；一格存放一个道具，同类道具无限堆叠。快捷栏放满不同类型后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。</li>
+              <li><strong>夜行：</strong>夜色会随离角色距离增加而变暗，固定挂在墙上的火把会提供局部照明；记得沿火光辨认道路。</li>
             </ul>
           </div>
         </section>

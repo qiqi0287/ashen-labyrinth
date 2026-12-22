@@ -1,0 +1,1163 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-22",
+  "method": "deterministic greedy wall-torch placement (wall mounted, placement sides verified reachable with gates open)",
+  "note": "Positions are fixed in this table; every torch is mounted on an actual maze wall edge (normal points into reachable space).",
+  "count": 60,
+  "coverageSamples": 6710,
+  "coveredSamples": 4427,
+  "coverageRatio": 0.66,
+  "candidateFaces": 1226,
+  "torches": [
+    {
+      "id": "T001",
+      "zone": "w_evac_conn",
+      "edge": [
+        "h",
+        4,
+        15
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        13.5,
+        45
+      ],
+      "testX": 13.5,
+      "testY": 46.5
+    },
+    {
+      "id": "T002",
+      "zone": "s_evac_conn",
+      "edge": [
+        "v",
+        17,
+        4
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        51,
+        13.5
+      ],
+      "testX": 49.5,
+      "testY": 13.5
+    },
+    {
+      "id": "T003",
+      "zone": "n_evac_conn",
+      "edge": [
+        "v",
+        15,
+        27
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        45,
+        82.5
+      ],
+      "testX": 46.5,
+      "testY": 82.5
+    },
+    {
+      "id": "T004",
+      "zone": "hive",
+      "edge": [
+        "v",
+        21,
+        10
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        63,
+        31.5
+      ],
+      "testX": 64.5,
+      "testY": 31.5
+    },
+    {
+      "id": "T005",
+      "zone": "w_avenue",
+      "edge": [
+        "h",
+        11,
+        15
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        34.5,
+        45
+      ],
+      "testX": 34.5,
+      "testY": 46.5
+    },
+    {
+      "id": "T006",
+      "zone": "sw_drop",
+      "edge": [
+        "h",
+        2,
+        1
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        7.5,
+        3
+      ],
+      "testX": 7.5,
+      "testY": 4.5
+    },
+    {
+      "id": "T007",
+      "zone": "e_evac",
+      "edge": [
+        "v",
+        32,
+        15
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        96,
+        46.5
+      ],
+      "testX": 94.5,
+      "testY": 46.5
+    },
+    {
+      "id": "T008",
+      "zone": "se_drop",
+      "edge": [
+        "h",
+        29,
+        1
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        88.5,
+        3
+      ],
+      "testX": 88.5,
+      "testY": 4.5
+    },
+    {
+      "id": "T009",
+      "zone": "nw_drop",
+      "edge": [
+        "v",
+        1,
+        29
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        3,
+        88.5
+      ],
+      "testX": 4.5,
+      "testY": 88.5
+    },
+    {
+      "id": "T010",
+      "zone": "ne_drop",
+      "edge": [
+        "h",
+        27,
+        31
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        82.5,
+        93
+      ],
+      "testX": 82.5,
+      "testY": 91.5
+    },
+    {
+      "id": "T011",
+      "zone": "s_avenue",
+      "edge": [
+        "v",
+        15,
+        10
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        45,
+        31.5
+      ],
+      "testX": 46.5,
+      "testY": 31.5
+    },
+    {
+      "id": "T012",
+      "zone": "n_avenue",
+      "edge": [
+        "v",
+        15,
+        20
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        45,
+        61.5
+      ],
+      "testX": 46.5,
+      "testY": 61.5
+    },
+    {
+      "id": "T013",
+      "zone": "bell_court",
+      "edge": [
+        "v",
+        6,
+        21
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        18,
+        64.5
+      ],
+      "testX": 19.5,
+      "testY": 64.5
+    },
+    {
+      "id": "T014",
+      "zone": "core_court",
+      "edge": [
+        "v",
+        19,
+        14
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        57,
+        43.5
+      ],
+      "testX": 55.5,
+      "testY": 43.5
+    },
+    {
+      "id": "T015",
+      "zone": "e_plaza",
+      "edge": [
+        "v",
+        22,
+        14
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        66,
+        43.5
+      ],
+      "testX": 67.5,
+      "testY": 43.5
+    },
+    {
+      "id": "T016",
+      "zone": "outer_ring",
+      "edge": [
+        "v",
+        0,
+        21
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        0,
+        64.5
+      ],
+      "testX": 1.5,
+      "testY": 64.5
+    },
+    {
+      "id": "T017",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        12,
+        24
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        36,
+        73.5
+      ],
+      "testX": 37.5,
+      "testY": 73.5
+    },
+    {
+      "id": "T018",
+      "zone": "w_evac",
+      "edge": [
+        "v",
+        0,
+        14
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        0,
+        43.5
+      ],
+      "testX": 1.5,
+      "testY": 43.5
+    },
+    {
+      "id": "T019",
+      "zone": "w_plaza",
+      "edge": [
+        "h",
+        7,
+        13
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        22.5,
+        39
+      ],
+      "testX": 22.5,
+      "testY": 40.5
+    },
+    {
+      "id": "T020",
+      "zone": "corridor",
+      "edge": [
+        "h",
+        28,
+        24
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        85.5,
+        72
+      ],
+      "testX": 85.5,
+      "testY": 70.5
+    },
+    {
+      "id": "T021",
+      "zone": "corridor",
+      "edge": [
+        "h",
+        6,
+        7
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        19.5,
+        21
+      ],
+      "testX": 19.5,
+      "testY": 22.5
+    },
+    {
+      "id": "T022",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        28,
+        11
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        84,
+        34.5
+      ],
+      "testX": 85.5,
+      "testY": 34.5
+    },
+    {
+      "id": "T023",
+      "zone": "corridor",
+      "edge": [
+        "h",
+        20,
+        21
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        61.5,
+        63
+      ],
+      "testX": 61.5,
+      "testY": 64.5
+    },
+    {
+      "id": "T024",
+      "zone": "s_evac",
+      "edge": [
+        "h",
+        16,
+        0
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        49.5,
+        0
+      ],
+      "testX": 49.5,
+      "testY": 1.5
+    },
+    {
+      "id": "T025",
+      "zone": "sw_supply",
+      "edge": [
+        "v",
+        6,
+        3
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        18,
+        10.5
+      ],
+      "testX": 19.5,
+      "testY": 10.5
+    },
+    {
+      "id": "T026",
+      "zone": "e_plaza",
+      "edge": [
+        "h",
+        24,
+        19
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        73.5,
+        57
+      ],
+      "testX": 73.5,
+      "testY": 55.5
+    },
+    {
+      "id": "T027",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        5,
+        23
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        15,
+        70.5
+      ],
+      "testX": 13.5,
+      "testY": 70.5
+    },
+    {
+      "id": "T028",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        21,
+        28
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        63,
+        85.5
+      ],
+      "testX": 64.5,
+      "testY": 85.5
+    },
+    {
+      "id": "T029",
+      "zone": "outer_ring",
+      "edge": [
+        "h",
+        13,
+        32
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        40.5,
+        96
+      ],
+      "testX": 40.5,
+      "testY": 94.5
+    },
+    {
+      "id": "T030",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        1,
+        9
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        3,
+        28.5
+      ],
+      "testX": 4.5,
+      "testY": 28.5
+    },
+    {
+      "id": "T031",
+      "zone": "core_court",
+      "edge": [
+        "v",
+        13,
+        13
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        39,
+        40.5
+      ],
+      "testX": 40.5,
+      "testY": 40.5
+    },
+    {
+      "id": "T032",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        9,
+        5
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        27,
+        16.5
+      ],
+      "testX": 28.5,
+      "testY": 16.5
+    },
+    {
+      "id": "T033",
+      "zone": "outer_ring",
+      "edge": [
+        "v",
+        32,
+        26
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        96,
+        79.5
+      ],
+      "testX": 94.5,
+      "testY": 79.5
+    },
+    {
+      "id": "T034",
+      "zone": "nw_supply",
+      "edge": [
+        "v",
+        6,
+        28
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        18,
+        85.5
+      ],
+      "testX": 19.5,
+      "testY": 85.5
+    },
+    {
+      "id": "T035",
+      "zone": "corridor",
+      "edge": [
+        "h",
+        10,
+        1
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        31.5,
+        3
+      ],
+      "testX": 31.5,
+      "testY": 4.5
+    },
+    {
+      "id": "T036",
+      "zone": "workshop_court",
+      "edge": [
+        "v",
+        10,
+        9
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        30,
+        28.5
+      ],
+      "testX": 31.5,
+      "testY": 28.5
+    },
+    {
+      "id": "T037",
+      "zone": "s_plaza",
+      "edge": [
+        "v",
+        13,
+        7
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        39,
+        22.5
+      ],
+      "testX": 40.5,
+      "testY": 22.5
+    },
+    {
+      "id": "T038",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        13,
+        20
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        39,
+        61.5
+      ],
+      "testX": 40.5,
+      "testY": 61.5
+    },
+    {
+      "id": "T039",
+      "zone": "muster_yard",
+      "edge": [
+        "h",
+        23,
+        4
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        70.5,
+        12
+      ],
+      "testX": 70.5,
+      "testY": 13.5
+    },
+    {
+      "id": "T040",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        22,
+        1
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        66,
+        4.5
+      ],
+      "testX": 64.5,
+      "testY": 4.5
+    },
+    {
+      "id": "T041",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        21,
+        18
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        63,
+        55.5
+      ],
+      "testX": 61.5,
+      "testY": 55.5
+    },
+    {
+      "id": "T042",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        25,
+        23
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        75,
+        70.5
+      ],
+      "testX": 73.5,
+      "testY": 70.5
+    },
+    {
+      "id": "T043",
+      "zone": "outer_ring",
+      "edge": [
+        "v",
+        32,
+        6
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        96,
+        19.5
+      ],
+      "testX": 94.5,
+      "testY": 19.5
+    },
+    {
+      "id": "T044",
+      "zone": "outer_ring",
+      "edge": [
+        "h",
+        5,
+        32
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        16.5,
+        96
+      ],
+      "testX": 16.5,
+      "testY": 94.5
+    },
+    {
+      "id": "T045",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        20,
+        12
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        60,
+        37.5
+      ],
+      "testX": 61.5,
+      "testY": 37.5
+    },
+    {
+      "id": "T046",
+      "zone": "quench_court",
+      "edge": [
+        "v",
+        23,
+        20
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        69,
+        61.5
+      ],
+      "testX": 70.5,
+      "testY": 61.5
+    },
+    {
+      "id": "T047",
+      "zone": "corridor",
+      "edge": [
+        "h",
+        19,
+        27
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        58.5,
+        81
+      ],
+      "testX": 58.5,
+      "testY": 82.5
+    },
+    {
+      "id": "T048",
+      "zone": "outer_ring",
+      "edge": [
+        "h",
+        23,
+        32
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        70.5,
+        96
+      ],
+      "testX": 70.5,
+      "testY": 94.5
+    },
+    {
+      "id": "T049",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        5,
+        10
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        15,
+        31.5
+      ],
+      "testX": 16.5,
+      "testY": 31.5
+    },
+    {
+      "id": "T050",
+      "zone": "corridor",
+      "edge": [
+        "v",
+        12,
+        27
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        36,
+        82.5
+      ],
+      "testX": 34.5,
+      "testY": 82.5
+    },
+    {
+      "id": "T051",
+      "zone": "n_plaza",
+      "edge": [
+        "v",
+        19,
+        24
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        57,
+        73.5
+      ],
+      "testX": 55.5,
+      "testY": 73.5,
+      "forcedZone": "n_plaza"
+    },
+    {
+      "id": "T052",
+      "zone": "n_evac",
+      "edge": [
+        "h",
+        17,
+        32
+      ],
+      "normal": [
+        0,
+        1
+      ],
+      "center": [
+        52.5,
+        96
+      ],
+      "testX": 52.5,
+      "testY": 94.5,
+      "forcedZone": "n_evac"
+    },
+    {
+      "id": "T053",
+      "zone": "e_evac_conn",
+      "edge": [
+        "h",
+        27,
+        15
+      ],
+      "normal": [
+        0,
+        -1
+      ],
+      "center": [
+        82.5,
+        45
+      ],
+      "testX": 82.5,
+      "testY": 46.5,
+      "forcedZone": "e_evac_conn"
+    },
+    {
+      "id": "T054",
+      "zone": "ne_supply",
+      "edge": [
+        "v",
+        26,
+        29
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        78,
+        88.5
+      ],
+      "testX": 76.5,
+      "testY": 88.5,
+      "forcedZone": "ne_supply"
+    },
+    {
+      "id": "T055",
+      "zone": "se_supply",
+      "edge": [
+        "v",
+        26,
+        3
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        78,
+        10.5
+      ],
+      "testX": 76.5,
+      "testY": 10.5,
+      "forcedZone": "se_supply"
+    },
+    {
+      "id": "T056",
+      "zone": "ne_t2",
+      "edge": [
+        "v",
+        21,
+        23
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        63,
+        70.5
+      ],
+      "testX": 64.5,
+      "testY": 70.5,
+      "forcedZone": "ne_t2"
+    },
+    {
+      "id": "T057",
+      "zone": "nw_t2",
+      "edge": [
+        "v",
+        11,
+        23
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        33,
+        70.5
+      ],
+      "testX": 31.5,
+      "testY": 70.5,
+      "forcedZone": "nw_t2"
+    },
+    {
+      "id": "T058",
+      "zone": "sw_t2",
+      "edge": [
+        "v",
+        11,
+        7
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        33,
+        22.5
+      ],
+      "testX": 31.5,
+      "testY": 22.5,
+      "forcedZone": "sw_t2"
+    },
+    {
+      "id": "T059",
+      "zone": "se_t2",
+      "edge": [
+        "v",
+        22,
+        7
+      ],
+      "normal": [
+        -1,
+        0
+      ],
+      "center": [
+        66,
+        22.5
+      ],
+      "testX": 64.5,
+      "testY": 22.5,
+      "forcedZone": "se_t2"
+    },
+    {
+      "id": "T060",
+      "zone": "hive_throat",
+      "edge": [
+        "v",
+        23,
+        12
+      ],
+      "normal": [
+        1,
+        0
+      ],
+      "center": [
+        69,
+        37.5
+      ],
+      "testX": 70.5,
+      "testY": 37.5,
+      "forcedZone": "hive_throat"
+    }
+  ]
+}

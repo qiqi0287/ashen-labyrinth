@@ -1,0 +1,20 @@
+{
+  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。数量/堆叠上限由 stackLimit 表示，null = 无上限。",
+  "version": 1,
+  "updated": "2026-12-22",
+  "items": {
+    "white_eye": {
+      "id": "white_eye",
+      "name": "白眼",
+      "description": "异色的瞳片，能看穿灰幕的缝隙：使用后 30 秒内透视所有余烬核心、房门、关键建筑与撤离门的位置。",
+      "icon": "eye",
+      "rarity": "rare",
+      "stackLimit": null,
+      "usable": true,
+      "use": {
+        "type": "xray",
+        "seconds": 30
+      }
+    }
+  }
+}

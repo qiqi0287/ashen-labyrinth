@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { setupEnvironment, updateEnvironment } from './environment.js';
-import { SEALED_ARMORY_ROOMS } from './sealedRooms.js';
+import { SEALED_ARMORY_ROOMS, EXTRA_GATE_ZONES, PASS_THROUGH_DOOR_IDS } from './sealedRooms.js';
 import { loadCharacterPreset, getSelectedCharacter, characterOverlayKey } from '../characters/presetStore.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* 灰幕回廊 · 余烬试炼
  * 浏览器端 WebGL 小游戏：Dania v4 HQ 角色 + DaniaMaze_v2 迷宫。
@@ -14,6 +15,9 @@ const MAZE_GLB_URL = new URL('../../tools/dania-maze/DaniaMaze_v2.glb', import.m
 const LAYOUT_URL = new URL('../../tools/dania-maze/data/maze_layout_v2.json', import.meta.url).href;
 const DANIA_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb', import.meta.url).href;
 const ROBOT_GLB_URL = new URL('../assets/models/RobotExpressive.glb', import.meta.url).href;
+const ITEMS_DATA_URL = new URL('../data/items.json', import.meta.url).href;
+const LOOT_DATA_URL = new URL('../data/loot_tables.json', import.meta.url).href;
+const TORCH_DATA_URL = new URL('../data/torch_placements.json', import.meta.url).href;
 const PLAYABLE_CHARACTERS = {
   dania: {
     id: 'dania', name: '达妮娅', label: 'Dania · v4.1 HQ',
@@ -48,7 +52,7 @@ const SPAWN_CELL = [3, 3];
 const SPAWN_B = [18, 18];
 const SHARD_DEFS = [
   { cell: [11, 10], name: '匠坊院', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
-  { cell: [16, 7], name: '南侧回廊', detail: '穿过匠坊院东拱门，沿南侧回廊继续寻找。' },
+  { cell: [16, 11], name: '南侧大道', detail: '前往核心庭院南侧的大道，沿路寻找第二枚余烬核心。' },
   { cell: [16, 3], name: '撤离门前', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
 ];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
@@ -70,19 +74,18 @@ function readSettings() {
 const settings = readSettings();
 const QUERY_FLAGS = new URLSearchParams(location.search);
 const QA_BYPASS_POINTER_LOCK = QUERY_FLAGS.has('qa') || QUERY_FLAGS.has('nolock');
-const ITEMS = {
-  white_eye: {
-    name: '白眼',
-    description: '异色的瞳片，能看穿灰幕的缝隙：使用后 30 秒内透视所有余烬核心、房门、关键建筑与撤离门的位置。',
-    icon: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
-  },
+const ITEM_ICONS = {
+  eye: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
 };
-const CHEST_LOOT = [{ id: 'white_eye', weight: 1, qty: 1 }];
+// Loaded from game/data/items.json and game/data/loot_tables.json (data-driven loot store).
+let ITEM_DATABASE = {};
+let ITEMS = {};
+let LOOT_DATA = { tables: {}, chests: { default: 'chest_default' } };
+let TORCH_DATA = [];
 const CHEST_INTERACT_RANGE = 2.7;
 const CHEST_GLOW_SECONDS = 2.2;
 const HOTBAR_SIZE = 4;
 const BAG_SIZE = 12;
-const STACK_MAX = 99;
 const XRAY_SECONDS = 30;
 const CHEST_DEFS = [
   { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
@@ -107,7 +110,7 @@ const ui = {
   objectiveDetail: $('objective-detail'), objectiveDistance: $('objective-distance'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
   shardCounter: $('shard-counter'), weaponName: $('weapon-name'),
   doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'),
-  promptText: $('prompt-text'), promptSkill: $('prompt-skill'), toast: $('toast'), pause: $('pause'),
+  promptText: $('prompt-text'), promptSkill: $('prompt-skill'), toast: $('toast'), lootPopup: $('loot-popup'), lootPopupItems: $('loot-popup-items'), pause: $('pause'),
   lockVeil: $('lock-veil'), xrayStatus: $('xray-status'), xrayTime: $('xray-time'),
   backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
   pauseTabs: Array.from(document.querySelectorAll('.pause-tab')), pausePanes: Array.from(document.querySelectorAll('.pause-pane')),
@@ -165,6 +168,7 @@ const state = {
   camDist: 5.2,
   camDistCurrent: 5.2,
   keys: new Set(),
+  lootPopupTimer: 0,
   dragging: false,
   pointerId: null,
   pointerLocked: false,
@@ -233,6 +237,24 @@ function setLoaderProgress(fraction, detail) {
   ui.loaderFill.style.width = pct + '%';
   ui.loaderProgress.setAttribute('aria-valuenow', String(pct));
   if (detail) ui.loaderDetail.textContent = detail;
+}
+function showChestLootPopup(drops, duration = 3400) {
+  if (!ui.lootPopup || !ui.lootPopupItems) return;
+  ui.lootPopupItems.innerHTML = drops.map((drop) => {
+    const item = ITEMS[drop.id];
+    const icon = item ? item.icon : '';
+    const name = item ? escapeAttr(item.name) : drop.id;
+    return '<div class="loot-item"><span class="loot-icon">' + icon + '</span><strong>' + name + '</strong><em>×' + drop.qty + '</em></div>';
+  }).join('');
+  ui.lootPopup.hidden = false;
+  ui.lootPopup.classList.remove('show');
+  void ui.lootPopup.offsetWidth;
+  ui.lootPopup.classList.add('show');
+  window.clearTimeout(state.lootPopupTimer);
+  state.lootPopupTimer = window.setTimeout(() => {
+    ui.lootPopup.classList.remove('show');
+    ui.lootPopup.hidden = true;
+  }, duration);
 }
 function showToast(text, duration = 2200) {
   if (!text) return;
@@ -453,7 +475,7 @@ function findAimedTarget() {
   const doorId = obj.userData.ashenDoorId;
   if (doorId) {
     const door = state.doors.get(doorId);
-    if (!door) return null;
+    if (!door || door.passThrough) return null;
     return { type: 'door', door, inRange: doorInRange(door), prompt: doorPrompt(door) };
   }
   return null;
@@ -618,8 +640,10 @@ function setupStaticColliders() {
 function setupSealedArmories() {
   if (!state.layout || state.sealedRoomGroup) return state.sealedRoomGroup;
   const walls = state.layout.walls;
-  // The maze GLB was authored with open service thresholds. Close every threshold around
-  // the two armories except the armory shutter edge so the rooms become true door-only vaults.
+  // The maze GLB was authored with open service thresholds. Close every non-gate opening
+  // around the two armories, the four open rooms, and the Foundry annex so the remaining
+  // interactive doors actually control access. S01-S05 are intentionally left as open
+  // pass-through passages; S05 is the open link between quench_court and e_plaza.
   let wallSource = null;
   state.mazeScene.traverse((obj) => {
     if (!obj.isMesh) return;
@@ -631,16 +655,28 @@ function setupSealedArmories() {
     }
   });
   const material = wallSource ? wallSource.clone() : new THREE.MeshStandardMaterial({ color: 0x5c554a, roughness: 0.92, metalness: 0.03 });
-  material.name = 'MAT_SealedArmoryStone';
+  material.name = 'MAT_SealedZoneStone';
   material.side = THREE.DoubleSide;
   const group = new THREE.Group();
-  group.name = 'SealedArmoryWalls';
+  group.name = 'SealedZoneWalls';
   const wallHeight = 3.6 * MAZE_SCALE_Y;
   const thickness = 0.5 * MAZE_SCALE_XZ;
   const meshes = [];
-  for (const room of SEALED_ARMORY_ROOMS) {
-    for (const edge of room.sealEdges) {
+  const seen = new Set();
+  const groups = [
+    ...SEALED_ARMORY_ROOMS.map((room) => ({ zone: room.zone, edges: room.sealEdges })),
+    ...EXTRA_GATE_ZONES.map((zone) => ({ zone: zone.zone, edges: zone.sealEdges })),
+  ];
+  for (const groupDef of groups) {
+    for (const edge of groupDef.edges) {
       const [type, ix, iy] = edge;
+      const edgeKey = type + ':' + ix + ':' + iy;
+      if (seen.has(edgeKey)) continue;
+      seen.add(edgeKey);
+      // Never wall over a door that remains interactive, nor over the deliberately
+      // open S01-S05 shortcut edges (double safety against data mistakes).
+      const interactiveDoorEdge = state.doors && Array.from(state.doors.values()).some((d) => !d.passThrough && d.rec.edge && d.rec.edge.join(':') === edgeKey);
+      if (interactiveDoorEdge) continue;
       const vertical = type === 'v';
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(vertical ? thickness : CELL_M, wallHeight, vertical ? CELL_M : thickness),
@@ -650,9 +686,9 @@ function setupSealedArmories() {
       else mesh.position.set((ix + 0.5) * CELL_M, wallHeight * 0.5, -iy * CELL_M);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      mesh.name = 'SealWall_' + room.zone + '_' + edge.join('_');
+      mesh.name = 'SealWall_' + groupDef.zone + '_' + edge.join('_');
       mesh.userData.sealedWall = true;
-      mesh.userData.sealedRoomZone = room.zone;
+      mesh.userData.sealedRoomZone = groupDef.zone;
       group.add(mesh);
       meshes.push(mesh);
       const row = walls[type];
@@ -665,9 +701,10 @@ function setupSealedArmories() {
   // setupPicking() ran earlier; add the new stone panels so center-aimed picking cannot
   // see through them to armory doors or chests.
   if (Array.isArray(state.pickables)) state.pickables.push(...meshes);
-  console.info('[ashen] sealed armory walls', meshes.length, 'segments', SEALED_ARMORY_ROOMS.map((room) => room.zone).join(', '));
+  console.info('[ashen] sealed zone walls', meshes.length, 'segments; pass-through doors', PASS_THROUGH_DOOR_IDS.join(', '));
   return group;
 }
+
 
 function doorEdgeBlockDistance(bx, by, edge) {
   if (!edge || edge[0] === 'boundary') return Infinity;
@@ -756,6 +793,15 @@ function positionSun(force = false) {
   if (state.playerLight) state.playerLight.position.set(p.x, p.y + 1.75, p.z);
 }
 
+function applyGameData(itemData, lootData) {
+  ITEM_DATABASE = (itemData && itemData.items) ? itemData.items : {};
+  ITEMS = {};
+  for (const [id, item] of Object.entries(ITEM_DATABASE)) {
+    ITEMS[id] = { ...item, icon: ITEM_ICONS[item.icon] || item.icon || '' };
+  }
+  LOOT_DATA = lootData || { tables: {}, chests: { default: 'chest_default' } };
+}
+
 async function loadAssets() {
   const loader = new GLTFLoader();
   let mazeProgress = 0, heroProgress = 0;
@@ -777,6 +823,13 @@ async function loadAssets() {
     return response.json();
   });
   state.layout = await layoutPromise;
+  const [itemsResponse, lootResponse, torchResponse] = await Promise.all([fetch(ITEMS_DATA_URL), fetch(LOOT_DATA_URL), fetch(TORCH_DATA_URL)]);
+  if (!itemsResponse.ok) throw new Error('道具数据读取失败：HTTP ' + itemsResponse.status);
+  if (!lootResponse.ok) throw new Error('战利品数据读取失败：HTTP ' + lootResponse.status);
+  if (!torchResponse.ok) throw new Error('火炬布局读取失败：HTTP ' + torchResponse.status);
+  applyGameData(await itemsResponse.json(), await lootResponse.json());
+  const torchData = await torchResponse.json();
+  TORCH_DATA = Array.isArray(torchData.torches) ? torchData.torches : [];
   state.mazeScene = state.mazeScene || null;
   refresh('迷宫与角色载入中…');
 
@@ -1268,12 +1321,14 @@ function applyDoorPose(door) {
 function setupDoors(mazeScene) {
   const records = new Map(state.layout.interactive_doors.map((rec) => [rec.id, rec]));
   for (const rec of state.layout.interactive_doors) {
+    const passThrough = PASS_THROUGH_DOOR_IDS.includes(rec.id);
     state.doors.set(rec.id, {
       rec,
       leaves: [],
-      open: false,
-      raw: 0,
-      target: 0,
+      open: passThrough,
+      raw: passThrough ? 1 : 0,
+      target: passThrough ? 1 : 0,
+      passThrough,
       duration: doorDuration(rec),
     });
   }
@@ -1320,7 +1375,7 @@ function setupDoors(mazeScene) {
 
 function setDoorOpen(id, open, options = {}) {
   const door = state.doors.get(id);
-  if (!door) return false;
+  if (!door || door.passThrough) return false;
   open = !!open;
   if (open && !options.force && door.rec.group === 'phase3_evac' && state.shardCount < SHARD_DEFS.length) return false;
   if (door.open === open) return false;
@@ -1368,6 +1423,7 @@ function findNearestDoor() {
   const px = state.playerRoot.position.x;
   const pz = state.playerRoot.position.z;
   for (const door of state.doors.values()) {
+    if (door.passThrough) continue;
     const interaction = door.rec.interaction;
     if (!interaction || !interaction.center_m) continue;
     const center = layoutPoint(interaction.center_m);
@@ -1415,20 +1471,18 @@ function pickInteractionTarget() {
   return null;
 }
 
-function updatePrompt() {
-  if (state.mode !== 'playing') { hideAimPrompt(); return; }
-  const target = findAimedTarget();
+function showPromptForTarget(target, nearby = false) {
   if (!target) { hideAimPrompt(); return; }
   if (target.type === 'chest') {
     setAimPrompt({
-      text: target.inRange ? 'E · 开启宝箱' : 'E · 靠近宝箱后可用',
+      text: target.inRange ? (nearby ? '附近 · E 开启宝箱' : 'E · 开启宝箱') : 'E · 靠近宝箱后可用',
       locked: !target.inRange,
     });
     return;
   }
   if (target.type === 'door') {
     const prompt = target.prompt || doorPrompt(target.door);
-    const text = !target.inRange && !prompt.locked ? 'E · 靠近门后可用' : prompt.text;
+    const text = !target.inRange && !prompt.locked ? 'E · 靠近门后可用' : (nearby ? '附近 · ' : '') + prompt.text;
     setAimPrompt({ text, locked: prompt.locked || !target.inRange });
     return;
   }
@@ -1437,6 +1491,26 @@ function updatePrompt() {
       text: target.inRange ? 'E · 拾取 ' + target.shard.def.name + '的余烬核心' : 'E · 靠近后拾取余烬核心',
       locked: !target.inRange,
     });
+    return;
+  }
+  hideAimPrompt();
+}
+function updatePrompt() {
+  if (state.mode !== 'playing') { hideAimPrompt(); return; }
+  const target = findAimedTarget();
+  if (target) { showPromptForTarget(target); return; }
+  // Even when the crosshair is not exactly on a chest or door, show the E prompt for a
+  // nearby interactable. This makes "walk close and press E" discoverable without forcing
+  // the player to hunt for the tiny hitbox.
+  const nearest = pickInteractionTarget();
+  if (nearest) {
+    if (nearest.type === 'chest') showPromptForTarget({ type: 'chest', chest: nearest.chest, inRange: true }, true);
+    else if (nearest.type === 'door') showPromptForTarget({ type: 'door', door: nearest.door, inRange: true, prompt: doorPrompt(nearest.door) }, true);
+    return;
+  }
+  const shard = nearestShardInPickRange();
+  if (shard) {
+    showPromptForTarget({ type: 'shard', shard, inRange: true }, true);
     return;
   }
   hideAimPrompt();
@@ -1470,10 +1544,20 @@ function interactWithDoor(door) {
 function interact() {
   if (state.mode !== 'playing') return;
   const aimed = findAimedTarget();
-  if (aimed && aimed.type === 'shard') {
-    if (aimed.inRange) collectShard(aimed.shard);
-    else showToast('距离太远，靠近核心后再拾取');
-    return;
+  // Aimed targets win over proximity fallback. In particular, E aimed at a chest opens
+  // that chest even when a door is slightly closer to the player.
+  if (aimed) {
+    if (aimed.type === 'shard') {
+      if (aimed.inRange) collectShard(aimed.shard);
+      else showToast('距离太远，靠近核心后再拾取');
+      return;
+    }
+    if (aimed.type === 'chest') {
+      if (aimed.inRange) openChest(aimed.chest);
+      else showToast('距离太远，靠近宝箱后再打开');
+      return;
+    }
+    if (aimed.type === 'door') { interactWithDoor(aimed.door); return; }
   }
   const target = pickInteractionTarget();
   if (target) {
@@ -1548,6 +1632,8 @@ function setupShards() {
 let chestMaterials = null;
 let chestGoldTexture = null;
 let chestRayTexture = null;
+let chestWoodTexture = null;
+let chestSparkTexture = null;
 
 function makeChestTextures() {
   if (chestGoldTexture) return;
@@ -1589,15 +1675,70 @@ function makeChestTextures() {
   rctx.fillStyle = side; rctx.fillRect(0, 0, 64, 256);
   chestRayTexture = new THREE.CanvasTexture(ray);
   chestRayTexture.colorSpace = THREE.SRGBColorSpace;
+
+  // Wooden plank texture for the new dungeon chest.
+  const wood = document.createElement('canvas'); wood.width = 512; wood.height = 512;
+  const wctx = wood.getContext('2d');
+  let seed = 20261222;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const base = wctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0, '#5b331a'); base.addColorStop(0.48, '#452412'); base.addColorStop(1, '#2d170d');
+  wctx.fillStyle = base; wctx.fillRect(0, 0, 512, 512);
+  for (let row = 0; row < 4; row++) {
+    const y0 = row * 128;
+    wctx.fillStyle = row % 2 ? 'rgba(255,197,130,.045)' : 'rgba(0,0,0,.055)';
+    wctx.fillRect(0, y0, 512, 128);
+    for (let i = 0; i < 26; i++) {
+      const y = y0 + 8 + rand() * 112;
+      wctx.beginPath();
+      wctx.moveTo(0, y);
+      for (let x = 0; x <= 512; x += 32) wctx.lineTo(x, y + Math.sin(x * 0.017 + i + row) * (3 + rand() * 7));
+      wctx.strokeStyle = rand() > 0.5 ? 'rgba(20,9,4,.24)' : 'rgba(255,186,118,.10)';
+      wctx.lineWidth = 1 + rand() * 2.2;
+      wctx.stroke();
+    }
+    wctx.fillStyle = 'rgba(8,4,2,.75)'; wctx.fillRect(0, y0 + 123, 512, 5);
+    wctx.fillStyle = 'rgba(255,195,130,.10)'; wctx.fillRect(0, y0 + 128, 512, 2);
+  }
+  for (let i = 0; i < 5; i++) {
+    const kx = 100 + rand() * 320, ky = 40 + rand() * 420, kr = 13 + rand() * 21;
+    const kg = wctx.createRadialGradient(kx, ky, 1, kx, ky, kr * 1.6);
+    kg.addColorStop(0, 'rgba(18,8,4,.82)'); kg.addColorStop(0.55, 'rgba(55,25,10,.55)'); kg.addColorStop(1, 'rgba(60,28,12,0)');
+    wctx.fillStyle = kg; wctx.beginPath(); wctx.ellipse(kx, ky, kr * 1.5, kr, 0, 0, Math.PI * 2); wctx.fill();
+  }
+  for (let i = 0; i < 15; i++) {
+    wctx.strokeStyle = 'rgba(255,199,144,.12)'; wctx.lineWidth = 1;
+    const x = rand() * 512, y = rand() * 512;
+    wctx.beginPath(); wctx.moveTo(x, y); wctx.lineTo(x + rand() * 90, y + rand() * 30); wctx.stroke();
+  }
+  chestWoodTexture = new THREE.CanvasTexture(wood);
+  chestWoodTexture.colorSpace = THREE.SRGBColorSpace;
+  chestWoodTexture.wrapS = THREE.RepeatWrapping;
+  chestWoodTexture.wrapT = THREE.RepeatWrapping;
+  chestWoodTexture.repeat.set(1.4, 1.0);
+
+  // Small star/dust sprite for the gold sparkles spilling from the base.
+  const spark = document.createElement('canvas'); spark.width = 64; spark.height = 64;
+  const sctx = spark.getContext('2d');
+  const sg = sctx.createRadialGradient(32, 32, 0, 32, 32, 31);
+  sg.addColorStop(0, 'rgba(255,252,224,1)'); sg.addColorStop(0.2, 'rgba(255,220,126,.98)');
+  sg.addColorStop(0.52, 'rgba(255,171,67,.45)'); sg.addColorStop(1, 'rgba(255,135,30,0)');
+  sctx.fillStyle = sg; sctx.fillRect(0, 0, 64, 64);
+  sctx.strokeStyle = 'rgba(255,233,167,.8)'; sctx.lineWidth = 2;
+  sctx.beginPath(); sctx.moveTo(32, 4); sctx.lineTo(32, 60); sctx.moveTo(4, 32); sctx.lineTo(60, 32); sctx.stroke();
+  chestSparkTexture = new THREE.CanvasTexture(spark);
+  chestSparkTexture.colorSpace = THREE.SRGBColorSpace;
 }
 
 function makeChestMaterials() {
   if (chestMaterials) return chestMaterials;
   chestMaterials = {
-    wood: new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.68, metalness: 0.04 }),
-    woodDark: new THREE.MeshStandardMaterial({ color: 0x26160c, roughness: 0.8, metalness: 0.02 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xc79a4a, roughness: 0.34, metalness: 0.82, emissive: 0x2a1704, emissiveIntensity: 0.3 }),
-    goldDark: new THREE.MeshStandardMaterial({ color: 0x7f5a2b, roughness: 0.48, metalness: 0.72 }),
+    wood: new THREE.MeshStandardMaterial({ map: chestWoodTexture, color: 0xffffff, roughness: 0.62, metalness: 0.03 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x22130b, roughness: 0.8, metalness: 0.02 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xd9a84a, roughness: 0.28, metalness: 0.86, emissive: 0x3a1e06, emissiveIntensity: 0.34 }),
+    goldDark: new THREE.MeshStandardMaterial({ color: 0x87602d, roughness: 0.4, metalness: 0.8 }),
+    iron: new THREE.MeshStandardMaterial({ color: 0x2a211b, roughness: 0.46, metalness: 0.76 }),
+    gem: new THREE.MeshStandardMaterial({ color: 0x4adfff, roughness: 0.12, metalness: 0.18, emissive: 0x22a5d4, emissiveIntensity: 1.55 }),
     innerGlow: new THREE.MeshBasicMaterial({ color: 0xffc35a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
   };
   return chestMaterials;
@@ -1607,53 +1748,154 @@ function createChestModel() {
   makeChestTextures();
   const m = makeChestMaterials();
   const group = new THREE.Group();
-  const hitMeshes = [];
-  const addMesh = (parent, geometry, material, x, y, z, hit = true) => {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    if (hit) hitMeshes.push(mesh);
-    return mesh;
-  };
-  // feet and body
-  for (const fx of [-0.48, 0.48]) for (const fz of [-0.3, 0.3]) {
-    addMesh(group, new THREE.BoxGeometry(0.14, 0.1, 0.14), m.goldDark, fx, 0.05, fz);
-  }
-  addMesh(group, new THREE.BoxGeometry(1.16, 0.46, 0.74), m.woodDark, 0, 0.31, 0);
-  addMesh(group, new THREE.BoxGeometry(1.22, 0.1, 0.8), m.goldDark, 0, 0.53, 0);
-  addMesh(group, new THREE.BoxGeometry(1.18, 0.07, 0.78), m.wood, 0, 0.08, 0);
-  // front/back planks
-  for (const z of [-0.383, 0.383]) {
-    addMesh(group, new THREE.BoxGeometry(1.0, 0.32, 0.025), m.wood, 0, 0.3, z);
-  }
-  // vertical metal straps and corner caps
-  for (const x of [-0.47, 0.47]) {
-    addMesh(group, new THREE.BoxGeometry(0.075, 0.52, 0.8), m.gold, x, 0.31, 0);
-    addMesh(group, new THREE.BoxGeometry(0.09, 0.11, 0.84), m.gold, x, 0.53, 0);
-  }
-  // lock plate and keyhole (front +Z)
-  addMesh(group, new THREE.BoxGeometry(0.2, 0.2, 0.045), m.gold, 0, 0.32, 0.4);
-  addMesh(group, new THREE.BoxGeometry(0.045, 0.095, 0.02), m.woodDark, 0, 0.32, 0.43);
-  addMesh(group, new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), m.woodDark, 0, 0.36, 0.43).rotation.x = Math.PI / 2;
-  // inner golden glow slab (hidden until opened)
-  const innerGlow = addMesh(group, new THREE.BoxGeometry(1.02, 0.025, 0.62), m.innerGlow, 0, 0.49, 0, false);
-  innerGlow.castShadow = false; innerGlow.receiveShadow = false; innerGlow.visible = false;
-
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.58, -0.39);
+  lidPivot.name = 'ChestLidPivot';
+  lidPivot.position.set(0, 0.66, -0.44);
   group.add(lidPivot);
-  addMesh(lidPivot, new THREE.BoxGeometry(1.22, 0.17, 0.8), m.wood, 0, 0.085, 0.39);
-  addMesh(lidPivot, new THREE.BoxGeometry(1.27, 0.065, 0.84), m.goldDark, 0, 0.18, 0.39);
-  for (const x of [-0.47, 0.47]) {
-    addMesh(lidPivot, new THREE.BoxGeometry(0.075, 0.21, 0.83), m.gold, x, 0.09, 0.39);
-  }
-  addMesh(lidPivot, new THREE.BoxGeometry(0.2, 0.045, 0.83), m.gold, 0, 0.215, 0.39);
-  // lower gold hinge caps
-  for (const x of [-0.47, 0.47]) addMesh(group, new THREE.BoxGeometry(0.1, 0.1, 0.1), m.goldDark, x, 0.6, -0.34);
+  const baseParts = [];
+  const lidParts = [];
+  const add = (bucket, geometry, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    g.clearGroups();
+    if (sx !== 1 || sy !== 1 || sz !== 1) g.scale(sx, sy, sz);
+    if (rx || ry || rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));
+    g.translate(x, y, z);
+    bucket.push({ geometry: g, material });
+  };
+  const addBox = (bucket, material, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => add(bucket, new THREE.BoxGeometry(w, h, d), material, x, y, z, rx, ry, rz);
+  const addSphere = (bucket, material, r, x, y, z, sx = 1, sy = 1, sz = 1) => add(bucket, new THREE.SphereGeometry(r, 10, 7), material, x, y, z, 0, 0, 0, sx, sy, sz);
 
-  // Gold glow effect from the chest base
+  /* ---------- ornate base ---------- */
+  // clawed feet
+  for (const fx of [-0.52, 0.52]) for (const fz of [-0.31, 0.31]) {
+    addSphere(baseParts, m.goldDark, 0.105, fx, 0.085, fz, 1.0, 0.68, 1.08);
+    addBox(baseParts, m.iron, 0.2, 0.045, 0.07, fx, 0.025, fz * 1.28);
+  }
+  // plinth, body, rims
+  addBox(baseParts, m.woodDark, 1.33, 0.09, 0.87, 0, 0.14, 0);
+  addBox(baseParts, m.goldDark, 1.35, 0.035, 0.89, 0, 0.19, 0);
+  addBox(baseParts, m.wood, 1.28, 0.40, 0.82, 0, 0.38, 0);
+  addBox(baseParts, m.gold, 1.38, 0.07, 0.90, 0, 0.615, 0);
+  addBox(baseParts, m.goldDark, 1.36, 0.028, 0.88, 0, 0.572, 0);
+  // dark plank seams on the front and back faces
+  for (const z of [-0.415, 0.415]) {
+    for (const y of [0.285, 0.385, 0.485]) addBox(baseParts, m.woodDark, 1.03, 0.014, 0.012, 0, y, z);
+  }
+  // broad vertical gold straps (front/back/top/bottom wrap)
+  for (const x of [-0.45, 0, 0.45]) {
+    addBox(baseParts, m.gold, 0.072, 0.42, 0.855, x, 0.38, 0);
+  }
+  // corner guards / brackets
+  for (const x of [-0.615, 0.615]) {
+    for (const z of [-0.382, 0.382]) {
+      addBox(baseParts, m.goldDark, 0.055, 0.40, 0.055, x, 0.38, z);
+      addBox(baseParts, m.gold, 0.095, 0.04, 0.075, x, 0.19, z);
+      addBox(baseParts, m.goldDark, 0.085, 0.04, 0.075, x, 0.57, z);
+    }
+    // side ring handles
+    addBox(baseParts, m.goldDark, 0.055, 0.15, 0.12, x < 0 ? -0.645 : 0.645, 0.38, 0);
+    add(baseParts, new THREE.TorusGeometry(0.115, 0.022, 7, 20), m.gold, x < 0 ? -0.70 : 0.70, 0.34, 0, 0, Math.PI / 2, 0);
+  }
+  // rivets along the front straps and upper rim
+  for (const x of [-0.45, 0.45]) {
+    for (const y of [0.27, 0.38, 0.49]) addSphere(baseParts, m.goldDark, 0.023, x, y, 0.447);
+  }
+  for (const x of [-0.58, -0.3, 0.3, 0.58]) addSphere(baseParts, m.goldDark, 0.021, x, 0.622, 0.468);
+
+  // lock escutcheon
+  const shield = new THREE.Shape();
+  shield.moveTo(-0.15, 0.16); shield.lineTo(0.15, 0.16); shield.lineTo(0.175, 0.075);
+  shield.lineTo(0.145, 0.01); shield.quadraticCurveTo(0.15, -0.09, 0.085, -0.15);
+  shield.quadraticCurveTo(0.035, -0.20, 0, -0.23); shield.quadraticCurveTo(-0.035, -0.20, -0.085, -0.15);
+  shield.quadraticCurveTo(-0.15, -0.09, -0.145, 0.01); shield.lineTo(-0.175, 0.075); shield.closePath();
+  add(baseParts, new THREE.ExtrudeGeometry(shield, { depth: 0.045, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 12 }), m.gold, 0, 0.455, 0.418);
+  const shieldInner = shield.clone();
+  add(baseParts, new THREE.ExtrudeGeometry(shieldInner, { depth: 0.016, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 12 }), m.goldDark, 0, 0.445, 0.466, 0, 0, 0, 0.76, 0.76, 1);
+  // gem in a gold bezel
+  add(baseParts, new THREE.TorusGeometry(0.068, 0.016, 8, 22), m.gold, 0, 0.52, 0.488);
+  add(baseParts, new THREE.OctahedronGeometry(0.062, 0), m.gem, 0, 0.52, 0.505, 0, 0, 0, 1, 1.25, 0.55);
+  // keyhole
+  add(baseParts, new THREE.CylinderGeometry(0.032, 0.032, 0.026, 14), m.iron, 0, 0.41, 0.49, Math.PI / 2, 0, 0);
+  addBox(baseParts, m.iron, 0.032, 0.075, 0.024, 0, 0.365, 0.49);
+  for (const [rx, ry] of [[-0.115, 0.60], [0.115, 0.60], [-0.105, 0.315], [0.105, 0.315]]) addSphere(baseParts, m.goldDark, 0.022, rx, ry, 0.465);
+  // ornamental little curls beside the lock
+  add(baseParts, new THREE.TorusGeometry(0.06, 0.012, 6, 16, Math.PI), m.goldDark, -0.215, 0.43, 0.462, 0, 0, 0.5);
+  add(baseParts, new THREE.TorusGeometry(0.06, 0.012, 6, 16, Math.PI), m.goldDark, 0.215, 0.43, 0.462, 0, 0, -0.5);
+
+  /* ---------- domed lid ---------- */
+  const lidSection = (expand = 0) => {
+    const d = 0.86, h = 0.32, e = expand;
+    const s = new THREE.Shape();
+    s.moveTo(-e, -e); s.lineTo(d + e, -e); s.lineTo(d + e, 0.06 + e);
+    s.bezierCurveTo(d * 0.95, 0.22 + e, d * 0.74, h + e, d * 0.5, h + e);
+    s.bezierCurveTo(d * 0.26, h + e, d * 0.05, 0.22 + e, -e, 0.06 + e);
+    s.closePath();
+    return s;
+  };
+  const lidGeometry = (width, expand = 0) => {
+    const g = new THREE.ExtrudeGeometry(lidSection(expand), { depth: width, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.02, bevelSegments: 2, steps: 1, curveSegments: 20 });
+    g.rotateY(-Math.PI / 2);
+    g.translate(width / 2, 0, 0);
+    return g;
+  };
+  add(lidParts, lidGeometry(1.32, 0), m.wood, 0, 0, 0);
+  for (const x of [-0.62, -0.45, 0, 0.45, 0.62]) {
+    add(lidParts, lidGeometry(0.075, 0.018), m.gold, x, 0, 0);
+  }
+  // lid lip and clasp
+  addBox(lidParts, m.goldDark, 1.31, 0.036, 0.045, 0, 0.06, 0.855);
+  addBox(lidParts, m.gold, 0.19, 0.13, 0.04, 0, 0.085, 0.872);
+  add(lidParts, new THREE.OctahedronGeometry(0.05, 0), m.gem, 0, 0.105, 0.895, 0, 0, 0, 1, 1.18, 0.55);
+  // rivet heads on the front of each lid band
+  for (const x of [-0.62, -0.45, 0, 0.45, 0.62]) {
+    for (const y of [0.085, 0.155]) addSphere(lidParts, m.goldDark, 0.018, x, y, 0.889);
+  }
+  // back hinge bosses
+  for (const x of [-0.52, 0.52]) {
+    add(baseParts, new THREE.CylinderGeometry(0.065, 0.065, 0.09, 14), m.goldDark, x, 0.635, -0.435, 0, 0, Math.PI / 2);
+    add(lidParts, new THREE.CylinderGeometry(0.072, 0.072, 0.055, 14), m.gold, x, -0.02, 0.0, 0, 0, Math.PI / 2);
+  }
+  // centre ridge crest on top of the lid
+  add(lidParts, new THREE.OctahedronGeometry(0.075, 0), m.goldDark, 0, 0.385, 0.41, 0, 0, 0, 1.0, 0.45, 1.7);
+
+  const mergeBucket = (bucket, parent, suffix) => {
+    const byMaterial = new Map();
+    for (const part of bucket) {
+      if (!byMaterial.has(part.material)) byMaterial.set(part.material, []);
+      byMaterial.get(part.material).push(part.geometry);
+    }
+    const meshes = [];
+    for (const [material, geometries] of byMaterial) {
+      const merged = mergeGeometries(geometries, false);
+      if (!merged) {
+        for (const geometry of geometries) {
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); meshes.push(mesh);
+        }
+        continue;
+      }
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.name = 'Chest' + suffix + '_' + (material.name || 'part');
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      meshes.push(mesh);
+    }
+    return meshes;
+  };
+  const baseMeshes = mergeBucket(baseParts, group, 'Base');
+  const lidMeshes = mergeBucket(lidParts, lidPivot, 'Lid');
+  const hitMeshes = [...baseMeshes, ...lidMeshes];
+
+  // glowing interior slab, visible only once the lid is open
+  const innerGlow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.028, 0.58), m.innerGlow);
+  innerGlow.position.set(0, 0.654, 0);
+  innerGlow.visible = false;
+  innerGlow.castShadow = false;
+  innerGlow.receiveShadow = false;
+  group.add(innerGlow);
+
+  // gold spill: radial ground rays + vertical god rays + floating dust
   const glow = new THREE.Group();
   glow.position.y = 0.02;
   glow.visible = false;
@@ -1665,20 +1907,35 @@ function createChestModel() {
   glow.add(ground);
   const beamMat = new THREE.MeshBasicMaterial({ map: chestRayTexture, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   const beams = new THREE.Group();
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 2.9), beamMat);
-    beam.position.set(Math.sin(a) * 0.26, 1.46, Math.cos(a) * 0.26);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 3.0), beamMat);
+    beam.position.set(Math.sin(a) * 0.22, 1.42, Math.cos(a) * 0.22);
     beam.rotation.y = a;
     beam.renderOrder = 4;
     beams.add(beam);
   }
   glow.add(beams);
-  const light = new THREE.PointLight(0xffbf5a, 0, 11, 2);
-  light.position.y = 0.55;
+  const sparkGeo = new THREE.BufferGeometry();
+  const sparkPos = new Float32Array(34 * 3);
+  let sparkSeed = 777;
+  const sr = () => { sparkSeed = (sparkSeed * 1103515245 + 12345) >>> 0; return sparkSeed / 4294967296; };
+  for (let i = 0; i < 34; i++) {
+    const a = sr() * Math.PI * 2, r = 0.16 + sr() * 1.1;
+    sparkPos[i * 3] = Math.sin(a) * r;
+    sparkPos[i * 3 + 1] = 0.12 + sr() * 1.55;
+    sparkPos[i * 3 + 2] = Math.cos(a) * r;
+  }
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  const sparkMat = new THREE.PointsMaterial({ map: chestSparkTexture, color: 0xffd383, size: 0.13, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true });
+  const sparkles = new THREE.Points(sparkGeo, sparkMat);
+  sparkles.frustumCulled = false;
+  glow.add(sparkles);
+  const light = new THREE.PointLight(0xffbf5a, 0, 12, 2);
+  light.position.y = 0.85;
   group.add(light);
 
-  return { group, lidPivot, hitMeshes, innerGlow, glow, ground, groundMat, beamMat, beams, light };
+  return { group, lidPivot, hitMeshes, innerGlow, glow, ground, groundMat, beamMat, beams, sparkles, sparkMat, light };
 }
 
 /* ---------- raised platform + stairs ---------- */
@@ -1824,7 +2081,7 @@ function setupChests() {
       lidPivot: model.lidPivot,
       hitMeshes: model.hitMeshes,
       innerGlow: model.innerGlow,
-      glow: { group: model.glow, ground: model.ground, groundMat: model.groundMat, beamMat: model.beamMat, beams: model.beams, light: model.light },
+      glow: { group: model.glow, ground: model.ground, groundMat: model.groundMat, beamMat: model.beamMat, beams: model.beams, sparkles: model.sparkles, sparkMat: model.sparkMat, light: model.light },
       opened: false,
       age: 0,
       lootGiven: false,
@@ -1839,15 +2096,21 @@ function setupChests() {
 }
 
 function rollChestLoot(chest) {
-  const total = CHEST_LOOT.reduce((sum, entry) => sum + entry.weight, 0);
-  let roll = Math.random() * total;
-  for (const entry of CHEST_LOOT) {
-    roll -= entry.weight;
-    if (roll <= 0) return { id: entry.id, name: ITEMS[entry.id].name, qty: entry.qty || 1 };
+  const tableId = (LOOT_DATA.chests && LOOT_DATA.chests[chest.id]) || (LOOT_DATA.chests && LOOT_DATA.chests.default) || 'chest_default';
+  const table = LOOT_DATA.tables && LOOT_DATA.tables[tableId];
+  const drops = [];
+  if (!table || !Array.isArray(table.slots)) return drops;
+  for (const slot of table.slots) {
+    if (!slot || !slot.item || !ITEMS[slot.item]) continue;
+    const chance = Number(slot.chance);
+    if (!(chance > 0) || Math.random() * 100 >= chance) continue;
+    const min = Math.max(1, Math.floor(Number(slot.min) || 1));
+    const max = Math.max(min, Math.floor(Number(slot.max) || min));
+    const qty = min + Math.floor(Math.random() * (max - min + 1));
+    drops.push({ id: slot.item, name: ITEMS[slot.item].name, qty });
   }
-  return { id: CHEST_LOOT[0].id, name: ITEMS[CHEST_LOOT[0].id].name, qty: 1 };
+  return drops;
 }
-
 function chestInRange(chest) {
   if (!chest || !state.playerRoot) return false;
   const pos = chest.group.position;
@@ -1888,9 +2151,9 @@ function updateChests(dt) {
   for (const chest of state.chests) {
     if (!chest.opened) continue;
     chest.age += dt;
-    const lidT = Math.min(1, chest.age / 0.55);
+    const lidT = Math.min(1, chest.age / 0.62);
     const lidEase = lidT * lidT * (3 - 2 * lidT);
-    chest.lidPivot.rotation.x = -1.18 * lidEase;
+    chest.lidPivot.rotation.x = -1.92 * lidEase;
     const t = chest.age;
     if (t < CHEST_GLOW_SECONDS + 0.15) {
       const grow = Math.min(1, t / 0.32);
@@ -1901,19 +2164,30 @@ function updateChests(dt) {
       chest.glow.groundMat.opacity = 0.92 * intensity;
       chest.glow.beamMat.opacity = 0.72 * intensity;
       chest.glow.beams.scale.set(0.8 + 0.35 * grow, 0.5 + 0.65 * grow, 0.8 + 0.35 * grow);
-      chest.glow.light.intensity = 8.5 * intensity;
+      if (chest.glow.sparkMat) {
+        chest.glow.sparkMat.opacity = 0.92 * intensity;
+        if (chest.glow.sparkles) chest.glow.sparkles.rotation.y = t * 0.45;
+      }
+      chest.glow.light.intensity = 12 * intensity;
       chest.glow.group.visible = true;
       chest.innerGlow.material.opacity = 0.85;
     } else {
       chest.glow.group.visible = false;
       chest.glow.light.intensity = 0;
-      chest.innerGlow.visible = false;
+      // keep a soft golden bed glowing inside the open chest after the burst fades
+      chest.innerGlow.visible = true;
+      chest.innerGlow.material.opacity = 0.34;
     }
     if (!chest.lootGiven && chest.age >= 0.28) {
       chest.lootGiven = true;
-      const loot = rollChestLoot(chest);
-      giveItem(loot.id, loot.qty);
-      showToast('宝箱开启 · 获得 ' + loot.name + ' ×' + loot.qty + '（按 B 或点击右下角行囊打开背包）', 2600);
+      const drops = rollChestLoot(chest);
+      for (const loot of drops) giveItem(loot.id, loot.qty, { silent: true });
+      if (drops.length) {
+        showChestLootPopup(drops);
+        chest.lastDrops = drops.map((drop) => ({ ...drop }));
+      } else {
+        showToast('宝箱开启 · 里面只有灰尘……', 2200);
+      }
     }
   }
 }
@@ -2050,7 +2324,7 @@ function updateObjectiveUi() {
   } else if (state.shardCount === 0) {
     detail = '先找到匠坊院，打开铁门，在露天锻炉旁取出第一枚核心。跟着光柱前进。';
   } else if (state.shardCount === 1) {
-    detail = '从匠坊院东拱门进入南侧回廊，沿长廊继续向南。';
+    detail = '沿南侧大道继续向南，第二枚核心位于道路中央。';
   } else if (state.shardCount === 2) {
     detail = '前方回廊尽头还有最后一枚核心，取回后即可开启撤离门。';
   } else {
@@ -2092,19 +2366,18 @@ function rebuildInventoryTotals() {
   return counts;
 }
 function addItemToSlots(slots, id, quantity) {
-  let remaining = Math.max(0, quantity);
+  let remaining = Math.max(0, Math.floor(quantity));
   for (const slot of slots) {
     if (!remaining) break;
-    if (!slot || slot.id !== id || slot.count >= STACK_MAX) continue;
-    const add = Math.min(remaining, STACK_MAX - slot.count);
-    slot.count += add;
-    remaining -= add;
+    if (!slot || slot.id !== id) continue;
+    // Unlimited stacks: identical items always merge into the same slot.
+    slot.count += remaining;
+    remaining = 0;
   }
   for (let i = 0; i < slots.length && remaining > 0; i++) {
     if (slots[i]) continue;
-    const add = Math.min(remaining, STACK_MAX);
-    slots[i] = { id, count: add };
-    remaining -= add;
+    slots[i] = { id, count: remaining };
+    remaining = 0;
   }
   return remaining;
 }
@@ -2186,18 +2459,16 @@ function moveBagStackToHotbar(bagIndex) {
     showToast(ITEMS[bagSlot.id].name + ' ×' + bagSlot.count + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
     return true;
   }
-  const space = STACK_MAX - target.count;
-  if (space <= 0) { showToast('该快捷栏已堆叠到上限', 1800); return false; }
-  const moved = Math.min(space, bagSlot.count);
+  const moved = bagSlot.count;
   target.count += moved;
-  bagSlot.count -= moved;
-  if (bagSlot.count <= 0) state.bag[bagIndex] = null;
+  bagSlot.count = 0;
+  state.bag[bagIndex] = null;
   rebuildInventoryTotals();
   renderInventoryUi();
   showToast(ITEMS[bagSlot.id].name + ' ×' + moved + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
   return true;
 }
-function giveItem(id, quantity = 1) {
+function giveItem(id, quantity = 1, options = {}) {
   if (!ITEMS[id] || !(quantity > 0)) return false;
   let remaining = Math.floor(quantity);
   remaining = addItemToSlots(state.hotbar, id, remaining);
@@ -2206,16 +2477,20 @@ function giveItem(id, quantity = 1) {
   const added = Math.floor(quantity) - remaining;
   rebuildInventoryTotals();
   renderInventoryUi();
-  if (added <= 0) {
-    showToast('行囊已满，无法再放入 ' + ITEMS[id].name, 2400);
+  if (!options.silent) {
+    if (added <= 0) {
+      showToast('行囊已满，无法再放入 ' + ITEMS[id].name, 2400);
+      return false;
+    }
+    if (overflowToBag > 0 && remaining > 0) {
+      showToast('快捷栏与背包已满，只放入了 ' + ITEMS[id].name + ' ×' + added, 2600);
+    } else if (overflowToBag > 0) {
+      showToast('快捷栏已满 · ' + ITEMS[id].name + ' ×' + (overflowToBag - remaining) + ' 已自动放入背包', 2600);
+    } else {
+      showToast('获得道具 · ' + ITEMS[id].name + ' ×' + added + '（按 B 或点击右下角行囊打开背包）', 2400);
+    }
+  } else if (added <= 0) {
     return false;
-  }
-  if (overflowToBag > 0 && remaining > 0) {
-    showToast('快捷栏与背包已满，只放入了 ' + ITEMS[id].name + ' ×' + added, 2600);
-  } else if (overflowToBag > 0) {
-    showToast('快捷栏已满 · ' + ITEMS[id].name + ' ×' + (overflowToBag - remaining) + ' 已自动放入背包', 2600);
-  } else {
-    showToast('获得道具 · ' + ITEMS[id].name + ' ×' + added + '（按 B 或点击右下角行囊打开背包）', 2400);
   }
   return true;
 }
@@ -2235,12 +2510,14 @@ function useSelectedItem() {
     showToast('当前快捷栏没有可使用道具', 1600);
     return false;
   }
-  if (slot.id === 'white_eye') {
+  const item = ITEMS[slot.id];
+  const use = item && item.use;
+  if (use && use.type === 'xray') {
     slot.count -= 1;
     if (slot.count <= 0) state.hotbar[state.hotbarSelected] = null;
     rebuildInventoryTotals();
     renderInventoryUi();
-    activateWhiteEye(XRAY_SECONDS);
+    activateWhiteEye(Number(use.seconds) || XRAY_SECONDS);
     return true;
   }
   showToast(ITEMS[slot.id].name + ' 暂时无法直接使用', 1600);
@@ -2916,7 +3193,7 @@ function frame(now) {
     updateSpells(dt);
   }
   updateCamera(dt);
-  updateEnvironment(state.environment, dt, state.elapsed);
+  updateEnvironment(state.environment, dt, state.elapsed, state.playerRoot ? state.playerRoot.position : state.camera.position);
   updateXray();
   state.renderer.render(state.scene, state.camera);
 
@@ -2955,7 +3232,7 @@ async function init() {
   setupChests();
   setupPicking();
   createAshParticles();
-  state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M });
+  state.environment = setupEnvironment({ scene: state.scene, layout: state.layout, mazeScene: state.mazeScene, renderer: state.renderer, cellM: CELL_M, torchPlacements: TORCH_DATA });
   setupSealedArmories();
   setupXrayMarkers();
   positionSun(true);
@@ -2984,7 +3261,7 @@ async function init() {
     get renderer() { return state.renderer; },
     get player() { return { x: state.playerRoot.position.x, y: state.playerRoot.position.y, z: state.playerRoot.position.z }; },
     listShards() { return state.shards.map((s) => ({ index: s.index, cell: s.def.cell, name: s.def.name, collected: s.collected, position: { x: s.position.x, z: s.position.z } })); },
-    listDoors() { return Array.from(state.doors.values()).map((d) => ({ id: d.rec.id, name: d.rec.name_zh, group: d.rec.group, open: d.open, raw: d.raw, target: d.target, leaves: d.leaves.length })); },
+    listDoors() { return Array.from(state.doors.values()).map((d) => ({ id: d.rec.id, name: d.rec.name_zh, group: d.rec.group, open: d.open, raw: d.raw, target: d.target, leaves: d.leaves.length, passThrough: !!d.passThrough })); },
     nearestDoor() { const d = findNearestDoor(); return d ? d.rec.id : null; },
     prompt() { return state.promptText; },
     teleportBlender(x, y) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; const gy = groundHeightAt(px, pz); state.playerRoot.position.set(px, gy, pz); state.playerGroundY = gy; state.sunTargetLast.set(999, 0, 999); updateCamera(0.016); },
@@ -2997,6 +3274,7 @@ async function init() {
     pickAt(x, y) { return handlePick(x, y); },
     setView(mode) { return toggleView(mode); },
     giveItem(id, quantity = 1) { return giveItem(id, quantity); },
+    getLootData() { return { items: ITEM_DATABASE, tables: LOOT_DATA.tables || {}, chests: LOOT_DATA.chests || {}, chanceUnit: LOOT_DATA.chanceUnit || null, reservedSlots: Object.values(LOOT_DATA.tables || {}).flatMap((table) => (table.slots || []).filter((slot) => slot && slot.reserved).map((slot) => ({ table: table.name, slot: slot.slot }))) }; },
     selectHotbar(slot) { selectHotbar(slot); return state.hotbarSelected; },
     getInventory() {
       rebuildInventoryTotals();
@@ -3080,7 +3358,9 @@ async function init() {
         fillIntensity: state.fill ? state.fill.intensity : null,
         playerLight: state.playerLight ? { intensity: state.playerLight.intensity, distance: state.playerLight.distance, decay: state.playerLight.decay } : null,
         torchCount: env ? env.torches.length : 0,
-        torchExample: env && env.torches[0] ? { baseIntensity: env.torches[0].baseIntensity, distance: env.torches[0].light.distance } : null,
+        torchLightCount: env && env.torchLights ? env.torchLights.length : 0,
+        torchExample: env && env.torchLights && env.torchLights[0] ? { baseIntensity: env.torchBaseIntensity, distance: env.torchLightDistance, decay: env.torchLightDecay, currentIntensity: env.torchLights[0].intensity } : null,
+        torchPlacementCount: env && env.torchPlacementCount != null ? env.torchPlacementCount : null,
         environmentIntensity: state.scene.environmentIntensity,
       };
     },
@@ -3099,6 +3379,7 @@ async function init() {
       const info = state.renderer.info.render;
       return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0 }; 
     },
+    getGateSeals() { return { passThroughDoors: PASS_THROUGH_DOOR_IDS.slice(), zones: EXTRA_GATE_ZONES.map((z) => ({ zone: z.zone, name: z.nameZh, sealEdges: z.sealEdges.map((edge) => edge.join(':')) })), totalSealMeshes: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0 }; },
     getSealedRooms() {
       return SEALED_ARMORY_ROOMS.map((room) => {
         const zone = (state.layout.zones || []).find((z) => z.id === room.zone);
@@ -3111,7 +3392,8 @@ async function init() {
           doorEdge: door && door.rec.edge ? door.rec.edge.join(':') : null,
           doorOpen: !!(door && door.open),
           chestPos: chest && chest.def ? chest.def.pos_m : null,
-          visualWalls: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0,
+          visualWalls: state.sealedWallMeshes ? state.sealedWallMeshes.filter((m) => m.userData.sealedRoomZone === room.zone).length : 0,
+          allSealWalls: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0,
           zoneCenter: zone && zone.center_m ? zone.center_m : null,
         };
       });
