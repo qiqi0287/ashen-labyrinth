@@ -270,3 +270,34 @@ body.view-first #stage{cursor:crosshair}
 .xray-status.stealth-status svg{width:1.3rem;height:1.5rem;color:#b9e9ff}
 .xray-status.stealth-status b{color:#fff}
 @media (max-width:720px){.xray-status.chase-status{top:5.5rem}.xray-status.stealth-status{top:8rem}}
+
+/* ---------- v1.9: flashlight, blindness, item drops and inventory discard UI ---------- */
+.blind-veil{position:fixed;inset:0;z-index:9;pointer-events:none;
+  background:radial-gradient(circle at 50% 48%,rgba(0,0,0,0) 0 7%,rgba(0,0,0,.6) 19%,rgba(0,0,0,.94) 40%,#000 64%);
+  animation:blind-breathe 2.4s ease-in-out infinite alternate}
+.blind-veil span{position:absolute;left:50%;top:23%;transform:translateX(-50%);color:rgba(242,233,226,.48);
+  font-size:.68rem;letter-spacing:.22em;text-shadow:0 0 12px #000}
+@keyframes blind-breathe{from{opacity:.9}to{opacity:.99}}
+.xray-status.flashlight-status{top:11.35rem;border-color:rgba(255,225,150,.48);background:rgba(27,22,8,.86);color:#fff2cb}
+.xray-status.flashlight-status svg{width:1.55rem;height:1.55rem;color:#ffe7a6}
+.xray-status.flashlight-status.on{border-color:rgba(255,228,155,.86);box-shadow:0 0 24px rgba(255,206,110,.18)}
+.xray-status.flashlight-status.depleted{opacity:.62;color:#c7b998}
+.xray-status .flashlight-meter{display:inline-block;width:4.4rem;height:.32rem;border:1px solid rgba(255,225,150,.35);border-radius:99px;overflow:hidden;background:rgba(0,0,0,.35)}
+.xray-status .flashlight-meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe9a9,#ffbd5d)}
+.inventory-slot[draggable="true"]{cursor:grab}
+.inventory-slot.dragging{opacity:.42}
+.inventory-slot .inv-battery{position:absolute;left:.3rem;bottom:.25rem;padding:.08rem .24rem;border:1px solid rgba(255,225,150,.32);border-radius:.2rem;
+  color:#ffe5a4;font-size:.57rem;line-height:1.1;background:rgba(22,16,6,.72);font-variant-numeric:tabular-nums}
+.inventory-drop-zone{margin-top:.9rem;padding:.78rem 1rem;border:1px dashed rgba(255,181,111,.45);border-radius:.35rem;
+  background:rgba(255,181,111,.045);display:flex;align-items:center;gap:.8rem;color:var(--muted);font-size:.75rem;line-height:1.55}
+.inventory-drop-zone strong{color:#ffd6a4;font-size:.8rem;letter-spacing:.12em;white-space:nowrap}
+.inventory-drop-zone.drag-over{border-color:var(--ember);background:rgba(255,124,57,.14);color:#fff1de;box-shadow:inset 0 0 24px rgba(255,124,57,.12)}
+.inventory-menu{position:fixed;z-index:96;min-width:11rem;padding:.4rem;display:grid;gap:.2rem;border:1px solid var(--line-strong);
+  background:rgba(7,10,15,.98);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+.inventory-menu strong{padding:.3rem .55rem .4rem;color:var(--muted);font-size:.68rem;font-weight:500;letter-spacing:.06em;border-bottom:1px solid var(--line)}
+.inventory-menu button{display:block;width:100%;padding:.5rem .55rem;border:0;border-radius:.2rem;background:transparent;color:var(--paper);
+  text-align:left;font-size:.78rem;letter-spacing:.04em;cursor:pointer}
+.inventory-menu button:hover{background:rgba(255,181,111,.13);color:#ffe4c4}
+.inventory-menu button[data-action="drop-all"]{color:#ffb8b0}
+@media (max-width:720px){.xray-status.flashlight-status{top:10.4rem}}
+

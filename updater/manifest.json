@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T08:57:12.887Z",
-  "label": "v1.8.1",
+  "generatedAt": "2026-12-23T11:32:40.733Z",
+  "label": "v1.9.0",
   "managed": [
     "game/",
     "tools/",
@@ -37,6 +37,41 @@
       "sha256": "a556ad3b76c69ea05811a15e4b7bfef3be8e92b0d0eb9bc70b686cb3cd38609e"
     },
     {
+      "path": "game/assets/audio/chest_open.wav",
+      "size": 92654,
+      "sha256": "c7a340a2142f336ec8f088617f088ebb204caf2c0a9514f69587196610f82aa3"
+    },
+    {
+      "path": "game/assets/audio/door_close.wav",
+      "size": 54728,
+      "sha256": "ede703a3f8fbb6d8fe78405334c4511b76c26f26fdcda27de5dacf791ae209ee"
+    },
+    {
+      "path": "game/assets/audio/door_open.wav",
+      "size": 68840,
+      "sha256": "b953b0292b9cd738581bb1ef0948464d0c7ef0fa42faf49a47ca672aead1bbd8"
+    },
+    {
+      "path": "game/assets/audio/flashlight_click.wav",
+      "size": 9746,
+      "sha256": "18612becfb47c726db3eeafd0ef9d5bfac7db04d9f2d9c3ede17142f8e905b82"
+    },
+    {
+      "path": "game/assets/audio/item_drop.wav",
+      "size": 40616,
+      "sha256": "87e71b3ba3d0b4ac92cca949090f85e9d08e625f55894427e7d5f6f1f9e03068"
+    },
+    {
+      "path": "game/assets/audio/item_pickup.wav",
+      "size": 45908,
+      "sha256": "81a5c98ffbd8722fc00c1cdd7aa3ba164b9c55de56725c22ed8e11519835f9a2"
+    },
+    {
+      "path": "game/assets/audio/item_use.wav",
+      "size": 63548,
+      "sha256": "c0d37130b2edaedacfd0fa6bc29df691fd7a50deb81af52767e47e217cc83532"
+    },
+    {
       "path": "game/assets/audio/monster_chase_loop.wav",
       "size": 2646044,
       "sha256": "6c5183a179f9f029a15a85cc628e3537f6ee90126f4e366e10d4a312f7a71d75"
@@ -45,6 +80,11 @@
       "path": "game/assets/audio/monster_lock.wav",
       "size": 232892,
       "sha256": "d9b770c9a882b307e9bf94a0adcb6c5c61ec98b37736c98548ddb039a4a9ffd2"
+    },
+    {
+      "path": "game/assets/audio/player_step.wav",
+      "size": 17684,
+      "sha256": "d3d947cb4a883ab13e2aa781ef38d70b500f8e650abb97570d6d1afc292c3152"
     },
     {
       "path": "game/assets/audio/revive_armor.wav",
@@ -80,6 +120,16 @@
       "path": "game/assets/models/characters/ram.glb",
       "size": 24663988,
       "sha256": "cabe8e8dc7df417b94d98977cf32e2c1aa303ec98a11e3a37964aacefde98453"
+    },
+    {
+      "path": "game/assets/models/monsters/ximang.glb",
+      "size": 3268260,
+      "sha256": "024f7f8396a7f7361eb85798b3358ea8a2a8983ba36589978efd4d7af48d44c0"
+    },
+    {
+      "path": "game/assets/models/monsters/xiyi.glb",
+      "size": 2428900,
+      "sha256": "d9bbb03f334fa7c0cc639a236b8934ff1c597e8aadf973f4ebcf8a38eb73d991"
     },
     {
       "path": "game/assets/models/RobotExpressive.glb",
@@ -123,18 +173,18 @@
     },
     {
       "path": "game/data/items.json",
-      "size": 1502,
-      "sha256": "8907855a9b47b28199996885a7401bc086280465baab164b76a0a3912e343cc2"
+      "size": 3472,
+      "sha256": "b3f986f7bd034ebb87702114820571827bce69b90429fee4547ab5a72977707e"
     },
     {
       "path": "game/data/loot_tables.json",
-      "size": 1509,
-      "sha256": "139e9728ffa8724dee58a9999dfb2fd6ec6747036204b21288f87ba5918d3d58"
+      "size": 1508,
+      "sha256": "92d1c92576f9b95e18099b60ad5ec21e647b3bc8529903310a0cee75ed79058f"
     },
     {
       "path": "game/data/monsters.json",
-      "size": 3511,
-      "sha256": "666c59a08cdb5f2460a1382bb631638e57dfe2d2911d584c1228cd739336c3c1"
+      "size": 10314,
+      "sha256": "faa7c4fb10c9283361d2b92d588b301ff4afff8f11f2061e3df9e907aabab71c"
     },
     {
       "path": "game/data/torch_placements.json",
@@ -143,8 +193,8 @@
     },
     {
       "path": "game/index.html",
-      "size": 17133,
-      "sha256": "7cdb4472d3c11a0d10b0435e1d93826888ff885f1d5f38b14e91d9581a1a0d04"
+      "size": 19040,
+      "sha256": "f0322375a024652a98183950a6e8c9098089f3d271fb84e1811224259f04b49a"
     },
     {
       "path": "game/launch_start.bat",
@@ -158,23 +208,23 @@
     },
     {
       "path": "game/monsters/index.html",
-      "size": 3907,
-      "sha256": "4a925cfb20f39cce7e41306da2b58d89af749b721c1631e2134270153aba69c9"
+      "size": 3421,
+      "sha256": "8f71f7280e1a76bdf7d8fc17df94947a6e87854e3395d29b2848a43ce9efc036"
     },
     {
       "path": "game/monsters/monsters.css",
-      "size": 7390,
-      "sha256": "4d6f9c9d27159c34964944365782e36dd7d5cc61eca6d89dfa004c03d037aabb"
+      "size": 8665,
+      "sha256": "dbb1e4b7d00b1df3b2ff4b825a1fec069668709f05c8940b2f587822792ef689"
     },
     {
       "path": "game/monsters/monsters.js",
-      "size": 17154,
-      "sha256": "d90fea5ac67cd9ca242ebe8d2608c330b8f1fb6384b70996c6d213a08b9a6b6a"
+      "size": 40175,
+      "sha256": "f5bb6fa17f541b4af4b7e1a2b073a4fb507c81bef2f3f87250556c3af14b16d4"
     },
     {
       "path": "game/play/audio.js",
-      "size": 5417,
-      "sha256": "569e8b2cdbd352bc9ed40e8bbaf3ae2cd7d34e7d72bdb07e62a741dbc123c9b7"
+      "size": 6780,
+      "sha256": "9674814a1c93e1302debfd3f4df2d60458217531a80ec92e981c647a0eb86fc1"
     },
     {
       "path": "game/play/bubble.js",
@@ -193,13 +243,13 @@
     },
     {
       "path": "game/play/index.html",
-      "size": 19617,
-      "sha256": "72e179b1a83b7321de605ac6e3604c083098e4f229fdbc9f8e3f128c1eb87e15"
+      "size": 23720,
+      "sha256": "c942c57821e76c25b5e4eab4d6f58e8ec64821433cfadf0750d8897e39a39ba2"
     },
     {
       "path": "game/play/monsters.js",
-      "size": 32723,
-      "sha256": "b32544d5a65964e1ab57f2ac414f456f1a70db61b6be54d1927e8820d9a971ec"
+      "size": 60174,
+      "sha256": "b5f422de68c7e884c0bf603fdf36e61f2cc789d5e4ccdca7ac5d9ee97760ef2b"
     },
     {
       "path": "game/play/nightSky.js",
@@ -208,13 +258,13 @@
     },
     {
       "path": "game/play/play.css",
-      "size": 21608,
-      "sha256": "ca33bda1580639e5668e3effeac39a24c9187f69eb378a47141da88165f6d52e"
+      "size": 24529,
+      "sha256": "a2ca54e6133bb448d80d40013947f5c0ee34d570f29617660103dec4849a7615"
     },
     {
       "path": "game/play/play.js",
-      "size": 175087,
-      "sha256": "616f2ec5c4c9b629a0a693e41cc15f5fc69b301b9863f0df26f5b55eade63e38"
+      "size": 210091,
+      "sha256": "65254370abb969aa0cb68ecce4714820b11df0c556d4636cbb7508823cbc77a1"
     },
     {
       "path": "game/play/sealedRooms.js",
@@ -347,6 +397,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 181716748,
-  "fileCount": 64
+  "totalBytes": 187912963,
+  "fileCount": 74
 }

@@ -1,8 +1,8 @@
 {
-  "_comment": "宝箱战利品配置。每个宝箱按 chests 映射到 tables 中的一张表；rollMode=weighted_pick 表示每次开箱从有效槽位按 chance 权重抽取 1 件。默认表白眼与复活甲各 50%，所以每箱只会获得其中 1 件；slot 3–4 预留给后续宝箱道具。",
-  "version": 2,
-  "updated": "2026-12-22",
-  "chanceUnit": "percent",
+  "_comment": "宝箱战利品配置。每个宝箱按 chests 映射到 tables 中的一张表；rollMode=weighted_pick 表示每次开箱从有效槽位按 chance 权重抽取 1 件。白眼与复活甲权重 50:50，并新增手电筒权重 25（归一化后实际约 40% / 40% / 20%）；每个宝箱必定只获得一件道具。slot 4 预留给后续宝箱道具。",
+  "version": 3,
+  "updated": "2026-12-23",
+  "chanceUnit": "weight",
   "rollMode": "weighted_pick",
   "tables": {
     "chest_default": {
@@ -24,12 +24,10 @@
         },
         {
           "slot": 3,
-          "item": null,
-          "chance": 0,
-          "min": 0,
-          "max": 0,
-          "reserved": true,
-          "note": "预留：后续宝箱道具"
+          "item": "flashlight",
+          "chance": 25,
+          "min": 1,
+          "max": 1
         },
         {
           "slot": 4,

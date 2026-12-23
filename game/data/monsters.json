@@ -1,20 +1,31 @@
 {
-  "_comment": "怪物名册与对局出生点。当前仅登记示例机器人临时怪物；后续可在 types 中增加不同类型，并在 spawns 中指定出生/巡逻路线。坐标使用迷宫布局米制（游戏世界 = 2× XZ）。",
-  "version": 1,
-  "updated": "2026-12-22",
+  "_comment": "怪物名册与对局规则。2026-12-23 起：对局共 5 只怪物，开局由游戏在全图可通行格随机放置，且不在玩家出生/复活点周围；三条 spawns 为示警机器人，另 1 只希盲、1 只希夷。类型里的 ai=sight 用扇形视觉，ai=hearing 用圆形听觉（无视觉，蒙眼），ai=ghost 为无视墙/门的幽灵；模型路径均相对 game/assets/models/。",
+  "version": 3,
+  "updated": "2026-12-23",
   "bubbleTrapBaseSeconds": 2,
+  "navigation": {
+    "agentRadiusM": 0.62
+  },
+  "spawnRules": {
+    "minDistanceFromPlayerSpawnM": 30,
+    "minSeparationM": 8,
+    "respawnMinDistanceFromPlayerM": 14
+  },
   "types": {
     "robot_sentinel": {
       "id": "robot_sentinel",
       "name": "示警机器人",
-      "subtitle": "临时怪物 · 示例机器人",
-      "role": "巡猎型",
-      "description": "目前暂时借用示例机器人充当怪物。它会沿固定路线巡行，用朝向自己的扇形视野搜寻玩家；一旦看见玩家就发起追击，贴近后蓄力抓捕。它的重量为最轻的 1 级。",
+      "subtitle": "巡猎机器人 · 示例机器人模型",
+      "role": "视觉追猎型",
+      "ai": "sight",
+      "description": "以示例机器人模型充当的示警机器人。它们开局在全图随机位置出现，随后在可通行区域游荡；用朝向自己的扇形视野搜寻玩家。看到玩家后发起追击，贴近后蓄力抓捕。它们的重量是最轻的 1 级。",
       "model": "RobotExpressive.glb",
       "heightM": 1.68,
+      "bodyRadiusM": 0.5,
       "weightLevel": 1,
       "weightLabel": "1 级 · 最轻",
       "bubbleTrapSeconds": 2,
+      "sightMemorySeconds": 2,
       "vision": {
         "rangeM": 14,
         "halfAngleDeg": 35,
@@ -38,14 +49,19 @@
       },
       "traits": [
         {
-          "id": "cone_vision",
-          "name": "朝向扇形视野",
-          "description": "以自身朝向为中轴、左右各 35° 的 70° 扇形，最远 14 m。视线会被墙体和关闭的门挡住；视野扇区当前直接画在地面上。"
+          "id": "random_spawn",
+          "name": "全图随机出现",
+          "description": "开局在全图可通行的格子中随机放置，不会出现在玩家出生/复活点周围；之后在可行走区域随机游荡。"
         },
         {
-          "id": "pursuit",
-          "name": "追猎",
-          "description": "玩家进入并持续留在视野中时立即切入追击。玩家离开扇形范围、被墙体挡住、进入隐匿，或被水泡困住时立刻停止追击。"
+          "id": "cone_vision",
+          "name": "朝向扇形视野",
+          "description": "以自身朝向为中轴、左右各 35° 的 70° 扇形，最远 14 m。视线会被墙体和关闭的门挡住；视野扇区直接画在地面上。"
+        },
+        {
+          "id": "pursuit_memory",
+          "name": "2 秒视野记忆",
+          "description": "玩家离开视野后仍保持锁定 2 秒；这 2 秒内玩家再次出现在视野中会继续追击，否则才脱离追击。"
         },
         {
           "id": "grab",
@@ -55,61 +71,188 @@
         {
           "id": "weight_1",
           "name": "重量等级 1",
-          "description": "最轻的怪物。被达妮娅的水泡击中后会浮空困住约 2.0 秒，期间不会追猎或攻击；未来更重的怪物会缩短这个时间。"
+          "description": "最轻的怪物。被达妮娅的水泡击中后会浮空困住约 2.0 秒，期间不会追猎或攻击。"
         }
       ],
-      "counterplay": "听到锁定音效后立刻拉开距离或躲到墙后；用达妮娅的水泡困住它，或利用复活甲触发后的 5 秒隐匿脱离视野。",
-      "archiveArt": "robot"
+      "counterplay": "离开视野后躲藏 2 秒以上，或使用隐匿/水泡；不要被它的扇形视野持续照到。",
+      "archiveArt": "robot",
+      "animationLabels": {
+        "idle": "常态",
+        "patrol": "巡行",
+        "chase": "追击",
+        "capture": "捕获挥击"
+      }
+    },
+    "ximang": {
+      "id": "ximang",
+      "name": "希盲",
+      "subtitle": "听觉追猎者 · 蒙眼者",
+      "role": "听觉追猎型",
+      "ai": "hearing",
+      "description": "没有眼睛、只用听觉捕猎的瘦长怪物。它的双眼被层层绷带完全蒙住，无法看见玩家，但拥有范围极大的圆形听觉。只要听见玩家发出的声音，它就会以极快的速度循着路径绕过墙体与关闭的门追来；当声音停止 0.5 秒后，它才会失去锁定。",
+      "model": "monsters/ximang.glb",
+      "heightM": 2.05,
+      "bodyRadiusM": 0.62,
+      "weightLevel": 2,
+      "weightLabel": "2 级 · 中等",
+      "bubbleTrapSeconds": 2,
+      "hearing": {
+        "rangeM": 80,
+        "graceSeconds": 0.5,
+        "blockedByWalls": false
+      },
+      "chase": {
+        "patrolSpeedMps": 0.95,
+        "chaseSpeedMps": 8,
+        "captureRangeM": 1.8,
+        "captureWindupS": 0.25,
+        "captureCooldownS": 1.5,
+        "turnRateRadS": 9
+      },
+      "animations": {
+        "idle": "Idle",
+        "patrol": "Walk",
+        "chase": "Run",
+        "capture": "Attack"
+      },
+      "traits": [
+        {
+          "id": "blind_hearing",
+          "name": "蒙眼与巨大听觉",
+          "description": "没有视觉，眼睛被绷带完全遮住；用半径约 80 m 的圆形听觉感知玩家发出的任何声音，声音不会被墙体阻隔。"
+        },
+        {
+          "id": "fast_charge",
+          "name": "极速循声追击",
+          "description": "听见玩家声音后会以约 8 m/s 的速度沿寻路路径冲向玩家；寻路会绕过墙体和关闭的门，不会穿墙。"
+        },
+        {
+          "id": "silence_break",
+          "name": "0.5 秒静默脱离",
+          "description": "玩家最后一次发出声音 0.5 秒后，它会立刻失去当前目标并恢复游荡，直到再次在听觉范围内听见声音。"
+        },
+        {
+          "id": "noise_cues",
+          "name": "会听见的声音",
+          "description": "跑步、开箱、攻击、拾取/使用/丢弃道具、开关门与手电筒等玩家发出的声音都会让它听见。"
+        },
+        {
+          "id": "grab",
+          "name": "近身捕获",
+          "description": "追上玩家后会进行快速抓击；没有复活甲时会被抓住并失败，复活甲可免疫一次并触发 5 秒隐匿。"
+        },
+        {
+          "id": "weight_2",
+          "name": "重量等级 2",
+          "description": "比机器人更重，水泡禁锢时间会按重量等级缩短（约 1.7 秒）。"
+        }
+      ],
+      "counterplay": "发现它时立刻停止奔跑和一切交互，安静 0.5 秒就能脱离；用墙体无法隔绝听觉，只能靠静默、水泡或隐匿。",
+      "archiveArt": "ximang",
+      "animationLabels": {
+        "idle": "常态",
+        "patrol": "行走",
+        "chase": "冲刺",
+        "capture": "抓击"
+      }
+    },
+    "xiyi": {
+      "id": "xiyi",
+      "name": "希夷",
+      "subtitle": "古老灵魂 · 近地悬浮",
+      "role": "幽魂感知型",
+      "ai": "ghost",
+      "description": "游荡在灰幕中的古老灵魂体，常年贴近地面漂浮。它能够穿过任何墙体与门，平时并不主动攻击；只有被玩家攻击，或玩家携带余烬核心并进入它的圆形感知范围时，才会开始缓慢飘向玩家。它的常态游荡速度等于玩家步行速度，索敌时也只是更慢地飘近；被攻击激怒后的索敌会持续约 8 秒。与它接触会令玩家致盲并减速，直到它失去索敌条件。",
+      "model": "monsters/xiyi.glb",
+      "heightM": 1.85,
+      "bodyRadiusM": 0.58,
+      "weightLevel": 3,
+      "weightLabel": "3 级 · 幽质",
+      "bubbleTrapSeconds": 2,
+      "ghost": {
+        "detectionRangeM": 26,
+        "baseSpeedMps": 2.6,
+        "aggroSpeedMps": 1.7,
+        "attackAggroSeconds": 8,
+        "contactRadiusM": 1.2,
+        "hoverHeightM": 0.45,
+        "lightExposureSeconds": 2,
+        "lightRespawnSeconds": 5,
+        "lightDecayPerSecond": 2
+      },
+      "animations": {
+        "idle": "Float",
+        "patrol": "Drift",
+        "chase": "Loom",
+        "dispel": "Dispel"
+      },
+      "traits": [
+        {
+          "id": "phase_walls",
+          "name": "无视墙体与门",
+          "description": "幽灵体可穿过所有墙体和门，直线缓慢飘向目标，寻路不受迷宫结构限制。"
+        },
+        {
+          "id": "passive_aggro",
+          "name": "被动索敌条件",
+          "description": "通常只在场上随机飘荡；当它被攻击（约 8 秒内会索敌），或玩家携带至少一枚余烬核心且进入 26 m 圆形感知范围时，才会开始索敌。携带核心的索敌会持续到把核心全部丢下。"
+        },
+        {
+          "id": "blinding_touch",
+          "name": "致盲触碰",
+          "description": "索敌状态下碰到玩家不会造成生命伤害，而是让玩家视野急剧收缩、移动速度变慢；效果持续到索敌条件消失。"
+        },
+        {
+          "id": "core_drop",
+          "name": "丢下核心可脱离",
+          "description": "从快捷栏按 G 丢弃核心，或在行囊中拖到丢弃区/右键丢弃。丢下全部核心且不再处于被攻击激怒状态后，它失去索敌条件并回到随机游荡模式。"
+        },
+        {
+          "id": "light_dispel",
+          "name": "手电筒驱散",
+          "description": "手电筒持续照住它约 2 秒可将其驱散；5 秒后它会在场上随机位置重新复活。"
+        },
+        {
+          "id": "weight_3",
+          "name": "重量等级 3",
+          "description": "幽灵体较难禁锢，水泡命中的浮空时间会明显缩短（约 1.4 秒）。"
+        }
+      ],
+      "counterplay": "平时远离即可；若它开始追击，丢下全部余烬核心并停止攻击——核心索敌会立即解除，攻击激怒约 8 秒后也会消退。手电筒照住 2 秒可将其驱散，5 秒后随机重现；不要站在它的漂浮路径上。",
+      "archiveArt": "xiyi",
+      "animationLabels": {
+        "idle": "悬浮",
+        "patrol": "飘荡",
+        "chase": "索敌",
+        "dispel": "驱散"
+      }
     }
   },
   "spawns": [
     {
-      "id": "west_runner",
+      "id": "sentinel_a",
       "type": "robot_sentinel",
-      "name": "西南廊巡行者",
-      "route": [
-        [
-          10.5,
-          22.5
-        ],
-        [
-          31.5,
-          22.5
-        ]
-      ],
-      "start": 0.5
+      "name": "示警机器人 A"
     },
     {
-      "id": "east_runner",
+      "id": "sentinel_b",
       "type": "robot_sentinel",
-      "name": "东廊巡行者",
-      "route": [
-        [
-          55.5,
-          31.5
-        ],
-        [
-          55.5,
-          64.5
-        ]
-      ],
-      "start": 0.5
+      "name": "示警机器人 B"
     },
     {
-      "id": "south_runner",
+      "id": "sentinel_c",
       "type": "robot_sentinel",
-      "name": "南廊巡行者",
-      "route": [
-        [
-          42,
-          37.5
-        ],
-        [
-          54,
-          37.5
-        ]
-      ],
-      "start": 0.5
+      "name": "示警机器人 C"
+    },
+    {
+      "id": "ximang_1",
+      "type": "ximang",
+      "name": "希盲"
+    },
+    {
+      "id": "xiyi_1",
+      "type": "xiyi",
+      "name": "希夷"
     }
   ]
 }

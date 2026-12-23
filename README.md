@@ -10,15 +10,18 @@
 
 **怪物档案：** <https://qiqi0287.github.io/ashen-labyrinth/game/monsters/>
 
-Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。最新更新（2026-12-23，v1.8.1）：
+Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。最新更新（2026-12-23，v1.9.0）：
 
-- **菲八 / 糯糯正脸嘴型对称修复**：重绘两角色 4K baseColor 中的正面嘴型为对称居中款式（菲八对称小张口、糯糯单弧微笑），并同步平滑 NormalGL / ORM 的旧嘴区域；保留 ARM_AshenBase 23 骨、单一材质与 Idle/Walk/Run，最终 GLB、4K 贴图与静态头像更新，通过 glTF Validator（0 errors / 1 已知 warning）与角色预览/浏览器 QA（ISSUES []）。
-- **v1.8 还包含**：菲八 / 糯糯四视图二次优化（补齐推理侧视图、H3.1/H3.5 选型）与更新器安全修订（只清理 game/、updater/ 废弃运行文件；README/markdown 不参与更新或删除，tools/、vendor/ 额外文件始终保留）。
+- **5 怪物随机对局**：3 台示警机器人 + 1 只希盲 + 1 只希夷，开局在全图可通行格随机刷新且远离出生/复活点；机器人保留 2 秒视野记忆。
+- **希盲 / 希夷**：绷带蒙眼、约 80 m 圆形听觉、循声 8 m/s A* 寻路、0.5 秒静默脱离；近地悬浮、无视墙门、26 m 核心与攻击索敌、接触致盲减速、光照 2 秒驱散 / 5 秒随机重生。均为本地 Blender 自制模型。
+- **手电筒与物品丢弃**：手电筒累计 20 秒电量、左键 / R 开关；快捷栏与背包物品（含核心）可按 G、拖到丢弃区或右键丢弃，丢下后可再次拾取；交互与丢弃产生声音事件。
+- **宝箱**：仍每箱只抽 1 件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（归一化约 40% / 40% / 20%）。
+- **怪物档案**：改为三种怪物类型页签，可切换自制模型与动作，并展示扇形视野 / 圆形听觉 / 圆形感知示意图。
 
-此前更新：在线增量更新器（开始界面 06 检查更新与独立 /updater/）、移除角色随身点光、4 层射线平面夜云/连续薄雾/云影遮挡月光、宝箱单抽白眼/复活甲各 50%、第三人称镜头修复、菲八/糯糯/牛马首轮修复与命名、3 台示警机器人（视野/巡逻/追击/捕获）、水泡禁锢、复活甲、怪物档案、程序化音频、10 分钟循环夜空、无文字白眼轮廓透视、灰烬/火炬余烬、可进入核心塔、7 个宝箱、3×4 背包、角色预设、Dania v4.1、示例机器人等。
+此前更新：v1.8.1 正脸嘴型对称修复、v1.8 四视图优化与更新器安全修订、夜云与镜头、角色修复、怪物系统、可进入核心塔、7 个宝箱、Dania v4.1 等。
 
-- 公网入口会跳转到 `/game/`；`/updater/manifest.json` 在每次部署时由 `tools/deploy/game_update_manifest.mjs` 自动生成（描述 game/tools/vendor/updater 中每个文件的路径、大小与 SHA-256）；源码包包含游戏源码、运行时资产、最终角色 GLB、嘴型修复源纹理、本轮及既有 QA 证据与课程 README。
-- 2026-12-23 最新 QA：`docs/game/QA_REPORT_CharacterMouthFix_v1.md`（正脸嘴型对称修复）、`docs/game/QA_REPORT_CharacterOpt_v1.md`（角色四视图优化）、`docs/game/QA_REPORT_IncrementalUpdater_v1.md`（更新器安全修订与 v1.8.1 复验；`updater_core_qa.mjs` 12 项与 `updater_page_qa.mjs` 49 项通过）。
-- 角色：菲八 / 糯糯 / 牛马（内部 ID blonde / mint / ram）；2026-12-23 v1.8.1 正脸嘴型对称修复详见源码包内 `docs/game/QA_REPORT_CharacterMouthFix_v1.md`，四视图二次优化见 `QA_REPORT_CharacterOpt_v1.md`，上一轮修复见 `QA_REPORT_CharacterFix_v1.md`。
-- 第三方：Three.js（MIT）；RobotExpressive（Tomás Laulhé / Don McCurdy，CC0 1.0，同时临时用作示警机器人模型）；Dania 为课程非商业同人模型；三名新角色由用户提供参考图经 Tripo 生成并在本地适配基础骨骼，仅课程非商业使用；音频为项目内程序化合成。
-- 限制：当前为单机，没有其他玩家；“复活甲对准倒地队友尸体仅复活”仅预留数据/接口。当前只有一种临时怪物；怪物不进行 A* 寻路。
+- 公网入口会跳转到 `/game/`；`/updater/manifest.json` 在每次部署时由 `tools/deploy/game_update_manifest.mjs` 自动生成（描述 game/tools/vendor/updater 中每个文件的路径、大小与 SHA-256）；源码包包含游戏源码、运行时资产、最终角色 GLB、希盲 / 希夷源文件与预览、QA 证据与课程 README。
+- 2026-12-23 最新 QA：`docs/game/QA_REPORT_MonstersItems_v1.md`（5 怪物、手电筒、物品丢弃、致盲；包含 monster_qa、v19_monster_ai_qa、v19_item_ui_qa、v19_monster_archive_qa 与宝箱复测）、`docs/game/QA_REPORT_CharacterMouthFix_v1.md`（正脸嘴型对称修复）、`docs/game/QA_REPORT_CharacterOpt_v1.md`（角色四视图优化）、`docs/game/QA_REPORT_IncrementalUpdater_v1.md`（更新器安全修订）。
+- 角色：菲八 / 糯糯 / 牛马（内部 ID blonde / mint / ram）；怪物：3 台示警机器人（RobotExpressive，CC0）与项目自制希盲 / 希夷（Blender 源文件在 `tools/monster-assets/`，预览在 `docs/game/monster_assets_preview/`）。
+- 第三方：Three.js（MIT）；RobotExpressive（Tomás Laulhé / Don McCurdy，CC0 1.0，用作示警机器人模型）；Dania 为课程非商业同人模型；三名新角色由用户提供参考图经 Tripo 生成并在本地适配基础骨骼，仅课程非商业使用；音频为项目内程序化合成；希盲 / 希夷为本地 Blender 自制项目资产。
+- 限制：当前为单机，没有其他玩家；“复活甲对准倒地队友尸体仅复活”仅预留数据 / 接口；地面怪物寻路使用 32×32 导航格，不处理楼层 / 垂直空间；希夷按设计无视墙体与门；希盲 / 希夷的局内感知范围不绘制，档案页与提示文本中有说明。

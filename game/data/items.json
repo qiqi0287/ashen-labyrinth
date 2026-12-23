@@ -1,7 +1,7 @@
 {
-  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。数量/堆叠上限由 stackLimit 表示，null = 无上限。复活甲是被动道具：持有即有 1 次自动复活保护，并带有 5 秒隐匿；也可在多人模式用于复活队友。",
-  "version": 1,
-  "updated": "2026-12-22",
+  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。stackLimit=null 表示同类可无限叠加；有限值表示每格上限。flashlight 为逐件保存电量、不可叠加的道具；余烬核心是任务物品（每个核心唯一），由 play.js 的拾取逻辑放入行囊，可被丢弃回场景。",
+  "version": 2,
+  "updated": "2026-12-23",
   "items": {
     "white_eye": {
       "id": "white_eye",
@@ -33,6 +33,51 @@
         "stealthSeconds": 0,
         "effect": "revive_only"
       }
+    },
+    "flashlight": {
+      "id": "flashlight",
+      "name": "手电筒",
+      "description": "老式矿灯改造的手电筒。满电只能连续照明 20 秒，关闭时不耗电；选中后按鼠标左键或 R 开关。照射希夷 2 秒可将其驱散，5 秒后它会在场上随机位置重新出现。",
+      "icon": "flashlight",
+      "rarity": "uncommon",
+      "stackLimit": 1,
+      "usable": true,
+      "batterySeconds": 20,
+      "use": {
+        "type": "flashlight",
+        "batterySeconds": 20
+      },
+      "lightIntensity": 45
+    },
+    "ember_core_workshop": {
+      "id": "ember_core_workshop",
+      "name": "匠坊院余烬核心",
+      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
+      "icon": "core",
+      "rarity": "quest",
+      "stackLimit": 1,
+      "usable": false,
+      "coreIndex": 0
+    },
+    "ember_core_tower": {
+      "id": "ember_core_tower",
+      "name": "核心塔顶余烬核心",
+      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
+      "icon": "core",
+      "rarity": "quest",
+      "stackLimit": 1,
+      "usable": false,
+      "coreIndex": 1
+    },
+    "ember_core_evac": {
+      "id": "ember_core_evac",
+      "name": "撤离门前余烬核心",
+      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
+      "icon": "core",
+      "rarity": "quest",
+      "stackLimit": 1,
+      "usable": false,
+      "coreIndex": 2
     }
   }
 }

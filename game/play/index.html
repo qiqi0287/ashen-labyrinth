@@ -19,6 +19,7 @@
 </head>
 <body>
   <div id="stage" aria-label="游戏三维场景"></div>
+  <div id="blind-veil" class="blind-veil" hidden aria-hidden="true"><span>致盲 · 视野收缩</span></div>
 
   <div id="loader" class="overlay loader-overlay">
     <div class="loader-card">
@@ -82,6 +83,11 @@
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v18c0 13-8 22-22 28C18 54 10 45 10 32V14Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 35c5-7 11 6 16-1s7 5 8 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>隐匿 · <b id="stealth-time">5</b>s · 不可被主动锁定</span>
     </div>
+    <div id="flashlight-status" class="xray-status flashlight-status" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27 21 23v18L8 37Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="21" y="23" width="27" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M48 27h5M48 33h5M48 39h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="32" r="4" fill="currentColor"/></svg>
+      <span>手电筒 · <b id="flashlight-time">20.0</b>s</span>
+      <span class="flashlight-meter" aria-hidden="true"><i id="flashlight-fill"></i></span>
+    </div>
 
     <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
       <span class="weapon-kicker">当前武器</span>
@@ -114,7 +120,7 @@
       <div class="menu-card backpack-card">
         <p class="eyebrow">INVENTORY</p>
         <h2>行囊</h2>
-        <p class="backpack-hint">快捷栏若满，新道具会自动放进背包。点击背包中的一格，将该道具移入当前选中的快捷栏；按 <kbd>B</kbd>、<kbd>Esc</kbd> 或点击下方“返回游戏”。</p>
+        <p class="backpack-hint">快捷栏若满，新道具会自动放进背包。点击背包中的一格可移入当前选中的快捷栏；<strong>拖到下方丢弃区</strong>或<strong>右键道具</strong>可查看丢弃菜单。游戏中选中快捷栏道具按 <kbd>G</kbd> 可快捷丢弃 1 个。按 <kbd>B</kbd>、<kbd>Esc</kbd> 或点击下方“返回游戏”。</p>
         <section class="backpack-section">
           <h3>快捷道具栏 <small>1–4 选择 · R 使用</small></h3>
           <div id="backpack-hotbar" class="backpack-grid bag-hotbar-grid"></div>
@@ -123,6 +129,9 @@
           <h3>背包 <small>3 × 4 · 同类道具可堆叠</small></h3>
           <div id="backpack-items" class="backpack-grid bag-grid"></div>
         </section>
+        <div id="backpack-drop-zone" class="inventory-drop-zone" aria-label="丢弃区">
+          <strong>丢弃区</strong><span>把物品拖到这里可丢弃整叠；右键物品可选择丢弃 1 个或全部</span>
+        </div>
         <div class="menu-actions">
           <button type="button" id="backpack-close" class="btn primary">返回游戏</button>
         </div>
@@ -178,10 +187,12 @@
               <div class="control-row"><span><kbd>Alt</kbd> 按住</span><span>暂时显示鼠标光标，松开后重新锁定鼠标。</span></div>
               <div class="control-row"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div>
               <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑（方式可在“设置”中选择长按或切换）</span></div>
-              <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；也可以靠近目标按 <kbd>E</kbd>。</span></div>
-              <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱或撤离门交互</span></div>
+              <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；选中手电筒时开关手电筒。也可以靠近目标按 <kbd>E</kbd>。</span></div>
+              <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱、余烬核心、掉落物或撤离门交互</span></div>
               <div class="control-row"><span><kbd>F</kbd></span><span>达妮娅向前发射水泡：命中怪物会将其浮空困住约 2 秒</span></div>
-              <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏中的道具（白眼：30 秒透视；复活甲为携带生效的被动道具）</span></div>
+              <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏道具（白眼：30 秒透视；手电筒：开关；复活甲为携带生效的被动道具）</span></div>
+              <div class="control-row"><span><kbd>G</kbd></span><span>丢弃当前快捷栏道具 1 个（丢下核心可暂时摆脱希夷）</span></div>
+              <div class="control-row"><span><kbd>行囊</kbd> <kbd>右键</kbd>/<kbd>拖拽</kbd></span><span>打开背包后，把道具拖到丢弃区或右键道具可丢弃 1 个/全部；丢弃会发出声音。</span></div>
               <div class="control-row"><span><kbd>1</kbd>–<kbd>4</kbd></span><span>选择快捷栏</span></div>
               <div class="control-row"><span><kbd>B</kbd> / 行囊图标</span><span>打开或关闭背包</span></div>
               <div class="control-row"><span><kbd>Z</kbd></span><span>第一 / 第三人称切换</span></div>
@@ -211,16 +222,20 @@
             <h3>玩法介绍</h3>
             <p class="guide-lead">在灰幕合拢前找到三枚余烬核心、开启宝箱，并从撤离门离开长廊。</p>
             <ul class="guide-list">
-              <li><strong>核心与撤离：</strong>靠近核心自动拾取；集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
+              <li><strong>核心与撤离：</strong>靠近核心自动拾取并进入行囊；核心现在是任务道具，选中后按 <kbd>G</kbd>，或在行囊中拖到丢弃区/右键丢弃。丢下全部核心会重新封锁撤离门，并可解除希夷的核心索敌；再次拾取不会重复计分。集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
               <li><strong>门与房间：</strong>现在只剩真正控制通行的门可以交互（靠近或对准后按 <kbd>E</kbd> 开关），原先的捷径闸门已改为常开通道；宝箱藏在带门房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
-              <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；每次从白眼与复活甲中按 50% / 50% 随机获得 1 件；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
+              <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；每次从白眼、复活甲、手电筒中只随机获得 1 件。白眼与复活甲权重各 50，手电筒权重 25（归一化后约 40% / 40% / 20%）；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
               <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透视显示余烬核心、房门、关键建筑与撤离门的轮廓高亮（不显示名字）。</li>
-              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；一格存放一个道具，同类道具无限堆叠。快捷栏放满不同类型后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。</li>
-              <li><strong>夜行：</strong>这一夜有 10 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把始终照明；月光会被飘过的云层随机遮挡而忽明忽暗，角色自身不再发光。环境雾会随着剩余时间减少而收拢视野——记得沿火光辨认道路。</li>
+              <li><strong>手电筒：</strong>从宝箱获得，每件满电可累计照明 20 秒，开启时耗电、关闭不耗电。选中后按鼠标左键或 <kbd>R</kbd> 开关；切换到其他快捷栏会自动关闭。照射希夷 2 秒可将其驱散，5 秒后它会随机出现在场上别处。</li>
+              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；白眼/复活甲可堆叠，手电筒与余烬核心每格 1 件。快捷栏放满后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。选中快捷栏道具按 <kbd>G</kbd> 丢弃 1 个；打开背包后可拖到丢弃区丢整叠，或右键选择丢弃 1 个/全部。丢弃会发出声音。</li>
+              <li><strong>夜行：</strong>这一夜有 10 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把始终照明；月光会被飘过的云层随机遮挡而忽明忽暗，角色自身不再发光。环境雾会随着剩余时间减少而收拢视野——手电筒可短时间照亮前路，记得沿火光辨认道路。</li>
               <li><strong>核心塔：</strong>核心庭院中央的扩建核心塔可从东侧正门（或绕开封石后的南门）进入；进门后沿西侧石阶上中层，再沿东侧石阶登顶，第二枚核心在顶层祭台。塔内两层楼板均可站立，下楼梯时请沿石阶原路返回。</li>
               <li><strong>新角色：</strong>菲八（黄色头发）、糯糯（红色衣服）、牛马在角色预览页可选并带入游戏；三者沿用通用基础骨骼与 Idle / Walk / Run 动作。</li>
-              <li><strong>示警机器人：</strong>核心城区的通道里有 3 台临时充当怪物的示例机器人，会沿路线巡行并用朝向自己的 70° 扇形视野搜索（最远 14 m，墙、关闭的门和高大障碍会遮挡）。玩家进入扇形并被看到时会被锁定：播放锁定音效与追击音乐，机器人切换为追击动作；离开扇形或被遮住、被水泡困住、进入隐匿时立即脱离追击。贴近后会蓄力捕获玩家。</li>
-              <li><strong>达妮娅的水泡：</strong>按 <kbd>F</kbd> 向前发射特殊水泡。命中怪物后把它包裹并浮空困住约 2 秒（当前重量等级 1），期间怪物停止追猎、攻击和视野；重量更高的未来怪物会缩短禁锢时间。</li>
+              <li><strong>怪物：</strong>场上一共有 5 只怪物；开局时它们在全图随机位置出现，但不会刷在出生/复活点周围。它们会在场上游荡并各自使用自己的感知方式。</li>
+              <li><strong>示警机器人（3 只）：</strong>用朝向自己的 70° 扇形视野搜索（最远 14 m，墙、关闭的门和高大障碍会遮挡）。玩家进入扇形并被看到时会锁定并播放锁定音效与追击音乐；玩家离开视野后，仍会继续锁定 2 秒，这 2 秒内若再次出现在视野中则继续追击，否则才脱离锁定。玩家隐匿或被水泡困住时立即脱离。贴近后会蓄力捕获。</li>
+              <li><strong>希盲（1 只）：</strong>眼睛被绷带完全蒙住，没有视觉，只有半径约 80 m 的巨大圆形听觉。跑步、开箱、攻击、拾取/使用/丢弃道具、开关门与手电筒等交互都会发出声音；听见范围内的玩家声音后，它会以极快速度锁定玩家并沿路径绕过墙体追击。玩家停止发出声音 0.5 秒后，它会放弃当前目标，直到再次听见声音。</li>
+              <li><strong>希夷（1 只）：</strong>古老的灵魂体，近地悬浮，无视墙体与门漂移。它的常态移动速度等于玩家步行速度，索敌时只会更慢地飘近；通常不主动攻击，只有被玩家攻击，或在玩家携带余烬核心且进入约 26 m 的圆形感知范围时，才会开始追击。被它碰到不会损失生命，但会令视野急剧收缩、移速变慢，效果持续到索敌条件消失。丢下全部核心且不再处于约 8 秒的被攻击激怒状态后，它会恢复随机游荡。手电筒照住它 2 秒可将其驱散，5 秒后它会在随机位置重新出现。</li>
+              <li><strong>达妮娅的水泡：</strong>按 <kbd>F</kbd> 向前发射特殊水泡。命中怪物后把它包裹并浮空困住；重量等级越高禁锢越短（当前从约 2 秒起递减）。被禁锢的怪物停止追猎/攻击/感知。</li>
               <li><strong>复活甲：</strong>宝箱新增的被动道具，携带时触发一次自动免死并进入 5 秒隐匿，怪物无法主动锁定你；触发时消耗 1 件。隐匿结束后若仍处在怪物视野中，会再次被锁定。</li>
             </ul>
           </div>
@@ -262,6 +277,12 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div id="inventory-menu" class="inventory-menu" role="menu" hidden>
+    <strong id="inventory-menu-title"></strong>
+    <button type="button" role="menuitem" data-action="drop-one">丢弃 1 个</button>
+    <button type="button" role="menuitem" data-action="drop-all">全部丢弃</button>
   </div>
 
   <noscript><p class="noscript">《灰幕回廊》需要启用 JavaScript 与 WebGL。</p></noscript>

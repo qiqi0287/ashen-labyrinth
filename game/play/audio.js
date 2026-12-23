@@ -8,6 +8,14 @@ const TRACKS = {
   bubbleCast: 'bubble_cast.wav',
   bubbleTrap: 'bubble_trap.wav',
   revive: 'revive_armor.wav',
+  footstep: 'player_step.wav',
+  chest: 'chest_open.wav',
+  pickup: 'item_pickup.wav',
+  itemUse: 'item_use.wav',
+  itemDrop: 'item_drop.wav',
+  doorOpen: 'door_open.wav',
+  doorClose: 'door_close.wav',
+  flashlightClick: 'flashlight_click.wav',
 };
 let ctx = null;
 let master = null;
@@ -156,6 +164,27 @@ export function playMonsterLock() {
 export function playBubbleCast() { return playGameSfx('bubbleCast', 0.8); }
 export function playBubbleTrap() { return playGameSfx('bubbleTrap', 0.9); }
 export function playReviveArmor() { return playGameSfx('revive', 0.95); }
+export function playFootstep() { return playGameSfx('footstep', 0.36); }
+export function playChestOpen() { return playGameSfx('chest', 0.95); }
+export function playItemPickup() { return playGameSfx('pickup', 0.85); }
+export function playItemUse() { return playGameSfx('itemUse', 0.9); }
+export function playItemDrop() { return playGameSfx('itemDrop', 0.85); }
+export function playDoor(open) { return playGameSfx(open ? 'doorOpen' : 'doorClose', open ? 0.62 : 0.78); }
+export function playFlashlightClick() { return playGameSfx('flashlightClick', 0.85); }
+// Inventory is paused and the main AudioContext is suspended while the backpack is open.
+// Use a detached HTMLAudioElement for the one-shot drop confirmation so it remains audible.
+export function playItemDropDetached(volume = 0.85) {
+  const file = TRACKS.itemDrop;
+  sfxPlayed += 1;
+  if (!file) return false;
+  try {
+    const el = new Audio(BASE + file);
+    el.volume = Math.max(0, Math.min(1, Number(volume) || 0.85));
+    const p = el.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+    return true;
+  } catch { return false; }
+}
 
 export function stopAllGameAudio() {
   wantedChase = false;

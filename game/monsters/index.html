@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070a0f">
-  <meta name="description" content="灰幕回廊怪物档案：怪物形象 3D 预览、能力特性、扇形视野数据与应对方式。">
+  <meta name="description" content="灰幕回廊怪物档案：示警机器人、希盲与希夷的 3D 形象、听觉与圆形感知范围、能力和应对方式。">
   <title>怪物档案 · 灰幕回廊</title>
   <link rel="stylesheet" href="./monsters.css">
   <script type="importmap">
@@ -21,15 +21,16 @@
     <header class="mon-top">
       <a class="mon-back" href="../">← 返回开始界面</a>
       <div class="mon-title"><span>怪物档案</span><small>MONSTER ARCHIVE</small></div>
-      <p class="mon-top-hint">拖动旋转 · 滚轮缩放 · 可切换动作预览</p>
+      <p class="mon-top-hint">拖动旋转 · 滚轮缩放 · 切换怪物类型与动作</p>
     </header>
 
     <main class="mon-main">
       <section class="mon-stage-panel" aria-label="怪物形象预览">
         <div class="mon-stage-head">
-          <p class="eyebrow">TEMPORARY HOSTILE · EXAMPLE ROBOT</p>
+          <p class="eyebrow" id="monster-badge">HOSTILE ARCHIVE · LIVE GLB</p>
           <h1 id="monster-name">加载中…</h1>
           <p id="monster-subtitle" class="mon-subtitle"></p>
+          <div id="monster-tabs" class="mon-tabs" role="tablist" aria-label="怪物类型"></div>
         </div>
         <div id="monster-stage" class="mon-stage">
           <canvas id="monster-canvas" aria-label="怪物三维形象预览"></canvas>
@@ -37,12 +38,7 @@
           <div id="monster-error" class="mon-stage-message mon-error" hidden></div>
           <div class="mon-stage-corner">3D PREVIEW · LIVE GLB</div>
         </div>
-        <div id="monster-animations" class="mon-anim-bar" role="group" aria-label="动作预览">
-          <button type="button" class="mon-anim-btn" data-slot="idle">常态</button>
-          <button type="button" class="mon-anim-btn" data-slot="patrol">巡行</button>
-          <button type="button" class="mon-anim-btn" data-slot="chase">追击</button>
-          <button type="button" class="mon-anim-btn" data-slot="capture">捕获挥击</button>
-        </div>
+        <div id="monster-animations" class="mon-anim-bar" role="group" aria-label="动作预览"></div>
       </section>
 
       <aside class="mon-info" aria-label="怪物能力特点">
@@ -57,18 +53,13 @@
         </section>
 
         <section class="mon-block">
-          <div class="mon-block-title"><span>朝向扇形视野</span><small>DIRECTIONAL VISION</small></div>
+          <div class="mon-block-title"><span id="monster-sense-title">感知方式</span><small id="monster-sense-subtitle">PERCEPTION</small></div>
           <div class="mon-vision-row">
-            <figure class="mon-vision-figure" aria-label="扇形视野示意图">
-              <svg id="monster-vision-svg" viewBox="0 0 300 210" role="img" aria-label="怪物朝向的扇形视野"></svg>
-              <figcaption id="monster-vision-caption">当前视野在局内直接显示在地面上</figcaption>
+            <figure class="mon-vision-figure" id="monster-sense-figure" aria-label="感知范围示意图">
+              <svg id="monster-vision-svg" viewBox="0 0 300 210" role="img" aria-label="感知范围示意图"></svg>
+              <figcaption id="monster-vision-caption"></figcaption>
             </figure>
-            <div class="mon-vision-copy">
-              <strong id="monster-vision-angle">70°</strong>
-              <span>朝向中轴左右各 <b id="monster-vision-half">35°</b></span>
-              <strong id="monster-vision-range">14 m</strong>
-              <span>视线被墙体、关闭的门与高大障碍遮挡</span>
-            </div>
+            <div id="monster-sense-copy" class="mon-vision-copy"></div>
           </div>
         </section>
 

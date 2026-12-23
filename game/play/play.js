@@ -73,9 +73,9 @@ const SHARD_PICK_RANGE = 3.4;
 const SPAWN_CELL = [3, 3];
 const SPAWN_B = [18, 18];
 const SHARD_DEFS = [
-  { cell: [11, 10], name: '匠坊院', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
-  { cell: [16, 16], pos_m: [48, 48], baseY: CORE_TOWER_TOP_Y, name: '核心塔顶', detail: '从核心庭院东侧（或绕开封石后的南侧）正门进入扩建后的核心塔，沿两侧石阶登上顶层，取回核心。' },
-  { cell: [16, 3], name: '撤离门前', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
+  { cell: [11, 10], name: '匠坊院', itemId: 'ember_core_workshop', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
+  { cell: [16, 16], pos_m: [48, 48], baseY: CORE_TOWER_TOP_Y, name: '核心塔顶', itemId: 'ember_core_tower', detail: '从核心庭院东侧（或绕开封石后的南侧）正门进入扩建后的核心塔，沿两侧石阶登上顶层，取回核心。' },
+  { cell: [16, 3], name: '撤离门前', itemId: 'ember_core_evac', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
 ];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const SUN_OFFSET = new THREE.Vector3(-30, 52, 24);
@@ -103,6 +103,8 @@ const MONSTER_VISION_START_VISIBLE = !QUERY_FLAGS.has('novision');
 const ITEM_ICONS = {
   eye: '<svg class="slot-icon-eye" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22C13 6 51 6 61 22 51 38 13 38 3 22Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="22" r="3.6" fill="currentColor"/></svg>',
   armor: '<svg class="slot-icon-armor" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 52 12v17c0 14-8 23-20 30C20 52 12 43 12 29V12Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 30c5-7 10 6 15-1s9 6 14-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M32 18v22M24 29h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  flashlight: '<svg class="slot-icon-flashlight" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27 21 23v18L8 37Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="21" y="23" width="27" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M48 27h5M48 33h5M48 39h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M29 23V15M39 23V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="32" r="4" fill="currentColor"/></svg>',
+  core: '<svg class="slot-icon-core" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 50 20l-6 30H20l-6-30Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 14 40 22l-3 20H27l-3-20Z" fill="currentColor" opacity=".55"/><path d="M32 6v28M20 20l12 14 12-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
 };
 // Loaded from game/data/items.json and game/data/loot_tables.json (data-driven loot store).
 let ITEM_DATABASE = {};
@@ -116,6 +118,12 @@ const BAG_SIZE = 12;
 const XRAY_SECONDS = 30;
 const BUBBLE_TRAP_BASE_SECONDS = 2.0;
 const REVIVE_ARMOR_STEALTH_SECONDS = 5;
+const DROP_PICK_RANGE = 3.4;
+const BASE_FOV = 52;
+const BLIND_FOV = 24;
+const BLIND_MOVE_FACTOR = 0.5;
+const FLASHLIGHT_RANGE_M = 26;
+const FLASHLIGHT_HALF_ANGLE_RAD = 0.34;
 const CHEST_DEFS = [
   { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
   { id: 'chest_workshop', name: '匠坊院宝箱', zone: 'workshop_court', pos_m: [35.8, 29.2] },
@@ -151,6 +159,8 @@ const ui = {
   lose: $('lose'), loseCopy: $('lose-copy'), loseScore: $('lose-score'), loseShards: $('lose-shards'), loseDoors: $('lose-doors'), retryButton: $('retry-button'),
   hotbarLabel: $('hotbar-label'), hotbarSlots: Array.from(document.querySelectorAll('#hotbar .hotbar-slot')),
   backpack: $('backpack'), backpackHotbar: $('backpack-hotbar'), backpackItems: $('backpack-items'), backpackCloseButton: $('backpack-close'),
+  backpackDropZone: $('backpack-drop-zone'), inventoryMenu: $('inventory-menu'), inventoryMenuTitle: $('inventory-menu-title'),
+  blindVeil: $('blind-veil'), flashlightStatus: $('flashlight-status'), flashlightTime: $('flashlight-time'), flashlightFill: $('flashlight-fill'),
 };
 
 const state = {
@@ -226,6 +236,17 @@ const state = {
   doors: new Map(),
   shards: [],
   shardCount: 0,
+  noiseSeq: 0,
+  noiseLog: [],
+  runStepTimer: 0,
+  droppedItems: [],
+  dropSeq: 0,
+  flashlight: null,
+  flashlightOn: false,
+  flashlightSlot: null,
+  blindActive: false,
+  blindAlerted: false,
+  lastCaptorName: '',
   openedDoors: new Set(),
   nearestDoorId: null,
   promptText: '',
@@ -318,6 +339,24 @@ function showToast(text, duration = 2200) {
   ui.toast.classList.add('show');
   window.clearTimeout(state.toastTimer);
   state.toastTimer = window.setTimeout(() => ui.toast.classList.remove('show'), duration);
+}
+function emitPlayerNoise(kind, options = {}) {
+  if (!state.playerRoot) return false;
+  const pausedAllowed = options.allowPaused && (state.mode === 'inventory' || state.mode === 'paused');
+  if (state.mode !== 'playing' && !pausedAllowed) return false;
+  const p = state.playerRoot.position;
+  const event = {
+    seq: ++state.noiseSeq,
+    kind: String(kind || 'noise'),
+    x: p.x, y: p.y, z: p.z,
+    elapsed: state.elapsed,
+    paused: state.mode !== 'playing',
+  };
+  state.noiseLog.push(event);
+  if (state.noiseLog.length > 80) state.noiseLog.shift();
+  const system = state.monsterSystem;
+  if (system && typeof system.notifyPlayerNoise === 'function') system.notifyPlayerNoise(event);
+  return true;
 }
 function setHidden(el, hidden) {
   el.hidden = !!hidden;
@@ -540,6 +579,8 @@ function findAimedTarget() {
     if (!door || door.passThrough) return null;
     return { type: 'door', door, inRange: doorInRange(door), prompt: doorPrompt(door) };
   }
+  const drop = obj.userData.ashenDrop;
+  if (drop && !drop.removed) return { type: 'drop', drop, inRange: dropPickDistance(drop) <= DROP_PICK_RANGE };
   return null;
 }
 
@@ -602,17 +643,19 @@ function collidesAt(px, pz, radius = PLAYER_RADIUS, footY = null, options = null
     }
   }
 
-  // closed interactive interior doors
-  for (const door of state.doors.values()) {
-    if (!door.rec.closed_blocks_passage || door.open) continue;
-    const edge = door.rec.edge;
-    if (!edge || edge[0] === 'boundary') continue;
-    const [type, ix, iy] = edge;
-    const bx1 = type === 'v' ? ix * CELL_M : ix * CELL_M;
-    const bx2 = type === 'v' ? ix * CELL_M : (ix + 1) * CELL_M;
-    const by1 = type === 'v' ? iy * CELL_M : iy * CELL_M;
-    const by2 = type === 'v' ? (iy + 1) * CELL_M : iy * CELL_M;
-    if (segmentDistance(bx, by, bx1, by1, bx2, by2) < radius + 0.14 * MAZE_SCALE_XZ) return true;
+  // closed interactive interior doors (navigation may ignore these and filter door edges itself)
+  if (!(options && options.ignoreInteractiveDoors)) {
+    for (const door of state.doors.values()) {
+      if (!door.rec.closed_blocks_passage || door.open) continue;
+      const edge = door.rec.edge;
+      if (!edge || edge[0] === 'boundary') continue;
+      const [type, ix, iy] = edge;
+      const bx1 = type === 'v' ? ix * CELL_M : ix * CELL_M;
+      const bx2 = type === 'v' ? ix * CELL_M : (ix + 1) * CELL_M;
+      const by1 = type === 'v' ? iy * CELL_M : iy * CELL_M;
+      const by2 = type === 'v' ? (iy + 1) * CELL_M : iy * CELL_M;
+      if (segmentDistance(bx, by, bx1, by1, bx2, by2) < radius + 0.14 * MAZE_SCALE_XZ) return true;
+    }
   }
 
   // Solid buildings, room landmarks, crates and ruins (all except the wall grid).
@@ -813,7 +856,7 @@ function initRenderer() {
   scene.environmentIntensity = 0.1;
   pmrem.dispose();
 
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.08, 340);
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.08, 340);
   camera.position.set(9, 3.0, -2.5);
   state.camera = camera;
 
@@ -852,7 +895,8 @@ function updateNightAtmosphere() {
   // The closing night shrinks visibility by thickening the environmental fog. Torch light stays
   // at baseline; the moon directional light is dimmed when drifting clouds cover the moon.
   if (state.scene.fog) {
-    state.scene.fog.density = FOG_BASE_DENSITY + (FOG_FINAL_DENSITY - FOG_BASE_DENSITY) * Math.pow(progress, 1.35);
+    const fogBase = FOG_BASE_DENSITY + (FOG_FINAL_DENSITY - FOG_BASE_DENSITY) * Math.pow(progress, 1.35);
+    state.scene.fog.density = fogBase * (state.blindActive ? 1.6 : 1);
   }
   const p = state.playerRoot ? state.playerRoot.position : state.camera.position;
   if (state.sun) {
@@ -1384,6 +1428,7 @@ function castBubbleSpell() {
     age: 0, group, main, halo, material, lastPoint: start.clone(),
   });
   GameAudio.playBubbleCast();
+  emitPlayerNoise('attack');
   return true;
 }
 function updateBubbleBursts(dt) {
@@ -1521,7 +1566,9 @@ function handleMonsterLockOn(monster) {
   GameAudio.playMonsterLock();
   if (state.elapsed - state.lastLockToastAt > 2.4) {
     state.lastLockToastAt = state.elapsed;
-    showToast('被锁定 · ' + (monster && monster.name ? monster.name : '怪物') + ' 发现你了', 1500);
+    const ai = monster && monster.def && monster.def.ai;
+    const verb = ai === 'hearing' ? '循声锁定了你' : ai === 'ghost' ? '感知到了你' : '发现了你';
+    showToast('被锁定 · ' + (monster && monster.name ? monster.name : '怪物') + ' ' + verb, 1500);
   }
 }
 function handleMonsterCapture(monster) {
@@ -1546,6 +1593,7 @@ function handleMonsterCapture(monster) {
   // Multiplayer hook: when other players are present, the local player would enter a downed state
   // and an ally carrying a revive armor could aim at the body to revive (effect: revive only).
   // This single-player build never has other players, so a capture without revive armor is a loss.
+  state.lastCaptorName = monster && monster.name ? monster.name : '怪物';
   if (state.otherPlayersAlive > 0) {
     enterDownedState(monster);
     return false;
@@ -1608,7 +1656,7 @@ async function setupMonsters() {
     solids: state.solids,
     getPlayer: () => {
       const p = state.playerRoot ? state.playerRoot.position : { x: 0, y: 0, z: 0 };
-      return { x: p.x, y: p.y, z: p.z, targetable: playerTargetableByMonsters() };
+      return { x: p.x, y: p.y, z: p.z, targetable: playerTargetableByMonsters(), carriesCore: state.shardCount > 0, stealthed: isStealthed() };
     },
     getDoorSegments: getClosedDoorSegmentsForMonsters,
     getDoors: () => state.doors,
@@ -1618,6 +1666,11 @@ async function setupMonsters() {
     onLockOn: handleMonsterLockOn,
     onCapture: handleMonsterCapture,
     onChaseChange: (active) => { GameAudio.setChaseMusic(active); },
+    onXiyiDispel: () => {
+      showToast('希夷在光中消散 · 5 秒后会在场上随机位置重新出现', 2400);
+      GameAudio.playItemUse();
+    },
+    playerSpawn: (() => { const v = B(SPAWN_B[0], SPAWN_B[1], 0); return { x: v.x, z: v.z }; })(),
     audio: GameAudio,
   });
   const ok = await system.load();
@@ -1627,9 +1680,24 @@ async function setupMonsters() {
   if (!ok) console.warn('[ashen] monsters are unavailable in this session');
   return system;
 }
+function setBlindActive(active) {
+  state.blindActive = !!active;
+  if (ui.blindVeil) ui.blindVeil.hidden = !state.blindActive;
+}
 function updateMonsters(dt) {
   const system = state.monsterSystem;
-  if (system && system.enabled) system.update(dt, state.elapsed);
+  const wasBlind = !!state.blindActive;
+  let effects = null;
+  if (system && system.enabled) {
+    system.update(dt, state.elapsed);
+    if (typeof system.getPlayerEffects === 'function') effects = system.getPlayerEffects();
+  }
+  const nextBlind = !!(effects && effects.blinded && state.mode === 'playing' && !isStealthed());
+  setBlindActive(nextBlind);
+  if (nextBlind && !wasBlind) {
+    GameAudio.playMonsterLock();
+    showToast('希夷触碰了你 · 视野收缩、移动变慢 · 丢下全部核心可解除', 2600);
+  }
   state.monstersEnabled = !!(system && system.enabled);
   updateStealthVisual();
   updateMonsterHud(performance.now());
@@ -1716,6 +1784,10 @@ function setDoorOpen(id, open, options = {}) {
     state.openedDoors.add(id);
     addScore(DOOR_SCORE);
     updateHud();
+  }
+  if (!options.silent) {
+    GameAudio.playDoor(open);
+    emitPlayerNoise(open ? 'door_open' : 'door_close');
   }
   return true;
 }
@@ -1832,6 +1904,15 @@ function showPromptForTarget(target, nearby = false) {
     });
     return;
   }
+  if (target.type === 'drop') {
+    const item = ITEMS[target.drop.itemId] || { name: '道具' };
+    const countLabel = target.drop.count > 1 ? ' ×' + target.drop.count : '';
+    setAimPrompt({
+      text: target.inRange ? 'E · 拾取 ' + item.name + countLabel : 'E · 靠近后拾取 ' + item.name,
+      locked: !target.inRange,
+    });
+    return;
+  }
   hideAimPrompt();
 }
 function updatePrompt() {
@@ -1845,6 +1926,11 @@ function updatePrompt() {
   if (nearest) {
     if (nearest.type === 'chest') showPromptForTarget({ type: 'chest', chest: nearest.chest, inRange: true }, true);
     else if (nearest.type === 'door') showPromptForTarget({ type: 'door', door: nearest.door, inRange: true, prompt: doorPrompt(nearest.door) }, true);
+    return;
+  }
+  const drop = nearestDropInPickRange();
+  if (drop) {
+    showPromptForTarget({ type: 'drop', drop, inRange: true }, true);
     return;
   }
   const shard = nearestShardInPickRange();
@@ -1891,6 +1977,11 @@ function interact() {
       else showToast('距离太远，靠近核心后再拾取');
       return;
     }
+    if (aimed.type === 'drop') {
+      if (aimed.inRange) pickUpDroppedItem(aimed.drop);
+      else showToast('距离太远，靠近掉落物后再拾取');
+      return;
+    }
     if (aimed.type === 'chest') {
       if (aimed.inRange) openChest(aimed.chest);
       else showToast('距离太远，靠近宝箱后再打开');
@@ -1904,6 +1995,8 @@ function interact() {
     else interactWithDoor(target.door);
     return;
   }
+  const drop = nearestDropInPickRange();
+  if (drop) { pickUpDroppedItem(drop); return; }
   const shard = nearestShardInPickRange();
   if (shard) collectShard(shard);
 }
@@ -1962,8 +2055,11 @@ function setupShards() {
       ring,
       beam,
       hit,
+      itemId: def.itemId,
       position: base,
       collected: false,
+      manualPickup: false,
+      scored: false,
     });
   });
 }
@@ -2516,6 +2612,8 @@ function openChest(chest) {
   chest.glow.beamMat.opacity = 0;
   chest.glow.light.intensity = 0;
   chest.glow.beams.children.forEach((beam) => { beam.material = chest.glow.beamMat; });
+  GameAudio.playChestOpen();
+  emitPlayerNoise('chest_open');
   return true;
 }
 
@@ -2555,6 +2653,8 @@ function updateChests(dt) {
       const drops = rollChestLoot(chest);
       for (const loot of drops) giveItem(loot.id, loot.qty, { silent: true });
       if (drops.length) {
+        GameAudio.playItemPickup();
+        emitPlayerNoise('pickup');
         showChestLootPopup(drops);
         chest.lastDrops = drops.map((drop) => ({ ...drop }));
       } else {
@@ -2632,18 +2732,273 @@ function handlePick(clientX, clientY) {
     interactWithDoor(door);
     return true;
   }
+  const drop = obj.userData.ashenDrop;
+  if (drop && !drop.removed) {
+    if (dropPickDistance(drop) > DROP_PICK_RANGE) {
+      showToast('距离太远，靠近掉落物后再拾取');
+      return false;
+    }
+    return pickUpDroppedItem(drop);
+  }
   return false;
 }
 
 function collectShard(shard) {
-  if (!shard || shard.collected) return;
+  if (!shard || shard.collected || !shard.itemId || !ITEMS[shard.itemId]) return false;
+  const result = addItemAmount(shard.itemId, 1);
+  if (!result.added) {
+    if (state.elapsed - (shard.lastFullToastAt ?? -99) > 1.5) {
+      shard.lastFullToastAt = state.elapsed;
+      showToast('行囊已满，无法拾取 ' + (ITEMS[shard.itemId].name || '余烬核心') + '；请先整理或丢弃道具', 2400);
+    }
+    return false;
+  }
   shard.collected = true;
+  shard.manualPickup = false;
   shard.group.visible = false;
   state.shardCount += 1;
-  addScore(SHARD_SCORE);
+  const firstScore = !shard.scored;
+  if (firstScore) {
+    shard.scored = true;
+    addScore(SHARD_SCORE);
+  }
   updateHud();
   const remaining = SHARD_DEFS.length - state.shardCount;
-  showToast('取得余烬核心 · ' + shard.def.name + '（+' + SHARD_SCORE + ' 分 · ' + state.shardCount + ' / ' + SHARD_DEFS.length + '）' + (remaining ? '' : ' · 撤离门已解除封锁'), 2800);
+  GameAudio.playItemPickup();
+  emitPlayerNoise('pickup');
+  showToast('取得余烬核心 · ' + shard.def.name + (firstScore ? '（+' + SHARD_SCORE + ' 分' : '') + ' · ' + state.shardCount + ' / ' + SHARD_DEFS.length + (firstScore ? '）' : '') + (remaining ? '' : ' · 撤离门已解除封锁'), 2800);
+  return true;
+}
+
+function forwardDropPoint(distance = 0.55) {
+  const p = state.playerRoot ? state.playerRoot.position : null;
+  if (!p) return new THREE.Vector3(0, 0, 0);
+  const fx = Math.sin(state.facing || 0), fz = Math.cos(state.facing || 0);
+  const nx = p.x + fx * distance, nz = p.z + fz * distance;
+  const safe = !collidesAt(nx, nz, PLAYER_RADIUS, p.y);
+  return new THREE.Vector3(safe ? nx : p.x, p.y, safe ? nz : p.z);
+}
+function restoreCoreToWorld(shard, point) {
+  if (!shard || !point) return false;
+  shard.collected = false;
+  shard.manualPickup = true;
+  shard.group.visible = true;
+  shard.group.position.set(point.x, point.y, point.z);
+  if (!shard.position) shard.position = new THREE.Vector3();
+  shard.position.set(point.x, point.y, point.z);
+  state.shardCount = Math.max(0, state.shardCount - 1);
+  updateHud();
+  return true;
+}
+function dropColorForItem(item) {
+  const rarity = item && item.rarity;
+  if (rarity === 'rare') return '#9fdcff';
+  if (rarity === 'legendary') return '#ffd18a';
+  if (rarity === 'uncommon') return '#c8f4d8';
+  if (rarity === 'quest') return '#ffb46b';
+  return '#e7eef5';
+}
+function makeSoftGlowTexture() {
+  if (state.softGlowTexture) return state.softGlowTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.28, 'rgba(255,255,255,.6)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  state.softGlowTexture = texture;
+  return texture;
+}
+function getItemDropIconTexture(item) {
+  if (!item) return null;
+  if (!state.itemDropIconTextures) state.itemDropIconTextures = new Map();
+  if (state.itemDropIconTextures.has(item.id)) return state.itemDropIconTextures.get(item.id);
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const color = dropColorForItem(item);
+  const fallback = () => {
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(128, 28); ctx.lineTo(222, 128); ctx.lineTo(128, 228); ctx.lineTo(34, 128); ctx.closePath(); ctx.fill();
+    texture.needsUpdate = true;
+  };
+  state.itemDropIconTextures.set(item.id, texture);
+  try {
+    let svg = String(item.icon || '');
+    svg = svg.replace(/currentColor/g, color);
+    if (!/xmlns=/.test(svg)) svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const iw = Math.max(1, img.naturalWidth || 64), ih = Math.max(1, img.naturalHeight || 64);
+        const scale = Math.min(218 / iw, 218 / ih);
+        const w = iw * scale, h = ih * scale;
+        ctx.clearRect(0, 0, 256, 256);
+        ctx.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+        texture.needsUpdate = true;
+      } catch { fallback(); }
+    };
+    img.onerror = fallback;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  } catch { fallback(); }
+  return texture;
+}
+function dropPickDistance(drop) {
+  if (!state.playerRoot || !drop || !drop.group) return Infinity;
+  const p = state.playerRoot.position;
+  const g = drop.group.position;
+  return Math.hypot(p.x - g.x, p.y + 1.0 - (g.y + 0.55), p.z - g.z);
+}
+function createDroppedItem(itemId, count, batterySeconds, point) {
+  const item = ITEMS[itemId];
+  if (!item || !point) return null;
+  const dropId = 'drop_' + (++state.dropSeq);
+  const group = new THREE.Group();
+  group.name = 'Ashen_ItemDrop_' + dropId;
+  group.position.copy(point);
+  const color = dropColorForItem(item);
+  const haloMat = new THREE.SpriteMaterial({
+    map: makeSoftGlowTexture(), color: new THREE.Color(color), transparent: true, opacity: 0.55,
+    depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.set(1.35, 1.35, 1);
+  halo.position.y = 0.64;
+  group.add(halo);
+  const iconMat = new THREE.SpriteMaterial({ map: getItemDropIconTexture(item), transparent: true, depthWrite: false, toneMapped: false });
+  const icon = new THREE.Sprite(iconMat);
+  icon.scale.set(0.78, 0.78, 1);
+  icon.position.y = 0.83;
+  group.add(icon);
+  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.022, 6, 28), ringMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.07;
+  group.add(ring);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }));
+  hit.position.y = 0.72;
+  hit.userData.ashenDropId = dropId;
+  group.add(hit);
+  state.scene.add(group);
+  const drop = {
+    id: dropId, itemId, count, batterySeconds: Number.isFinite(Number(batterySeconds)) ? Math.max(0, Number(batterySeconds)) : undefined,
+    group, icon, halo, haloMat, ring, ringMat, hit, age: 0, seed: Math.random() * Math.PI * 2,
+  };
+  hit.userData.ashenDrop = drop;
+  state.droppedItems.push(drop);
+  state.pickables.push(hit);
+  return drop;
+}
+function removeDroppedItem(drop) {
+  if (!drop) return;
+  const i = state.pickables.indexOf(drop.hit);
+  if (i >= 0) state.pickables.splice(i, 1);
+  const j = state.droppedItems.indexOf(drop);
+  if (j >= 0) state.droppedItems.splice(j, 1);
+  if (drop.group && drop.group.parent) drop.group.parent.remove(drop.group);
+  drop.haloMat?.dispose?.();
+  drop.ringMat?.dispose?.();
+  drop.icon?.material?.dispose?.();
+  drop.ring?.geometry?.dispose?.();
+  drop.hit?.geometry?.dispose?.();
+  drop.hit?.material?.dispose?.();
+}
+function pickUpDroppedItem(drop) {
+  if (!drop || drop.removed || !ITEMS[drop.itemId]) return false;
+  const item = ITEMS[drop.itemId];
+  const extra = drop.itemId === 'flashlight' ? { batterySeconds: Number.isFinite(Number(drop.batterySeconds)) ? drop.batterySeconds : Number(item.batterySeconds) || 20 } : null;
+  const result = addItemAmount(drop.itemId, drop.count, extra);
+  if (!result.added) {
+    showToast('行囊已满，无法拾取 ' + item.name, 2200);
+    return false;
+  }
+  if (result.remaining > 0) {
+    drop.count = result.remaining;
+    showToast('只拾取了 ' + item.name + ' ×' + result.added + '，行囊空间不足', 2200);
+  } else {
+    drop.removed = true;
+    removeDroppedItem(drop);
+    showToast('拾取 · ' + item.name + ' ×' + result.added, 1600);
+  }
+  GameAudio.playItemPickup();
+  emitPlayerNoise('pickup');
+  return true;
+}
+function nearestDropInPickRange() {
+  if (!state.playerRoot) return null;
+  let best = null, bestDistance = Infinity;
+  for (const drop of state.droppedItems) {
+    const d = dropPickDistance(drop);
+    if (d <= DROP_PICK_RANGE && d < bestDistance) { best = drop; bestDistance = d; }
+  }
+  return best;
+}
+function updateDroppedItems(dt) {
+  for (const drop of state.droppedItems) {
+    drop.age += dt;
+    const bob = Math.sin(drop.age * 2.4 + drop.seed) * 0.06;
+    if (drop.icon) drop.icon.position.y = 0.83 + bob;
+    if (drop.halo) {
+      drop.halo.position.y = 0.64 + bob * 0.35;
+      const pulse = 1.27 + Math.sin(drop.age * 3.2 + drop.seed) * 0.09;
+      drop.halo.scale.set(pulse, pulse, 1);
+      if (drop.haloMat) drop.haloMat.opacity = 0.45 + Math.sin(drop.age * 3.6 + drop.seed) * 0.12;
+    }
+    if (drop.ring) drop.ring.rotation.z += dt * 0.75;
+  }
+}
+function dropItemFromSlot(source, index, quantity = 1) {
+  const slots = source === 'hotbar' ? state.hotbar : source === 'bag' ? state.bag : null;
+  if (!slots) return false;
+  const slotIndex = Number(index);
+  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) return false;
+  const slot = slots[slotIndex];
+  if (!slot || !ITEMS[slot.id]) return false;
+  const item = ITEMS[slot.id];
+  const point = forwardDropPoint(0.55);
+  const playing = state.mode === 'playing';
+  let dropped = 0;
+  if (item.coreIndex != null) {
+    const shard = state.shards[item.coreIndex];
+    slot.count -= 1;
+    if (slot.count <= 0) slots[slotIndex] = null;
+    if (shard) {
+      restoreCoreToWorld(shard, point);
+      dropped = 1;
+    }
+  } else {
+    const requested = Math.max(1, Math.floor(Number(quantity) || 1));
+    dropped = Math.min(slot.count, requested);
+    if (dropped <= 0) return false;
+    const batterySeconds = item.id === 'flashlight' ? Number(slot.batterySeconds ?? item.batterySeconds ?? 20) : undefined;
+    slot.count -= dropped;
+    if (slot.count <= 0) slots[slotIndex] = null;
+    createDroppedItem(slot.id, dropped, batterySeconds, point);
+  }
+  if (!dropped) return false;
+  rebuildInventoryTotals();
+  renderInventoryUi();
+  if (state.flashlightOn) enforceFlashlightSelection();
+  if (playing) GameAudio.playItemDrop();
+  else GameAudio.playItemDropDetached(0.85);
+  emitPlayerNoise('drop', { allowPaused: !playing });
+  showToast('丢弃了 ' + item.name + ' ×' + dropped, 1500);
+  return true;
+}
+function dropSelectedHotbarItem() {
+  const slot = state.hotbar[state.hotbarSelected];
+  if (!slot || !ITEMS[slot.id]) {
+    showToast('当前快捷栏没有可丢弃的道具', 1400);
+    return false;
+  }
+  return dropItemFromSlot('hotbar', state.hotbarSelected, 1);
 }
 
 function updateShards(dt, time) {
@@ -2656,7 +3011,7 @@ function updateShards(dt, time) {
     const dx = state.playerRoot.position.x - shard.position.x;
     const dz = state.playerRoot.position.z - shard.position.z;
     const dy = state.playerRoot.position.y - shard.group.position.y;
-    if (Math.abs(dy) < 1.2 && dx * dx + dz * dz < 1.45 * 1.45) collectShard(shard);
+    if (!shard.manualPickup && Math.abs(dy) < 1.2 && dx * dx + dz * dz < 1.45 * 1.45) collectShard(shard);
   }
 }
 
@@ -2739,21 +3094,67 @@ function rebuildInventoryTotals() {
   state.inventory = counts;
   return counts;
 }
-function addItemToSlots(slots, id, quantity) {
-  let remaining = Math.max(0, Math.floor(quantity));
+function formatBattery(seconds) {
+  return Math.max(0, Number(seconds) || 0).toFixed(1);
+}
+function itemStackLimit(item) {
+  if (!item) return 0;
+  if (item.stackLimit == null) return Infinity;
+  const limit = Math.floor(Number(item.stackLimit));
+  return Number.isFinite(limit) && limit > 0 ? limit : Infinity;
+}
+function makeItemSlot(id, count, extra = null) {
+  const item = ITEMS[id] || {};
+  const slot = { id, count };
+  if (extra && Number.isFinite(Number(extra.batterySeconds))) {
+    slot.batterySeconds = Math.max(0, Number(extra.batterySeconds));
+  } else if (Number.isFinite(Number(item.batterySeconds))) {
+    slot.batterySeconds = Math.max(0, Number(item.batterySeconds));
+  }
+  return slot;
+}
+function addItemToSlots(slots, id, quantity, extra = null) {
+  const item = ITEMS[id];
+  if (!item) return Math.max(0, Math.floor(Number(quantity) || 0));
+  const limit = itemStackLimit(item);
+  let remaining = Math.max(0, Math.floor(Number(quantity) || 0));
   for (const slot of slots) {
     if (!remaining) break;
     if (!slot || slot.id !== id) continue;
-    // Unlimited stacks: identical items always merge into the same slot.
-    slot.count += remaining;
-    remaining = 0;
+    if (limit === Infinity) {
+      slot.count += remaining;
+      remaining = 0;
+    } else {
+      const room = limit - slot.count;
+      if (room <= 0) continue;
+      const take = Math.min(remaining, room);
+      slot.count += take;
+      remaining -= take;
+    }
   }
   for (let i = 0; i < slots.length && remaining > 0; i++) {
     if (slots[i]) continue;
-    slots[i] = { id, count: remaining };
-    remaining = 0;
+    const take = limit === Infinity ? remaining : Math.min(remaining, limit);
+    slots[i] = makeItemSlot(id, take, extra);
+    remaining -= take;
   }
   return remaining;
+}
+function addItemAmount(id, quantity = 1, extra = null) {
+  const item = ITEMS[id];
+  const start = Math.max(0, Math.floor(Number(quantity) || 0));
+  if (!item || !start) return { added: 0, remaining: start, overflowToBag: 0, bagAdded: 0, hotbarAdded: 0 };
+  let remaining = addItemToSlots(state.hotbar, id, start, extra);
+  const overflowToBag = remaining;
+  const hotbarAdded = start - overflowToBag;
+  remaining = addItemToSlots(state.bag, id, remaining, extra);
+  const bagAdded = overflowToBag - remaining;
+  const added = start - remaining;
+  if (added > 0) {
+    rebuildInventoryTotals();
+    renderInventoryUi();
+  }
+  return { added, remaining, overflowToBag, bagAdded, hotbarAdded };
 }
 function escapeAttr(value) {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2768,17 +3169,28 @@ function slotButtonMarkup(slot, attrs, keyLabel, selected) {
   }
   const item = ITEMS[slot.id];
   if (!item) return '';
-  const title = item.name + ' ×' + slot.count + ' · ' + item.description;
-  return '<button type="button" class="inventory-slot' + emptyClass + selectedClass + '" ' + buttonAttrs + disabled + ' title="' + escapeAttr(title) + '" aria-label="' + escapeAttr(item.name + ' ×' + slot.count) + '">'
-    + '<span class="inv-key">' + keyLabel + '</span><span class="inv-icon">' + item.icon + '</span><span class="inv-name">' + item.name + '</span><span class="inv-count">×' + slot.count + '</span></button>';
+  const battery = slot.id === 'flashlight' && Number.isFinite(Number(slot.batterySeconds))
+    ? ' · 电量 ' + formatBattery(slot.batterySeconds) + 's'
+    : '';
+  const batteryMark = battery ? '<span class="inv-battery">' + formatBattery(slot.batterySeconds) + 's</span>' : '';
+  const title = item.name + ' ×' + slot.count + battery + ' · ' + item.description + '（可拖到下方丢弃区，或右键选择丢弃）';
+  return '<button type="button" class="inventory-slot' + emptyClass + selectedClass + '" ' + buttonAttrs + disabled + ' draggable="true" title="' + escapeAttr(title) + '" aria-label="' + escapeAttr(item.name + ' ×' + slot.count + battery) + '">'
+    + '<span class="inv-key">' + keyLabel + '</span><span class="inv-icon">' + item.icon + '</span><span class="inv-name">' + item.name + '</span><span class="inv-count">×' + slot.count + '</span>' + batteryMark + '</button>';
+}
+function hotbarHint(slot) {
+  if (!slot || !ITEMS[slot.id]) return '快捷道具 · 空';
+  const item = ITEMS[slot.id];
+  if (item.use && item.use.type === 'flashlight') {
+    return item.name + ' · 电量 ' + formatBattery(slot.batterySeconds) + 's · 左键/R 开关 · G 丢弃';
+  }
+  if (item.coreIndex != null) return item.name + ' · 任务物品 · G 丢弃';
+  if (item.use && item.use.type === 'xray') return item.name + ' ×' + slot.count + ' · R 使用 · G 丢弃';
+  if (item.passive) return item.name + ' ×' + slot.count + ' · 被动携带 · G 丢弃';
+  return item.name + ' ×' + slot.count + ' · G 丢弃';
 }
 function renderInventoryUi() {
   const selectedSlot = state.hotbar[state.hotbarSelected];
-  if (ui.hotbarLabel) {
-    ui.hotbarLabel.textContent = selectedSlot && ITEMS[selectedSlot.id]
-      ? ITEMS[selectedSlot.id].name + ' ×' + selectedSlot.count + ' · R 使用'
-      : '快捷道具 · 空';
-  }
+  if (ui.hotbarLabel) ui.hotbarLabel.textContent = hotbarHint(selectedSlot);
   ui.hotbarSlots.forEach((el, index) => {
     const slot = state.hotbar[index];
     el.classList.toggle('selected', index === state.hotbarSelected);
@@ -2787,7 +3199,7 @@ function renderInventoryUi() {
     if (!content) return;
     if (slot && ITEMS[slot.id]) {
       content.innerHTML = ITEMS[slot.id].icon + '<span class="slot-count">×' + slot.count + '</span>';
-      el.title = ITEMS[slot.id].name + ' ×' + slot.count + ' · 按 R 使用';
+      el.title = hotbarHint(slot);
     } else {
       content.innerHTML = '<span class="hotbar-empty">空</span>';
       el.title = '';
@@ -2816,11 +3228,14 @@ function renderInventoryUi() {
   if (ui.backpackToggle) {
     ui.backpackToggle.setAttribute('aria-expanded', state.mode === 'inventory' ? 'true' : 'false');
   }
+  hideInventoryMenu();
 }
 function moveBagStackToHotbar(bagIndex) {
   const bagSlot = state.bag[bagIndex];
   if (!bagSlot || !ITEMS[bagSlot.id]) return false;
   const target = state.hotbar[state.hotbarSelected];
+  const item = ITEMS[bagSlot.id];
+  const limit = itemStackLimit(item);
   if (target && target.id !== bagSlot.id) {
     showToast('请先选择一个空的快捷栏，或选中同类道具格', 2000);
     return false;
@@ -2830,27 +3245,27 @@ function moveBagStackToHotbar(bagIndex) {
     state.bag[bagIndex] = null;
     rebuildInventoryTotals();
     renderInventoryUi();
-    showToast(ITEMS[bagSlot.id].name + ' ×' + bagSlot.count + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
+    showToast(item.name + ' ×' + bagSlot.count + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
     return true;
   }
-  const moved = bagSlot.count;
+  const room = limit === Infinity ? Infinity : Math.max(0, limit - target.count);
+  const moved = Math.min(bagSlot.count, room);
+  if (moved <= 0) {
+    showToast(limit < Infinity ? '该道具不可叠加，请选择一个空的快捷栏' : '无法移动该道具', 2000);
+    return false;
+  }
   target.count += moved;
-  bagSlot.count = 0;
-  state.bag[bagIndex] = null;
+  bagSlot.count -= moved;
+  if (bagSlot.count <= 0) state.bag[bagIndex] = null;
   rebuildInventoryTotals();
   renderInventoryUi();
-  showToast(ITEMS[bagSlot.id].name + ' ×' + moved + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
+  showToast(item.name + ' ×' + moved + ' → 快捷栏 ' + (state.hotbarSelected + 1), 1600);
   return true;
 }
 function giveItem(id, quantity = 1, options = {}) {
   if (!ITEMS[id] || !(quantity > 0)) return false;
-  let remaining = Math.floor(quantity);
-  remaining = addItemToSlots(state.hotbar, id, remaining);
-  const overflowToBag = remaining;
-  remaining = addItemToSlots(state.bag, id, remaining);
-  const added = Math.floor(quantity) - remaining;
-  rebuildInventoryTotals();
-  renderInventoryUi();
+  const result = addItemAmount(id, quantity, options.extra || null);
+  const { added, remaining, overflowToBag, bagAdded } = result;
   if (!options.silent) {
     if (added <= 0) {
       showToast('行囊已满，无法再放入 ' + ITEMS[id].name, 2400);
@@ -2859,7 +3274,7 @@ function giveItem(id, quantity = 1, options = {}) {
     if (overflowToBag > 0 && remaining > 0) {
       showToast('快捷栏与背包已满，只放入了 ' + ITEMS[id].name + ' ×' + added, 2600);
     } else if (overflowToBag > 0) {
-      showToast('快捷栏已满 · ' + ITEMS[id].name + ' ×' + (overflowToBag - remaining) + ' 已自动放入背包', 2600);
+      showToast('快捷栏已满 · ' + ITEMS[id].name + ' ×' + bagAdded + ' 已自动放入背包', 2600);
     } else {
       showToast('获得道具 · ' + ITEMS[id].name + ' ×' + added + '（按 B 或点击右下角行囊打开背包）', 2400);
     }
@@ -2872,6 +3287,7 @@ function selectHotbar(slot) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= HOTBAR_SIZE) return;
   state.hotbarSelected = slot;
   renderInventoryUi();
+  enforceFlashlightSelection();
   const selected = state.hotbar[slot];
   if (state.mode === 'playing') {
     showToast(selected ? '快捷栏 ' + (slot + 1) + ' · ' + ITEMS[selected.id].name + ' ×' + selected.count : '快捷栏 ' + (slot + 1) + ' 为空', 1300);
@@ -2892,7 +3308,16 @@ function useSelectedItem() {
     rebuildInventoryTotals();
     renderInventoryUi();
     activateWhiteEye(Number(use.seconds) || XRAY_SECONDS);
+    GameAudio.playItemUse();
+    emitPlayerNoise('use');
     return true;
+  }
+  if (use && use.type === 'flashlight') {
+    return toggleFlashlight();
+  }
+  if (item && item.coreIndex != null) {
+    showToast(item.name + ' 是任务物品：按 G 或在行囊中丢弃，可暂时摆脱希夷；再次拾取后仍计入撤离所需核心。', 2800);
+    return false;
   }
   if (item && item.passive) {
     showToast(item.name + ' 是携带生效的被动道具：抵挡一次死亡并隐匿 5 秒；多人模式中可对准倒地队友的尸体使用复活。', 3200);
@@ -2900,6 +3325,189 @@ function useSelectedItem() {
   }
   showToast(ITEMS[slot.id].name + ' 暂时无法直接使用', 1600);
   return false;
+}
+function selectedFlashlightSlot() {
+  const slot = state.hotbar[state.hotbarSelected];
+  return slot && slot.id === 'flashlight' ? slot : null;
+}
+function setupFlashlight() {
+  if (state.flashlight) return state.flashlight;
+  if (!state.scene) return null;
+  const light = new THREE.SpotLight(0xffedc4, 0, FLASHLIGHT_RANGE_M, FLASHLIGHT_HALF_ANGLE_RAD, 0.62, 1.35);
+  light.name = 'PlayerFlashlightSpot';
+  light.visible = false;
+  light.castShadow = false;
+  const target = new THREE.Object3D();
+  target.name = 'PlayerFlashlightTarget';
+  state.scene.add(target);
+  light.target = target;
+  state.scene.add(light);
+  // A soft volumetric cone makes the beam readable in the fog without adding another shadow map.
+  const coneRadius = Math.tan(FLASHLIGHT_HALF_ANGLE_RAD) * FLASHLIGHT_RANGE_M;
+  const beamGeometry = new THREE.ConeGeometry(coneRadius, FLASHLIGHT_RANGE_M, 28, 1, true);
+  beamGeometry.rotateX(Math.PI / 2);
+  beamGeometry.translate(0, 0, -FLASHLIGHT_RANGE_M / 2);
+  const beamMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffedc4, transparent: true, opacity: 0.045, depthWrite: false, depthTest: true,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+  });
+  const beam = new THREE.Mesh(beamGeometry, beamMaterial);
+  beam.name = 'PlayerFlashlightCone';
+  beam.visible = false;
+  beam.frustumCulled = false;
+  beam.renderOrder = 2;
+  state.scene.add(beam);
+  state.flashlight = { light, target, beam, beamMaterial, on: false };
+  return state.flashlight;
+}
+function enforceFlashlightSelection() {
+  if (!state.flashlightOn) return;
+  const slot = selectedFlashlightSlot();
+  if (!slot || slot !== state.flashlightSlot) {
+    state.flashlightOn = false;
+    state.flashlightSlot = null;
+    if (state.flashlight && state.flashlight.light) state.flashlight.light.visible = false;
+    if (state.flashlight && state.flashlight.beam) state.flashlight.beam.visible = false;
+    updateFlashlightStatusUi();
+  }
+}
+function toggleFlashlight() {
+  if (state.mode !== 'playing') return false;
+  const slot = selectedFlashlightSlot();
+  if (!slot) {
+    showToast('请先在快捷栏中选中手电筒', 1600);
+    return false;
+  }
+  const fl = setupFlashlight();
+  if (!fl) return false;
+  if (state.flashlightOn) {
+    state.flashlightOn = false;
+    state.flashlightSlot = null;
+    GameAudio.playFlashlightClick();
+    emitPlayerNoise('flashlight_toggle');
+    showToast('手电筒 · 关闭', 1100);
+    updateFlashlightState(0);
+    return true;
+  }
+  if (!Number.isFinite(Number(slot.batterySeconds))) slot.batterySeconds = Number(ITEMS.flashlight?.batterySeconds) || 20;
+  if (slot.batterySeconds <= 0) {
+    GameAudio.playFlashlightClick();
+    showToast('手电筒电量耗尽 · 20 秒用尽', 1800);
+    return false;
+  }
+  state.flashlightOn = true;
+  state.flashlightSlot = slot;
+  GameAudio.playFlashlightClick();
+  emitPlayerNoise('flashlight_toggle');
+  showToast('手电筒 · 开启 · 剩余 ' + formatBattery(slot.batterySeconds) + ' 秒', 1500);
+  updateFlashlightState(0);
+  return true;
+}
+function updateFlashlightStatusUi() {
+  if (!ui.flashlightStatus) return;
+  const slot = selectedFlashlightSlot();
+  const show = !!slot && state.mode !== 'lost' && state.mode !== 'won' && state.mode !== 'loading';
+  ui.flashlightStatus.hidden = !show;
+  if (!show) return;
+  const battery = Math.max(0, Number(slot.batterySeconds ?? ITEMS.flashlight?.batterySeconds) || 0);
+  if (ui.flashlightTime) ui.flashlightTime.textContent = formatBattery(battery);
+  if (ui.flashlightFill) {
+    const pct = Math.max(0, Math.min(100, (battery / Math.max(0.01, Number(ITEMS.flashlight?.batterySeconds) || 20)) * 100));
+    ui.flashlightFill.style.width = pct.toFixed(1) + '%';
+  }
+  ui.flashlightStatus.classList.toggle('on', !!state.flashlightOn);
+  ui.flashlightStatus.classList.toggle('depleted', battery <= 0);
+}
+function updateFlashlightState(dt) {
+  enforceFlashlightSelection();
+  const fl = state.flashlight;
+  const slot = selectedFlashlightSlot();
+  if (state.flashlightOn && slot) {
+    if (!Number.isFinite(Number(slot.batterySeconds))) slot.batterySeconds = Number(ITEMS.flashlight?.batterySeconds) || 20;
+    if (state.mode === 'playing' && dt > 0) {
+      slot.batterySeconds = Math.max(0, slot.batterySeconds - dt);
+      if (slot.batterySeconds <= 0) {
+        slot.batterySeconds = 0;
+        state.flashlightOn = false;
+        state.flashlightSlot = null;
+        showToast('手电筒电量耗尽 · 已自动关闭', 2200);
+        GameAudio.playFlashlightClick();
+      }
+    }
+  }
+  const active = !!(state.flashlightOn && slot && state.mode !== 'lost' && state.mode !== 'won' && state.mode !== 'loading');
+  let beamInfo = { active: false, origin: null, direction: null, range: FLASHLIGHT_RANGE_M, halfAngleRad: FLASHLIGHT_HALF_ANGLE_RAD };
+  if (fl) {
+    fl.on = active;
+    fl.light.visible = active;
+    fl.light.intensity = active ? (Number(ITEMS.flashlight?.lightIntensity) || 45) : 0;
+    fl.beam.visible = active;
+    if (active && state.playerRoot && state.camera) {
+      const dir = new THREE.Vector3();
+      state.camera.getWorldDirection(dir);
+      const player = state.playerRoot.position;
+      const origin = state.viewMode === 'first'
+        ? state.camera.position.clone()
+        : new THREE.Vector3(player.x, player.y + 1.35, player.z);
+      origin.addScaledVector(dir, 0.42);
+      fl.light.position.copy(origin);
+      fl.target.position.copy(origin).addScaledVector(dir, 12);
+      fl.target.updateMatrixWorld();
+      fl.beam.position.copy(origin);
+      fl.beam.quaternion.copy(state.camera.quaternion);
+      fl.beamMaterial.opacity = Number(ITEMS.flashlight?.beamOpacity) || 0.045;
+      beamInfo = {
+        active: true,
+        origin: { x: origin.x, y: origin.y, z: origin.z },
+        direction: { x: dir.x, y: dir.y, z: dir.z },
+        range: FLASHLIGHT_RANGE_M,
+        halfAngleRad: FLASHLIGHT_HALF_ANGLE_RAD,
+      };
+    }
+  }
+  const system = state.monsterSystem;
+  if (system && typeof system.setFlashlightBeam === 'function') system.setFlashlightBeam(beamInfo);
+  updateFlashlightStatusUi();
+}
+let inventoryMenuTarget = null;
+let inventoryDragSource = null;
+function inventorySlotsForSource(source) {
+  return source === 'hotbar' ? state.hotbar : source === 'bag' ? state.bag : null;
+}
+function inventorySourceFromButton(button) {
+  if (!button || !button.dataset) return null;
+  if (button.dataset.hotbarIndex != null) {
+    const index = Number(button.dataset.hotbarIndex);
+    return { source: 'hotbar', index };
+  }
+  if (button.dataset.bagIndex != null) {
+    const index = Number(button.dataset.bagIndex);
+    return { source: 'bag', index };
+  }
+  return null;
+}
+function hideInventoryMenu() {
+  inventoryMenuTarget = null;
+  if (ui.inventoryMenu) ui.inventoryMenu.hidden = true;
+}
+function showInventoryMenu(source, index, x, y) {
+  if (!ui.inventoryMenu) return;
+  const slots = inventorySlotsForSource(source);
+  const slot = slots && slots[index];
+  if (!slot || !ITEMS[slot.id]) { hideInventoryMenu(); return; }
+  inventoryMenuTarget = { source, index };
+  const title = ui.inventoryMenuTitle;
+  if (title) title.textContent = ITEMS[slot.id].name + ' ×' + slot.count;
+  const dropAll = ui.inventoryMenu.querySelector('[data-action="drop-all"]');
+  if (dropAll) dropAll.hidden = !(slot.count > 1);
+  ui.inventoryMenu.hidden = false;
+  ui.inventoryMenu.style.left = '0px';
+  ui.inventoryMenu.style.top = '0px';
+  const rect = ui.inventoryMenu.getBoundingClientRect();
+  const left = Math.max(8, Math.min(Number(x) || 0, window.innerWidth - rect.width - 8));
+  const top = Math.max(8, Math.min(Number(y) || 0, window.innerHeight - rect.height - 8));
+  ui.inventoryMenu.style.left = left + 'px';
+  ui.inventoryMenu.style.top = top + 'px';
 }
 function bindInventoryUi() {
   ui.backpackHotbar?.addEventListener('click', (event) => {
@@ -2912,10 +3520,85 @@ function bindInventoryUi() {
     if (!button || button.disabled) return;
     moveBagStackToHotbar(Number(button.dataset.bagIndex));
   });
+  const openSlotMenu = (event, container) => {
+    const button = event.target.closest?.('.inventory-slot');
+    if (!button || !container?.contains(button)) return;
+    if (button.classList.contains('empty')) return;
+    const loc = inventorySourceFromButton(button);
+    if (!loc) return;
+    const slot = inventorySlotsForSource(loc.source)?.[loc.index];
+    if (!slot || !ITEMS[slot.id]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showInventoryMenu(loc.source, loc.index, event.clientX, event.clientY);
+  };
+  if (ui.backpackHotbar) ui.backpackHotbar.addEventListener('contextmenu', (event) => openSlotMenu(event, ui.backpackHotbar));
+  if (ui.backpackItems) ui.backpackItems.addEventListener('contextmenu', (event) => openSlotMenu(event, ui.backpackItems));
+  ui.inventoryMenu?.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-action]');
+    if (!button || !inventoryMenuTarget) return;
+    const { source, index } = inventoryMenuTarget;
+    const slots = inventorySlotsForSource(source);
+    const slot = slots && slots[index];
+    if (slot && ITEMS[slot.id]) {
+      const count = slot.count;
+      if (button.dataset.action === 'drop-one') dropItemFromSlot(source, index, 1);
+      else if (button.dataset.action === 'drop-all') dropItemFromSlot(source, index, count);
+    }
+    hideInventoryMenu();
+  });
+  ui.backpack?.addEventListener('dragstart', (event) => {
+    const button = event.target.closest?.('.inventory-slot');
+    if (!button || button.classList.contains('empty')) return;
+    const loc = inventorySourceFromButton(button);
+    if (!loc) return;
+    const slot = inventorySlotsForSource(loc.source)?.[loc.index];
+    if (!slot || !ITEMS[slot.id]) return;
+    inventoryDragSource = loc;
+    hideInventoryMenu();
+    button.classList.add('dragging');
+    try {
+      event.dataTransfer.setData('text/plain', loc.source + ':' + loc.index);
+      event.dataTransfer.effectAllowed = 'move';
+    } catch {}
+  });
+  ui.backpack?.addEventListener('dragend', (event) => {
+    inventoryDragSource = null;
+    for (const el of ui.backpack.querySelectorAll('.inventory-slot.dragging')) el.classList.remove('dragging');
+    ui.backpackDropZone?.classList.remove('drag-over');
+  });
+  const dropZone = ui.backpackDropZone;
+  if (dropZone) {
+    const allowDrop = (event) => {
+      if (!inventoryDragSource) return;
+      event.preventDefault();
+      try { event.dataTransfer.dropEffect = 'move'; } catch {}
+    };
+    dropZone.addEventListener('dragenter', (event) => { allowDrop(event); if (inventoryDragSource) dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragover', (event) => { allowDrop(event); if (inventoryDragSource) dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', (event) => { if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove('drag-over'); });
+    dropZone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const loc = inventoryDragSource;
+      if (!loc) return;
+      const slots = inventorySlotsForSource(loc.source);
+      const slot = slots && slots[loc.index];
+      if (slot && ITEMS[slot.id]) dropItemFromSlot(loc.source, loc.index, slot.count);
+      inventoryDragSource = null;
+      hideInventoryMenu();
+    });
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!ui.inventoryMenu || ui.inventoryMenu.hidden) return;
+    if (ui.inventoryMenu.contains(event.target)) return;
+    hideInventoryMenu();
+  });
 }
 
 function openBackpack() {
   if (state.mode !== 'playing') return;
+  hideInventoryMenu();
   state.mode = 'inventory';
   GameAudio.suspendGameAudio();
   hideMonsterStatusUi();
@@ -2931,6 +3614,7 @@ function openBackpack() {
 
 function closeBackpack(options) {
   if (state.mode !== 'inventory') return;
+  hideInventoryMenu();
   const requestLock = !(options === false || (options && options.requestLock === false));
   setHidden(ui.backpack, true);
   state.mode = 'playing';
@@ -3183,6 +3867,7 @@ function updateXray() {
 function beginExtraction(door) {
   if (state.mode !== 'playing') return;
   if (state.shardCount < SHARD_DEFS.length) return;
+  setBlindActive(false);
   setDoorOpen(door.rec.id, true, { force: true });
   state.mode = 'extracting';
   state.extractionDoorId = door.rec.id;
@@ -3205,6 +3890,7 @@ function beginExtraction(door) {
 function showVictory() {
   if (state.victoryShown) return;
   state.victoryShown = true;
+  setBlindActive(false);
   state.mode = 'won';
   GameAudio.setChaseMusic(false);
   hideMonsterStatusUi();
@@ -3232,6 +3918,7 @@ function showVictory() {
 
 function triggerLose(reason = 'time') {
   if (state.mode !== 'playing') return;
+  setBlindActive(false);
   state.mode = 'lost';
   if (reason === 'time') state.elapsed = TIME_LIMIT;
   GameAudio.setChaseMusic(false);
@@ -3256,7 +3943,7 @@ function triggerLose(reason = 'time') {
   }
   if (ui.loseCopy) {
     ui.loseCopy.textContent = reason === 'monster'
-      ? '示警机器人抓住了你，余烬核心散落在回廊里。下一次记得先用水泡困住它，或带着复活甲再闯核心庭院。'
+      ? (state.lastCaptorName || '怪物') + ' 抓住了你，余烬核心散落在回廊里。下一次记得先用水泡困住它、保持安静，或带着复活甲再闯核心庭院。'
       : '撤离窗口已经关闭，灰幕重新吞没了长廊。下一次，要在倒计时结束前离开。';
   }
   ui.loseScore.textContent = String(state.score);
@@ -3303,6 +3990,10 @@ ui.hotbarSlots.forEach((el, index) => el.addEventListener('click', () => selectH
 
 /* ---------- input ---------- */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
+function handlePrimaryAction(screenX, screenY) {
+  if (selectedFlashlightSlot()) return toggleFlashlight();
+  return handlePick(screenX, screenY);
+}
 function bindInput() {
   window.addEventListener('pointerdown', () => GameAudio.unlockGameAudio(), { passive: true });
   window.addEventListener('keydown', () => GameAudio.unlockGameAudio());
@@ -3321,7 +4012,8 @@ function bindInput() {
     if (state.mode === 'inventory') {
       if (event.code === 'Escape') {
         event.preventDefault();
-        closeBackpack({ requestLock: false });
+        if (ui.inventoryMenu && !ui.inventoryMenu.hidden) hideInventoryMenu();
+        else closeBackpack({ requestLock: false });
       } else if (event.code === 'KeyB') {
         event.preventDefault();
         closeBackpack();
@@ -3364,6 +4056,11 @@ function bindInput() {
     if (event.code === 'KeyR') {
       event.preventDefault();
       useSelectedItem();
+      return;
+    }
+    if (event.code === 'KeyG') {
+      event.preventDefault();
+      dropSelectedHotbarItem();
       return;
     }
     if (settings.sprintMode === 'toggle' && (event.code === 'ShiftLeft' || event.code === 'ShiftRight')) {
@@ -3427,7 +4124,7 @@ function bindInput() {
     if (event.button !== 0 || state.mode !== 'playing') return;
     if (state.pointerLocked) {
       event.preventDefault();
-      if (!state.altCursor) handlePick(window.innerWidth / 2, window.innerHeight / 2);
+      if (!state.altCursor) handlePrimaryAction(window.innerWidth / 2, window.innerHeight / 2);
       return;
     }
     if (!state.altCursor && pointerLockSupported() && !state.pointerLockUnavailable) {
@@ -3471,7 +4168,7 @@ function bindInput() {
     const isClick = !state.pointerMoved && Math.hypot(dx, dy) <= 5 && performance.now() - state.pointerStartTime <= 650;
     const x = event.clientX, y = event.clientY;
     stopDrag(event);
-    if (isClick) handlePick(x, y);
+    if (isClick) handlePrimaryAction(x, y);
   });
   dom.addEventListener('pointercancel', stopDrag);
   dom.addEventListener('lostpointercapture', stopDrag);
@@ -3568,7 +4265,8 @@ function updatePlayer(dt) {
     let mz = fz * forward + rz * strafe;
     const len = Math.hypot(mx, mz) || 1;
     mx /= len; mz /= len;
-    const speed = state.running ? RUN_SPEED : WALK_SPEED;
+    const baseSpeed = state.running ? RUN_SPEED : WALK_SPEED;
+    const speed = baseSpeed * (state.blindActive ? BLIND_MOVE_FACTOR : 1);
     const bx = root.position.x, bz = root.position.z;
     tryMove(mx * speed * dt, mz * speed * dt);
     const movedX = root.position.x - bx, movedZ = root.position.z - bz;
@@ -3580,6 +4278,16 @@ function updatePlayer(dt) {
     }
   } else {
     state.moving = false;
+  }
+  if (state.moving && state.running) {
+    state.runStepTimer -= dt;
+    if (state.runStepTimer <= 0) {
+      state.runStepTimer = 0.30;
+      GameAudio.playFootstep();
+      emitPlayerNoise('run');
+    }
+  } else {
+    state.runStepTimer = 0;
   }
 
   if (!state.attacking) {
@@ -3595,6 +4303,12 @@ function updatePlayer(dt) {
 
 function updateCamera(dt) {
   if (!state.playerRoot) return;
+  const targetFov = state.blindActive ? BLIND_FOV : BASE_FOV;
+  if (state.camera && Math.abs(state.camera.fov - targetFov) > 0.01) {
+    state.camera.fov = THREE.MathUtils.damp(state.camera.fov, targetFov, 5.5, dt);
+    if (Math.abs(state.camera.fov - targetFov) <= 0.015) state.camera.fov = targetFov;
+    state.camera.updateProjectionMatrix();
+  }
   if (state.viewMode === 'first') {
     const p = state.playerRoot.position;
     state.camera.position.set(p.x, p.y + FIRST_PERSON_EYE, p.z);
@@ -3650,6 +4364,7 @@ function frame(now) {
       if (state.mixer) state.mixer.update(dt);
       updateHeroMotion(dt);
       updateShards(dt, state.elapsed);
+      updateDroppedItems(dt);
       updateChests(dt);
       updatePrompt();
       if (now - state.lastHudUpdate > 180) {
@@ -3677,6 +4392,7 @@ function frame(now) {
     updateSpells(dt);
   }
   updateCamera(dt);
+  updateFlashlightState(state.mode === 'playing' ? dt : 0);
   updateNightAtmosphere();
   updateEnvironment(state.environment, dt, state.elapsed, state.playerRoot ? state.playerRoot.position : state.camera.position, state.camera);
   updateXray();
@@ -3722,6 +4438,7 @@ async function init() {
   setupSealedArmories();
   state.coreTower = setupCoreTower({ scene: state.scene, mazeScene: state.mazeScene, solids: state.solids, pickables: state.pickables, center: layoutPoint(CORE_TOWER.centerM) });
   setupXrayMarkers();
+  setupFlashlight();
   await setupMonsters();
   state.sky = await setupNightSky({ scene: state.scene, renderer: state.renderer });
   updateNightAtmosphere();
@@ -3765,12 +4482,32 @@ async function init() {
     giveItem(id, quantity = 1) { return giveItem(id, quantity); },
     getLootData() { return { items: ITEM_DATABASE, tables: LOOT_DATA.tables || {}, chests: LOOT_DATA.chests || {}, chanceUnit: LOOT_DATA.chanceUnit || null, rollMode: LOOT_DATA.rollMode || 'independent_slots', reservedSlots: Object.values(LOOT_DATA.tables || {}).flatMap((table) => (table.slots || []).filter((slot) => slot && slot.reserved).map((slot) => ({ table: table.name, slot: slot.slot }))) }; },
     selectHotbar(slot) { selectHotbar(slot); return state.hotbarSelected; },
+    dropItemFromSlot(source, index, quantity = 1) { return dropItemFromSlot(source, index, quantity); },
+    dropSelectedHotbarItem() { return dropSelectedHotbarItem(); },
+    toggleFlashlight() { return toggleFlashlight(); },
+    getDrops() { return state.droppedItems.map((drop) => ({ id: drop.id, itemId: drop.itemId, count: drop.count, batterySeconds: drop.batterySeconds, x: drop.group.position.x, y: drop.group.position.y, z: drop.group.position.z, removed: !!drop.removed })); },
+    getFlashlightInfo() {
+      const slot = selectedFlashlightSlot();
+      const fl = state.flashlight;
+      return { on: !!state.flashlightOn, selected: !!slot, batterySeconds: slot ? Number(Number(slot.batterySeconds || 0).toFixed(2)) : null, lightVisible: !!(fl && fl.light && fl.light.visible), beamVisible: !!(fl && fl.beam && fl.beam.visible), intensity: fl && fl.light ? Number(Number(fl.light.intensity || 0).toFixed(2)) : null, itemCount: itemCount('flashlight') };
+    },
+    getNoiseInfo() { return { seq: state.noiseSeq, recent: state.noiseLog.slice(-20).map((entry) => ({ ...entry })) }; },
+    notifyNoise(kind = 'qa') { const ok = emitPlayerNoise(String(kind)); return { ok, seq: state.noiseSeq, log: state.noiseLog.slice(-1) }; },
+    getBlindInfo() { return { active: !!state.blindActive, cameraFov: state.camera ? Number(state.camera.fov.toFixed(2)) : null, baseFov: BASE_FOV, blindFov: BLIND_FOV, blindFactor: BLIND_MOVE_FACTOR, effects: state.monsterSystem && state.monsterSystem.getPlayerEffects ? state.monsterSystem.getPlayerEffects() : null }; },
+    setLook(yaw = 0, pitch = 0.2, fpPitch = null) {
+      state.yaw = wrapYaw(Number(yaw) || 0);
+      state.pitch = clamp(Number(pitch) || 0.2, 0.055, 0.92);
+      state.fpPitch = clamp(fpPitch == null ? (state.fpPitch || 0) : Number(fpPitch) || 0, -1.32, 1.32);
+      state.cameraSnap = true;
+      updateCamera(0.016);
+      return { yaw: state.yaw, pitch: state.pitch, fpPitch: state.fpPitch };
+    },
     getInventory() {
       rebuildInventoryTotals();
       return {
         counts: { ...state.inventory },
-        hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null),
-        bag: state.bag.map((slot) => slot ? { id: slot.id, count: slot.count } : null),
+        hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count, ...(slot.id === 'flashlight' ? { batterySeconds: Number(Number(slot.batterySeconds || 0).toFixed(2)) } : {}) } : null),
+        bag: state.bag.map((slot) => slot ? { id: slot.id, count: slot.count, ...(slot.id === 'flashlight' ? { batterySeconds: Number(Number(slot.batterySeconds || 0).toFixed(2)) } : {}) } : null),
         selected: state.hotbarSelected,
         bagUsed: state.bag.filter(Boolean).length,
         bagSize: BAG_SIZE,
@@ -3779,7 +4516,7 @@ async function init() {
     listChests() { return state.chests.map((c) => ({ id: c.id, name: c.name, pos_m: c.def.pos_m, opened: c.opened, lootGiven: c.lootGiven, world: { x: c.group.position.x, y: c.group.position.y, z: c.group.position.z } })); },
     listTorches() { if (!state.environment) return []; return state.environment.torches.map((t) => { const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(t.group.quaternion); return { x: t.group.position.x, z: t.group.position.z, nx: normal.x, nz: normal.z }; }); },
     getPlatform() { return state.platform; },
-    getMovementInfo() { return { viewMode: state.viewMode, moving: !!state.moving, running: !!state.running, sprintToggled: !!state.sprintToggled, sprintMode: settings.sprintMode, speed: state.running ? RUN_SPEED : WALK_SPEED, playerGroundY: state.playerGroundY }; },
+    getMovementInfo() { return { viewMode: state.viewMode, moving: !!state.moving, running: !!state.running, sprintToggled: !!state.sprintToggled, sprintMode: settings.sprintMode, speed: (state.running ? RUN_SPEED : WALK_SPEED) * (state.blindActive ? BLIND_MOVE_FACTOR : 1), blind: !!state.blindActive, blindFactor: BLIND_MOVE_FACTOR, playerGroundY: state.playerGroundY }; },
     getCoreTowerInfo() {
       const t = state.coreTower;
       if (!t) return null;
@@ -3787,6 +4524,32 @@ async function init() {
     },
     sampleGround(x, y, fromY = 0) { const px = x * MAZE_SCALE_XZ, pz = -y * MAZE_SCALE_XZ; return groundHeightAt(px, pz, fromY); },
     setTimeLeft(seconds) { const left = Math.max(0, Number(seconds) || 0); state.elapsed = clamp(TIME_LIMIT - left, 0, TIME_LIMIT); updateHud(); return TIME_LIMIT - state.elapsed; },
+    advanceSimulation(seconds = 1, step = 0.05) {
+      const total = Math.max(0, Math.min(180, Number(seconds) || 0));
+      const dt = Math.max(0.005, Math.min(0.1, Number(step) || 0.05));
+      const before = state.elapsed;
+      let steps = 0;
+      for (let t = 0; t < total - 1e-6; t += dt) {
+        if (state.mode !== 'playing') break;
+        state.elapsed += dt;
+        updatePlayer(dt);
+        updateDoors(dt);
+        if (state.mixer) state.mixer.update(dt);
+        updateHeroMotion(dt);
+        updateShards(dt, state.elapsed);
+        updateDroppedItems(dt);
+        updateChests(dt);
+        updatePrompt();
+        updateMonsters(dt);
+        updateCamera(dt);
+        updateFlashlightState(dt);
+        updateAsh(dt);
+        updateSpells(dt);
+        steps += 1;
+      }
+      updateNightAtmosphere();
+      return { before, after: state.elapsed, steps, mode: state.mode, blind: !!state.blindActive };
+    },
     projectShard(index) {
       const shard = state.shards[index];
       if (!shard || shard.collected) return null;
@@ -3837,11 +4600,17 @@ async function init() {
     get pointerLockUnavailable() { return state.pointerLockUnavailable; },
     get altCursor() { return state.altCursor; },
     get fullscreen() { return isFullscreenNow(); },
-    getMonsterInfo() { return state.monsterSystem ? state.monsterSystem.getDebugInfo() : null; },
+    getMonsterInfo() {
+      if (!state.monsterSystem) return null;
+      const info = state.monsterSystem.getDebugInfo();
+      if (info && typeof state.monsterSystem.getPlayerEffects === 'function') info.effects = state.monsterSystem.getPlayerEffects();
+      return info;
+    },
     setMonstersEnabled(enabled) { if (!state.monsterSystem) return false; state.monsterSystem.setEnabled(!!enabled); state.monstersEnabled = !!enabled; return true; },
     setMonsterVisionVisible(visible) { if (!state.monsterSystem) return false; state.monsterSystem.setVisionVisible(!!visible); state.monsterVisionVisible = !!visible; return true; },
     debugPlaceMonster(index, layoutX, layoutY, facingRad, freeze = false) { return state.monsterSystem ? state.monsterSystem.debugPlaceMonster(index, layoutX, layoutY, facingRad, freeze) : null; },
     debugTrapMonster(index, seconds = 2) { return state.monsterSystem ? state.monsterSystem.debugTrap(index, seconds) : false; },
+    debugNavPath(fromX, fromZ, toX, toZ) { return state.monsterSystem && state.monsterSystem.debugNavPath ? state.monsterSystem.debugNavPath(fromX, fromZ, toX, toZ) : null; },
     simulateMonsterCapture(index = 0) { const m = state.monsterSystem && state.monsterSystem.monsters && state.monsterSystem.monsters[index]; if (!m) return false; return handleMonsterCapture(m); },
     getStealthInfo() { return { active: isStealthed(), remaining: getStealthRemaining(), armorCount: itemCount('revive_armor'), triggers: state.reviveArmorTriggers, captureCount: state.monsterCaptureCount, auraVisible: !!(state.stealthAura && state.stealthAura.mesh.visible), chaseCount: state.monsterChaseCount || 0, otherPlayersAlive: state.otherPlayersAlive || 0 }; },
     getAudioInfo() { return GameAudio.getAudioInfo(); },
