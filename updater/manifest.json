@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T14:02:38.611Z",
-  "label": "v1.11.0",
+  "generatedAt": "2026-12-23T15:35:08.324Z",
+  "label": "v1.12.0",
   "managed": [
     "game/",
     "tools/",
@@ -117,9 +117,14 @@
       "sha256": "970471368e1774c928c5c8d681db7584b7616a238e226818e0707a3c1eecbcbd"
     },
     {
+      "path": "game/assets/models/characters/blonde_hat.glb",
+      "size": 1121384,
+      "sha256": "27d10f4a9d41f3fd38c98998de0b7df2fe2285ccd82a2890d5e3a258cb87bf07"
+    },
+    {
       "path": "game/assets/models/characters/blonde.glb",
-      "size": 25655416,
-      "sha256": "4ca77042cfdb21566cabf9a62ada5a0d89a9bf42cee920e374bc68b7e2101adc"
+      "size": 25701484,
+      "sha256": "3eb35096dd2c4d08c2dc1e4edd32867205cef0e73bcaa4639ca6dc61c0aca2d8"
     },
     {
       "path": "game/assets/models/characters/mint.glb",
@@ -128,8 +133,8 @@
     },
     {
       "path": "game/assets/models/characters/ram.glb",
-      "size": 24663988,
-      "sha256": "cabe8e8dc7df417b94d98977cf32e2c1aa303ec98a11e3a37964aacefde98453"
+      "size": 24686260,
+      "sha256": "038aa5e994f490d9154966a6f75f2bca8566e8c2615a31e41b5daca703d434cd"
     },
     {
       "path": "game/assets/models/monsters/ximang.glb",
@@ -203,8 +208,8 @@
     },
     {
       "path": "game/index.html",
-      "size": 20467,
-      "sha256": "23587f90b27f0ab83f0e9a6edc8bb7a8f0993bf627a2de2185e84a44c468536d"
+      "size": 21544,
+      "sha256": "55cd56d69837eb76315bb7092677affcad5ae45262cf900e2d08486656871f84"
     },
     {
       "path": "game/launch_start.bat",
@@ -253,13 +258,13 @@
     },
     {
       "path": "game/play/index.html",
-      "size": 23875,
-      "sha256": "4b4be8c3dcec29abcd96466f49111b3af8d6c0025a62a98086259e6f4c218f46"
+      "size": 25290,
+      "sha256": "d6ae5673f2e3a90b3188736ea54c6e4a8b4ef568e73941fe9c2b30415fea6ca6"
     },
     {
       "path": "game/play/monsters.js",
-      "size": 60174,
-      "sha256": "b5f422de68c7e884c0bf603fdf36e61f2cc789d5e4ccdca7ac5d9ee97760ef2b"
+      "size": 66694,
+      "sha256": "418600622f8c42e84e6242d53fcec495f5752bca61184c6f93527ffc989ca233"
     },
     {
       "path": "game/play/nightSky.js",
@@ -268,13 +273,13 @@
     },
     {
       "path": "game/play/play.css",
-      "size": 24529,
-      "sha256": "a2ca54e6133bb448d80d40013947f5c0ee34d570f29617660103dec4849a7615"
+      "size": 26026,
+      "sha256": "5d94c00c30be707460d763468618ed060667be00126f925da317878d210ea981"
     },
     {
       "path": "game/play/play.js",
-      "size": 210091,
-      "sha256": "65254370abb969aa0cb68ecce4714820b11df0c556d4636cbb7508823cbc77a1"
+      "size": 230650,
+      "sha256": "170190b8b1d146d15fb09faf57536423d67ee0e27e48fc795c3823ce75e8c275"
     },
     {
       "path": "game/play/sealedRooms.js",
@@ -318,8 +323,8 @@
     },
     {
       "path": "game/tutorial/tutorial.js",
-      "size": 66820,
-      "sha256": "c928d754a78c06561e50f88f68275b1d7418a3bf235e21aecbfe3fdd97197d12"
+      "size": 67462,
+      "sha256": "de1566f905efd34720e4a8df05985fd4021cd57b6846dcac99bda14dfb04a1c8"
     },
     {
       "path": "tools/character-base/AshenCharacterBase_v1_manifest.json",
@@ -422,6 +427,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 195839195,
-  "fileCount": 79
+  "totalBytes": 197060629,
+  "fileCount": 80
 }

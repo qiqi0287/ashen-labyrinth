@@ -632,6 +632,9 @@ export function createMonsterSystem(options) {
       fan: null,
       lastFanTime: -1,
       debugFreeze: false,
+      launch: null,
+      stunnedUntil: 0,
+      lastKnockback: null,
       phase: 0,
       lastSeenAt: -Infinity,
       lastSeenX: sx,
@@ -723,7 +726,7 @@ export function createMonsterSystem(options) {
   }
   function updateFan(m, force = false) {
     if (!m.fan) return;
-    const visible = system.enabled && system.visionVisible && m.state !== 'trapped' && !m.gone;
+    const visible = system.enabled && system.visionVisible && m.state !== 'trapped' && m.state !== 'launched' && m.state !== 'stunned' && !m.gone;
     m.fan.mesh.visible = visible;
     m.fan.edge.visible = visible;
     if (!visible) return;
@@ -814,7 +817,7 @@ export function createMonsterSystem(options) {
     playAction(m, 'capture');
   }
   function trapMonster(m, seconds) {
-    if (!m || m.gone) return false;
+    if (!m || m.gone || m.launch) return false;
     if (m.state === 'trapped') {
       m.trappedUntil = Math.max(m.trappedUntil, getElapsed() + seconds);
       if (m.trapBubble) m.trapBubble.visible = true;
@@ -867,6 +870,74 @@ export function createMonsterSystem(options) {
       if (d < bestD) { best = m; bestD = d; }
     }
     return best;
+  }
+  function findHittableMonsterAt(x, y, z, radius, excludeIds) {
+    let best = null, bestD = Infinity;
+    const now = getElapsed();
+    for (const m of system.monsters) {
+      if (!system.enabled || m.gone) continue;
+      if (m.launch || m.state === 'launched' || m.state === 'stunned' || m.state === 'trapped') continue;
+      if (now < (m.stunnedUntil || 0)) continue;
+      if (excludeIds && excludeIds.has && excludeIds.has(m.id)) continue;
+      const cy = m.root.position.y + m.trapRadius * 0.5;
+      const dx = x - m.x, dz = z - m.z, dy = y - cy;
+      const horiz = Math.hypot(dx, dz);
+      const hitR = (m.bodyRadius || 0.5) + radius + 0.25;
+      if (horiz > hitR) continue;
+      if (Math.abs(dy) > (m.height * 0.5 + radius)) continue;
+      const d = horiz + Math.abs(dy) * 0.25;
+      if (d < bestD) { best = m; bestD = d; }
+    }
+    return best;
+  }
+  function resolveLaunchEndpoint(m, targetX, targetZ) {
+    const dx = targetX - m.x, dz = targetZ - m.z;
+    const distance = Math.hypot(dx, dz);
+    if (!(distance > 0.01)) return { x: m.x, z: m.z, distance: 0 };
+    const steps = Math.max(1, Math.ceil(distance / 0.16));
+    const sx = dx / steps, sz = dz / steps;
+    const radius = Math.max(0.2, (m.bodyRadius || 0.5) * 0.78);
+    let x = m.x, z = m.z;
+    for (let i = 0; i < steps; i++) {
+      const nx = x + sx, nz = z + sz;
+      if (nx < 0.2 || nz > -0.2 || nx > NAV_MAP_M - 0.2 || nz < -(NAV_MAP_M - 0.2)) break;
+      if (collidesAt(nx, nz, radius, 0)) break;
+      x = nx; z = nz;
+    }
+    return { x, z, distance: Math.hypot(x - m.x, z - m.z) };
+  }
+  function launchMonster(m, targetX, targetZ, options = {}) {
+    if (!m || m.gone) return null;
+    const now = getElapsed();
+    const resolved = resolveLaunchEndpoint(m, targetX, targetZ);
+    const fromX = m.x, fromZ = m.z;
+    const distance = resolved.distance;
+    const duration = Math.max(0.18, Math.min(0.7, options.duration != null ? Number(options.duration) : distance / 11));
+    const apex = options.apex != null ? Number(options.apex) : Math.min(1.1, 0.55 + Math.max(0, distance) * 0.06);
+    const stunSeconds = options.stunSeconds != null ? Math.max(0, Number(options.stunSeconds)) : 0.55;
+    if (m.trapBubble) m.trapBubble.visible = false;
+    m.launch = { fromX, fromZ, toX: resolved.x, toZ: resolved.z, startY: m.root.position.y || 0, startAt: now, duration, apex, stunSeconds, tumbleSign: (m.phase || 0) % 2 < 1 ? 1 : -1 };
+    m.state = 'launched';
+    m.blinding = false;
+    m.wasSeeing = false;
+    m.canSee = false;
+    m.attackElapsed = 0;
+    m.attackHit = false;
+    m.attackRecover = 0;
+    m.pause = 0;
+    m.navPath = [];
+    m.navTargetCell = -1;
+    m.navNextThinkAt = 0;
+    m.patrolTarget = null;
+    m.ghostTarget = null;
+    m.ghostWait = 0.4;
+    m.root.position.y = m.launch.startY;
+    if (m.fan) { m.fan.mesh.visible = false; m.fan.edge.visible = false; }
+    if (m.visual) { m.visual.rotation.x = 0; m.visual.rotation.z = 0; }
+    playAction(m, 'idle', 0.1);
+    const info = { id: m.id, name: m.name, typeId: m.typeId, fromX, fromZ, toX: resolved.x, toZ: resolved.z, distance, duration, apex, stunSeconds, at: now };
+    m.lastKnockback = info;
+    return info;
   }
   function updateAttack(m, dt, player, canHit, canResume) {
     const chase = m.def.chase || {};
@@ -1145,6 +1216,8 @@ export function createMonsterSystem(options) {
     m.root.position.set(p.x, 0, p.z);
     m.root.visible = system.enabled;
     m.gone = false;
+    m.launch = null;
+    m.stunnedUntil = 0;
     m.state = 'patrol';
     m.aggro = false;
     m.blinding = false;
@@ -1169,6 +1242,51 @@ export function createMonsterSystem(options) {
       return;
     }
     if (m.mixer) m.mixer.update(dt);
+    if (m.launch) {
+      const l = m.launch;
+      const t = Math.max(0, Math.min(1, (time - l.startAt) / Math.max(0.01, l.duration)));
+      m.x = l.fromX + (l.toX - l.fromX) * t;
+      m.z = l.fromZ + (l.toZ - l.fromZ) * t;
+      m.root.position.x = m.x;
+      m.root.position.z = m.z;
+      m.root.position.y = l.startY * (1 - t) + Math.sin(Math.PI * t) * l.apex;
+      if (m.visual) {
+        const s = Math.sin(Math.PI * t);
+        m.visual.rotation.x = s * 0.16;
+        m.visual.rotation.z = s * 0.28 * l.tumbleSign;
+      }
+      updateFan(m);
+      if (m.ai === 'ghost') updateGhostHover(m, time);
+      if (t >= 1) {
+        m.root.position.y = 0;
+        if (m.visual) { m.visual.rotation.x = 0; m.visual.rotation.z = 0; }
+        m.launch = null;
+        m.state = 'stunned';
+        m.stunnedUntil = time + l.stunSeconds;
+        playAction(m, 'idle', 0.1);
+      }
+      return;
+    }
+    if (m.state === 'stunned') {
+      if (time < m.stunnedUntil) {
+        updateFan(m);
+        if (m.ai === 'ghost') updateGhostHover(m, time);
+        return;
+      }
+      m.stunnedUntil = 0;
+      m.state = 'patrol';
+      m.pause = 0.12;
+      m.patrolTarget = null;
+      m.ghostTarget = null;
+      m.ghostWait = 0.35;
+      m.navNextThinkAt = 0;
+      m.navPath = [];
+      m.navTargetCell = -1;
+      m.attackElapsed = 0;
+      m.attackHit = false;
+      m.attackRecover = 0;
+      playAction(m, 'idle', 0.12);
+    }
     if (m.ai === 'ghost') {
       updateGhostLightExposure(m, dt, time);
       if (m.gone) {
@@ -1214,7 +1332,7 @@ export function createMonsterSystem(options) {
       m.root.visible = system.enabled && !m.gone;
       if (m.def.ai === 'ghost' && !system.enabled) m.blinding = false;
       if (m.fan) {
-        const show = system.enabled && system.visionVisible && m.state !== 'trapped' && !m.gone;
+        const show = system.enabled && system.visionVisible && m.state !== 'trapped' && m.state !== 'launched' && m.state !== 'stunned' && !m.gone;
         m.fan.mesh.visible = show;
         m.fan.edge.visible = show;
       }
@@ -1227,7 +1345,7 @@ export function createMonsterSystem(options) {
     system.visionVisible = !!value;
     for (const m of system.monsters) {
       if (!m.fan) continue;
-      const show = system.enabled && system.visionVisible && m.state !== 'trapped' && !m.gone;
+      const show = system.enabled && system.visionVisible && m.state !== 'trapped' && m.state !== 'launched' && m.state !== 'stunned' && !m.gone;
       m.fan.mesh.visible = show;
       m.fan.edge.visible = show;
     }
@@ -1303,6 +1421,24 @@ export function createMonsterSystem(options) {
       onChaseChange(chasing);
     }
   };
+  system.findHittableMonsterAt = (x, y, z, radius, excludeIds) => {
+    const m = findHittableMonsterAt(Number(x), Number(y), Number(z), Math.max(0.05, Number(radius) || 0.4), excludeIds);
+    return m ? { id: m.id, name: m.name, typeId: m.typeId } : null;
+  };
+  system.launchMonsterAt = (x, y, z, radius, options = {}) => {
+    if (!system.loaded || !system.enabled) return null;
+    const m = findHittableMonsterAt(Number(x), Number(y), Number(z), Math.max(0.05, Number(radius) || 0.4), options.exclude || options.excludeIds);
+    if (!m) return null;
+    let tx = m.x, tz = m.z;
+    if (options.target) { tx = Number(options.target.x); tz = Number(options.target.z); }
+    else if (options.direction) {
+      const dist = Math.max(0, Number(options.distance) || 0);
+      tx = m.x + Number(options.direction.x) * dist;
+      tz = m.z + Number(options.direction.z) * dist;
+    }
+    if (!Number.isFinite(tx) || !Number.isFinite(tz)) { tx = m.x; tz = m.z; }
+    return launchMonster(m, tx, tz, options);
+  };
   system.trapMonsterAt = (x, y, z, radius, seconds) => {
     const m = findNearestMonsterAt(x, y, z, radius);
     if (!m) return null;
@@ -1367,6 +1503,10 @@ export function createMonsterSystem(options) {
         ghostTarget: m.ghostTarget ? { x: Number(m.ghostTarget.x.toFixed(2)), z: Number(m.ghostTarget.z.toFixed(2)) } : null,
         debugFreeze: !!m.debugFreeze,
         trappedRemaining: m.state === 'trapped' ? Math.max(0, m.trappedUntil - elapsed) : 0,
+        launched: !!m.launch,
+        launch: m.launch ? { fromX: Number(m.launch.fromX.toFixed(2)), fromZ: Number(m.launch.fromZ.toFixed(2)), toX: Number(m.launch.toX.toFixed(2)), toZ: Number(m.launch.toZ.toFixed(2)), duration: Number(m.launch.duration.toFixed(3)), remaining: Number(Math.max(0, m.launch.startAt + m.launch.duration - elapsed).toFixed(3)) } : null,
+        stunnedRemaining: Number(Math.max(0, (m.stunnedUntil || 0) - elapsed).toFixed(3)),
+        lastKnockback: m.lastKnockback ? { ...m.lastKnockback } : null,
         cooldown: m.cooldown,
         attackAggroRemaining: m.attackAggroUntil != null && Number.isFinite(m.attackAggroUntil) ? Math.max(0, m.attackAggroUntil - elapsed) : 0,
         lastAttackedAge: Number.isFinite(m.lastAttackedAt) ? Math.max(0, elapsed - m.lastAttackedAt) : null,
@@ -1405,6 +1545,9 @@ export function createMonsterSystem(options) {
     m.root.position.set(v.x, 0, v.z);
     if (Number.isFinite(facingRad)) { m.facing = wrapAngle(facingRad); m.root.rotation.y = m.facing; }
     m.state = 'patrol';
+    m.launch = null;
+    m.stunnedUntil = 0;
+    m.lastKnockback = null;
     m.pause = 0;
     m.patrolTarget = null;
     m.patrolWait = 0;

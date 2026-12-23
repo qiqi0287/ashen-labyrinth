@@ -301,3 +301,26 @@ body.view-first #stage{cursor:crosshair}
 .inventory-menu button[data-action="drop-all"]{color:#ffb8b0}
 @media (max-width:720px){.xray-status.flashlight-status{top:10.4rem}}
 
+/* ---------- v1.12: character weapons, skills and 10 s cooldowns ---------- */
+.weapon-panel{display:none}
+.character-dania .weapon-panel,
+.character-blonde .weapon-panel,
+.character-ram .weapon-panel{display:block}
+.character-ram .weapon-row{display:none}
+.weapon-icon-hat{display:none}
+.character-blonde .weapon-icon-staff{display:none}
+.character-blonde .weapon-icon-hat{display:block}
+.skill-line{display:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.34rem .45rem;margin-top:.55rem;padding-top:.48rem;border-top:1px solid rgba(255,255,255,.08)}
+.character-has-skill .skill-line{display:grid}
+.skill-line kbd{font-size:.62rem;color:var(--ember);border-color:var(--line-strong);justify-self:start}
+.skill-name{color:var(--paper);font-size:.68rem;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-cooldown{font-size:.6rem;letter-spacing:.04em;color:var(--ember);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.skill-cooldown[data-state="ready"]{color:#a8d9b1}
+.skill-meter{display:block;grid-column:1/-1;height:.2rem;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.skill-meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ember),#ffd08a);border-radius:inherit;transition:width .12s linear}
+@media (max-width:820px){
+  .skill-name{font-size:.62rem}
+  .skill-line{margin-top:.4rem;padding-top:.36rem;gap:.25rem .35rem}
+  .skill-meter{height:.16rem}
+}
+

@@ -13,7 +13,7 @@ const CHAPTERS = [
     lead: '目标很简单：在 10 分钟倒计时结束前，带着三枚余烬核心从撤离门离开。途中可以开宝箱、用道具，并避开或控制怪物。',
     menuLabel: '整体流程', menuSmall: '选角 → 取三核 → 撤离' },
   { id: 'controls', kind: 'info', kicker: 'CONTROLS', title: '先学会这几个操作',
-    lead: '所有操作只需要键盘和鼠标。右侧是可以亲自按一下的按键练习区；水泡技能只有达妮娅能使用。',
+    lead: '所有操作只需要键盘和鼠标。右侧是可以亲自按一下的按键练习区。<kbd>F</kbd> 是角色专属技能：达妮娅水泡禁锢、菲八回旋礼帽、牛马蛮牛冲撞，冷却统一 10 秒。',
     menuLabel: '操作与视角', menuSmall: '移动 · 交互 · 物品 · 菜单' },
   { id: 'items', kind: 'info', kicker: 'LOOT & ITEMS', title: '开箱、带道具，然后活着撤离',
     lead: '回廊里藏着 7 个宝箱。每个箱子只出一件道具；看懂白眼、复活甲和手电筒，就能把怪物带来的压力降下来。',
@@ -38,7 +38,7 @@ const KEY_INFO = {
   KeyD: { label: 'D', text: '向右移动' },
   ShiftLeft: { label: 'Shift', text: '奔跑；长按或按一次切换可在设置里选择' },
   KeyE: { label: 'E', text: '与最近的门、宝箱、核心、掉落物或撤离门交互' },
-  KeyF: { label: 'F', text: '达妮娅发射水泡；只有达妮娅有这个技能' },
+  KeyF: { label: 'F', text: '角色专属技能（冷却 10 秒）：达妮娅发射水泡；菲八掷出回旋礼帽；牛马低头冲撞（蛮牛冲撞）。示例机器人与糯糯暂无专属技能' },
   KeyR: { label: 'R', text: '使用当前快捷栏中的主动道具' },
   KeyG: { label: 'G', text: '丢弃当前快捷栏中的 1 个道具' },
   KeyB: { label: 'B', text: '打开或关闭 3×4 背包' },
@@ -438,11 +438,11 @@ function infoVisualHtml(chapter) {
 
 function flowCopyHtml() {
   const steps = [
-    { title: '选好角色', body: '在开始界面的 <strong>角色预览</strong> 里挑选角色。推荐先选 <strong>达妮娅</strong>：只有她有 <kbd>F</kbd> 水泡技能；其余角色没有法杖技能动作。选好后点“选择确定”。' },
+    { title: '选好角色', body: '在开始界面的 <strong>角色预览</strong> 里挑选角色。达妮娅、菲八、牛马分别拥有 <kbd>F</kbd> 水泡禁锢 / 回旋礼帽 / 蛮牛冲撞，冷却统一 10 秒；示例机器人与糯糯暂无专属技能。选好后点“选择确定”。' },
     { title: '进入回廊', body: '从“开始游戏”进入对局。用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动、<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标转动视角。' },
     { title: '搜刮宝箱', body: '回廊中有 <strong>7 个宝箱</strong>：靠近按 <kbd>E</kbd> 或对准后点击左键开启。每个宝箱只出 <strong>1 件</strong>道具——白眼、复活甲或手电筒。' },
     { title: '取齐三枚余烬核心', body: '三枚核心分别在 <strong>匠坊院</strong>、<strong>核心塔顶</strong> 与 <strong>撤离门前</strong>。走近即可拾取；集齐三枚后撤离门解除封锁。' },
-    { title: '避开 / 控制怪物', body: '对局共 5 只怪物：3 台示警机器人、1 只希盲、1 只希夷。它们分别靠视野、听觉、核心与攻击激怒感知来锁定你；用 <kbd>F</kbd> 水泡、隐匿、手电筒与复活甲应对，菜单后半部分有逐只演示。' },
+    { title: '避开 / 控制怪物', body: '对局共 5 只怪物：3 台示警机器人、1 只希盲、1 只希夷。它们分别靠视野、听觉、核心与攻击激怒感知来锁定你；用 <kbd>F</kbd> 专属技能（水泡禁锢 / 回旋礼帽 / 蛮牛冲撞）、隐匿、手电筒与复活甲应对，菜单后半部分有逐只演示。技能冷却统一 10 秒。' },
     { title: '从撤离门离开', body: '三枚核心集齐后，前往最近的撤离门，按 <kbd>E</kbd> 或对准后点击左键完成撤离。' }
   ];
   let html = '<div class="tut-goal"><span>通关目标</span><strong>在 10:00 倒计时结束前集齐三枚余烬核心，并从撤离门离开。</strong></div>';
@@ -487,7 +487,7 @@ function controlsCopyHtml() {
   html += '</div>';
   html += '<h3>交互与战斗</h3><div class="tut-key-list">';
   html += row('<kbd>E</kbd>', '与最近的门、宝箱、核心、掉落物或撤离门交互');
-  html += row('<kbd>F</kbd>', '达妮娅向前发射水泡；只有达妮娅拥有这个技能');
+  html += row('<kbd>F</kbd>', '角色专属技能（冷却 10 秒）：达妮娅向前发射水泡；菲八掷出回旋礼帽；牛马低头冲刺（蛮牛冲撞）。示例机器人与糯糯暂无专属技能');
   html += row('<kbd>R</kbd>', '使用当前快捷栏中的主动道具（白眼、手电筒等）');
   html += row('<kbd>G</kbd>', '丢弃当前快捷栏中的 1 个道具');
   html += '</div>';
@@ -497,7 +497,7 @@ function controlsCopyHtml() {
   html += row('<kbd>Esc</kbd>', '暂停并打开菜单（设置 / 操作 / 画面 / 玩法介绍）');
   html += row('<kbd>M</kbd>', '全局氛围音乐静音 / 开启');
   html += '</div>';
-  html += '<p class="tut-note">复活甲是携带生效的被动道具，不用按 <kbd>R</kbd>；打开背包后可以右键道具，或把它拖到丢弃区。水泡的禁锢时间会随怪物重量等级变化。</p>';
+  html += '<p class="tut-note">复活甲是携带生效的被动道具，不用按 <kbd>R</kbd>；打开背包后可以右键道具，或把它拖到丢弃区。角色专属技能使用后统一冷却 10 秒；水泡的禁锢时间会随怪物重量等级变化。</p>';
   return html;
 }
 
@@ -663,7 +663,7 @@ function buildPlan(def) {
       { id: 'capture', start: 2.0, end: 2.95, anim: 'capture', oneShot: true, title: '近身抓捕',
         copy: '进入约 ' + fmt(capture, 2) + ' m 后蓄力 ' + secs(windup) + '并挥击；没有复活甲会失败。', cone: true },
       { id: 'counter', start: 2.95, end: 4.4, anim: 'idle', title: '应对',
-        copy: '断开视线 ' + secs(memory) + '；或用水泡禁锢约 ' + secs(trapSeconds(def), 1) + '，或依靠隐匿。', cone: true }
+        copy: '断开视线 ' + secs(memory) + '；或用水泡禁锢约 ' + secs(trapSeconds(def), 1) + '；菲八礼帽可击退它，牛马冲撞可顶飞它（技能冷却 10 秒）；也可依靠隐匿。', cone: true }
     ];
     return { cycle: 4.4, startZ: START_Z, endZ: -0.25, targetZ: TARGET_Z, hitAt: 2.0 + windup, phases: phases };
   }
@@ -682,7 +682,7 @@ function buildPlan(def) {
       { id: 'attack', start: 1.9, end: 3.5, anim: 'capture', oneShot: true, title: '近身抓击',
         copy: '进入约 ' + fmt(capture, 2) + ' m 后前摇 ' + secs(windup) + '抓击；没有复活甲会失败。' },
       { id: 'counter', start: 3.5, end: 5.2, anim: 'idle', title: '应对',
-        copy: '停止奔跑与交互，静默 ' + secs(grace) + ' 它就会脱离；水泡禁锢约 ' + secs(trapSeconds(def), 1) + '。' }
+        copy: '停止奔跑与交互，静默 ' + secs(grace) + ' 它就会脱离；水泡禁锢约 ' + secs(trapSeconds(def), 1) + '；礼帽击退与牛马冲撞也能把它送走（冷却 10 秒）。' }
     ];
     return { cycle: 5.2, startZ: START_Z, endZ: -0.25, targetZ: TARGET_Z, hitAt: 1.9 + windup, phases: phases };
   }

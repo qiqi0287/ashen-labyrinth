@@ -1,9 +1,11 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.11.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.12.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
-> **2026-12-23（v1.11.0）教程关：** 开始界面的新手教学入口。主菜单现为七项（开始游戏 / **教程关** / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新）；“02 教程关”进入独立互动教学页 `game/tutorial/`。左侧菜单分“游戏流程 / 敌人攻击行为演示”两组：整体流程（选角、进入回廊、7 个宝箱、三枚核心、5 只怪物、10:00 撤离与失败条件）、操作与视角（17 个可真实按下的键帽练习；F 水泡仅达妮娅可用）、宝箱与道具（白眼 / 复活甲 / 手电筒、快捷栏与背包）；三种敌人用项目现有 GLB 与 `game/data/monsters.json` 数据演示攻击行为：示警机器人扇形视野 → 追击 → Punch 抓捕，希盲 80 m 听觉 → 8 m/s 循声 → Attack 抓击，希夷核心/攻击感知 → 接触致盲 → 手电筒 2 s 驱散 / 5 s 随机重生。演示带视野扇、声纹环、感知环、手电光束、致盲遮罩、步骤条、自动循环与重播；访问进度保存在 localStorage。详见 [教程关 QA](../docs/game/QA_REPORT_Tutorial_v1.md)。
+> **最新（2026-12-23，v1.12.0）：菲八「礼帽」、牛马「蛮牛冲撞」与统一 10 秒技能冷却。** 菲八的 HUD 武器栏为「礼帽 / 投掷礼帽 · 右手」：按 <kbd>F</kbd> 播放新动作 `AN_Base_HatThrow`，右手摘下独立建模的同款礼帽 `blonde_hat.glb` 并向前回旋掷出、返回右手；头顶礼帽始终保留，命中敌人会把它击退到礼帽飞行最远处。牛马 HUD 显示专属技能「蛮牛冲撞」：按 <kbd>F</kbd> 低头前倾冲刺，速度为奔跑的 2 倍（10 m/s），撞到的敌人被顶飞。达妮娅水泡、菲八礼帽、牛马冲撞冷却统一为 10 秒并在 HUD 显示倒计时；示例机器人与糯糯暂未装备专属技能，不显示武器/技能栏。详见 [角色技能 QA](../docs/game/QA_REPORT_CharacterSkills_v1.md)。
+>
+> **此前更新（2026-12-23，v1.11.0）教程关：** 开始界面的新手教学入口。主菜单现为七项（开始游戏 / **教程关** / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新）；“02 教程关”进入独立互动教学页 `game/tutorial/`。左侧菜单分“游戏流程 / 敌人攻击行为演示”两组：整体流程（选角、进入回廊、7 个宝箱、三枚核心、5 只怪物、10:00 撤离与失败条件）、操作与视角（17 个可真实按下的键帽练习；F 水泡仅达妮娅可用）、宝箱与道具（白眼 / 复活甲 / 手电筒、快捷栏与背包）；三种敌人用项目现有 GLB 与 `game/data/monsters.json` 数据演示攻击行为：示警机器人扇形视野 → 追击 → Punch 抓捕，希盲 80 m 听觉 → 8 m/s 循声 → Attack 抓击，希夷核心/攻击感知 → 接触致盲 → 手电筒 2 s 驱散 / 5 s 随机重生。演示带视野扇、声纹环、感知环、手电光束、致盲遮罩、步骤条、自动循环与重播；访问进度保存在 localStorage。详见 [教程关 QA](../docs/game/QA_REPORT_Tutorial_v1.md)。
 >
 > **此前更新（2026-12-23，v1.10.0）全局氛围音乐《灰幕回廊 · 余烬长夜》：** 新增 60 秒无缝循环原创暗黑氛围曲（d小调 / 60 BPM / 3/4，垫音 + 低音 drone + 玻璃八音盒 + 远钟 + 气声 + 大厅混响），音频为 32 kHz 立体声 WAV、7,680,044 B。四个游戏页面都通过 `game/ambient.js` 接入：首次点击 / 按键后启动，Web Audio 无缝循环，会话内跨页续播；追猎音乐出现时自动压低（0.36→0.11）；`M` 切换静音 / 开启（localStorage 持久化）。音乐是项目原创合成，抖音 / 汽水音乐只用于找参考，未使用第三方录音。详见 [氛围音乐 QA](../docs/game/QA_REPORT_AmbientMusic_v1.md)。
 >
@@ -24,14 +26,23 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.11.0，含教程关、5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲、希夷半透明幽灵长袍与全局氛围音乐；根链接自动跳转到 `/game/`）。
-**部署**：提交 `785419992200c0b3383d2d54e604ad2a6cbf6a27`（Pages build=built；线上清单 76 文件 / 195,744,338 B / label v1.10.0，站点 84 文件 / 195,825,446 B）；全局音乐文件 `game/ambient.js` 与 `ambient_grey_veil.wav` 已上线。
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.12.0，含菲八回旋礼帽、牛马蛮牛冲撞、三角色统一 10 秒技能冷却、教程关、5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲、希夷半透明幽灵长袍与全局氛围音乐；根链接自动跳转到 `/game/`）。
+**部署**：提交 `a2b2bce2b36039bd2cf71ecb543b150658a14f49`（Pages build=built；线上清单 79 文件 / 195,839,195 B / label v1.11.0，站点 87 文件 / 195,925,939 B）；教程关 `game/tutorial/`、7 项主菜单与全局音乐文件均已上线。
+**Release v1.11.0**：<https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.11.0>（release id 494687909）；源码包 `DaniaAshenLabyrinth_Game_Source_v1.zip` 为 680,406,163 B（asset id 928434785，SHA-256 `d250313a4e4444b0b34da2abb2245832e9984050e3a9feb5adba3c8f5d145f3d`）。
 **Release v1.10.0**：<https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.10.0>（release id 494620508）；源码包 `DaniaAshenLabyrinth_Game_Source_v1.zip` 为 676,295,966 B（asset id 928159490，SHA-256 `fb466baa0a96525eaa4684114a700be657392429affc141d70aa69fa7fcf250f`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-23 教程关（v1.11.0，最新）
+## 2026-12-23 菲八礼帽、牛马冲撞与统一 10 秒冷却（v1.12.0，最新）
+
+- **菲八 · 礼帽 / 回旋礼帽**：武器栏显示「礼帽 / 投掷礼帽 · 右手」，技能行显示「F 回旋礼帽」。按 F 播放 `AN_Base_HatThrow`（右手抬到头顶外侧帽檐 → 摘帽前掷 → 收势）；独立礼帽模型 `blonde_hat.glb` 在摘帽时从头顶位置出现，随后随右手运动并被掷出，沿镜头方向飞出 7 m 后回旋返回右手并隐藏。角色头顶礼帽保持显示。飞行路径按碰撞与墙体截断最远点；命中敌人时将其抛飞到最远点并短暂眩晕。
+- **牛马 · 蛮牛冲撞**：技能栏显示「专属技能 / F 蛮牛冲撞」。按 F 播放 `AN_Base_Charge`（在 Run 上叠加脊柱 / 颈 / 头前倾），以 10 m/s 冲刺约 0.65 秒（奔跑速度 5 m/s 的两倍）；命中的敌人沿冲刺方向顶飞 3.4 m。
+- **统一冷却**：`beginSkillCast()` 统一设置 10 秒技能冷却；达妮娅水泡、菲八礼帽、牛马冲撞共用这套冷却。HUD 显示冷却倒计时与进度条，冷却中按 F 弹出剩余秒数提示。示例机器人与糯糯没有专属技能，武器/技能面板隐藏。
+- **资产与实现**：`game/assets/models/characters/blonde.glb`（25,701,484 B，新增第 4 个动画 `AN_Base_HatThrow`，36 帧 / 30 fps）、`ram.glb`（24,686,260 B，新增 `AN_Base_Charge`，21 帧 / 30 fps）；独立礼帽 `blonde_hat.glb`（1,121,384 B，x 1.36 m × 深 1.2 m × 高 0.307 m，深紫帽冠 + 银白帽檐 + 菱格帽带）；`game/play/play.js` 新增 `setupHatProp / configureSkillUi / useCharacterSkill / castHatThrow / updateHatSkill / castCharge / updateChargeMovement`；`monsters.js` 新增 `launchMonsterAt / findHittableMonsterAt` 与 `launched / stunned` 状态。Blender 烘焙脚本在 `tools/character-base/build_blonde_hatthrow_anim.py`、`build_ram_charge_anim.py`、`build_blonde_hat_model.py`。
+- **QA**：新增 [character_skills_qa.mjs](../tools/qa-tools/character_skills_qa.mjs) **50/50**（HUD 与图标、真实 F 键、摘帽位置与飞行、命中击退到最远点、牛马 2× 移速与顶飞、10 秒冷却与倒计时、控制台无异常）；教程 F 文案更新后 `tutorial_qa.mjs` **46/46**。完整说明、截图与回归结果见 [角色技能 QA](../docs/game/QA_REPORT_CharacterSkills_v1.md)。
+
+## 2026-12-23 教程关（v1.11.0，上一版）
 
 - **入口**：开始界面“02 教程关”（`game/tutorial/`）；旧菜单项顺延为 03 角色预览 / 04 怪物档案 / 05 设置 / 06 开发者说明 / 07 检查更新。
 - **教程菜单**：`game/tutorial/` 分两组章节——整体流程、操作与视角、宝箱与道具；示警机器人、希盲、希夷。每个章节可自由切换，上方显示已查看进度（`localStorage` 的 `ashen.tutorial.seen`）。
@@ -167,7 +178,7 @@
 | B 或右下角行囊图标 | 打开 / 关闭 3×4 背包；可把道具拖到丢弃区或右键丢弃 1 个 / 全部 |
 | 1–4 | 选择快捷道具栏槽位 |
 | R | 使用快捷栏选中的道具（白眼：30 秒透视；手电筒：开关；复活甲是被动道具，携带即自动触发） |
-| F | 达妮娅向前发射水泡，命中怪物后浮空禁锢（重量 1/2/3 级约 2.0/1.7/1.4 秒）；示例机器人 / 新增 Q 版角色暂无技能动作 |
+| F | 角色专属技能（冷却统一 10 秒）：达妮娅水泡禁锢（重量 1/2/3 级约 2.0/1.7/1.4 秒）；菲八回旋礼帽（把敌人击退到礼帽飞行最远处）；牛马蛮牛冲撞（低头冲刺为奔跑 2 倍速并顶飞敌人）。示例机器人与糯糯暂无专属技能 |
 | G | 丢弃当前快捷栏选中的道具 1 个（含核心） |
 | Esc | 暂停 / 继续 |
 
@@ -199,7 +210,8 @@
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
 - 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始菜单、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
-- v1.11.0 教程关 QA：`tutorial_qa.mjs` **45/45**（主菜单 7 项与 1600×1000 / 1366×768 适配、教程菜单 6 章、按键练习、三种敌人模型/动作与 VFX、进度持久化、教程页氛围音乐；ISSUES []）；报告 [QA_REPORT_Tutorial_v1.md](../docs/game/QA_REPORT_Tutorial_v1.md)，日志 `docs/game/tutorial_qa_log.txt`、`docs/game/tutorial_qa_report.json`，截图 `docs/game/tutorial_qa_*.png`。
+- v1.12.0 角色技能 QA：`character_skills_qa.mjs` **50/50**（达妮娅 / 菲八 / 牛马 HUD、真实 F 键与冷却提示、礼帽从头顶摘取并飞行、命中击退至最远点、牛马低头 2× 速冲撞并顶飞、10 秒冷却到期恢复；ISSUES []）；报告 [QA_REPORT_CharacterSkills_v1.md](../docs/game/QA_REPORT_CharacterSkills_v1.md)，日志 `docs/game/character_skills_qa_log.txt`，报告数据 `docs/game/character_skills_qa_report.json`，截图 `docs/game/skills_qa_*.png`。
+- v1.12.0 教程关 QA：`tutorial_qa.mjs` **46/46**（在 v1.11.0 的 7 项主菜单、6 章教程、17 个键帽、三种敌人 3D 攻击演示、进度持久化与教程页氛围音乐之上，追加 F 专属技能与统一 10 秒冷却文案校验；ISSUES []）；报告 [QA_REPORT_Tutorial_v1.md](../docs/game/QA_REPORT_Tutorial_v1.md)，日志 `docs/game/tutorial_qa_log.txt`、`docs/game/tutorial_qa_report.json`，截图 `docs/game/tutorial_qa_*.png`。
 - v1.10.0 全局氛围音乐 QA：`ambient_music_qa.mjs` **19/19**（开始界面 / 角色预览 / 怪物档案 / 游戏本体四页首次手势启动、60 秒无缝循环、跨页位置续播、M 静音持久化、追猎自动压低 0.36→0.11；ISSUES []）；报告 [QA_REPORT_AmbientMusic_v1.md](../docs/game/QA_REPORT_AmbientMusic_v1.md)，日志 `docs/game/ambient_music_qa_log.txt`、`docs/game/ambient_music_qa_report.json`；音乐报告 `tools/qa-tools/ambient_music_report.json`。
 - v1.9.1 希夷半透明幽灵材质 QA：`tools/monster-assets/qa/three_glb_qa.mjs` 15/15（含 alpha robe 检查）、官方 glTF Validator 0 errors、`v19_monster_archive_qa.mjs` 17/17、`v19_monster_ai_qa.mjs` 42/42；详见 [QA_REPORT_XiyiGhost_v1.md](../docs/game/QA_REPORT_XiyiGhost_v1.md)、日志 `docs/game/v19_*_qa_log.txt` 与 `tools/monster-assets/qa/`。
 - v1.9.0 怪物 / 道具 QA：`monster_qa.mjs`（45 项：5 怪物加载与类型组成、随机出生、2 秒视野记忆、三选一权重、水泡、复活甲、怪物档案与旧 QA 隔离；**FINAL_ISSUES []**）、`v19_monster_ai_qa.mjs`（42 项：随机出生、导航墙 / 门过滤、希盲约 80 m 听觉 / 0.5 秒静默 / A* 寻路、希夷 26 m 索敌 / 致盲 / 光照 2 秒驱散 / 5 秒随机重生）、`v19_item_ui_qa.mjs`（28 项：左键手电筒、20 秒电量、G / 右键 / 拖拽丢弃、核心回场景、拾取与声音）、`v19_monster_archive_qa.mjs`（17 项：三类型、模型、动作、感知文案与页签切换）；报告 [QA_REPORT_MonstersItems_v1.md](../docs/game/QA_REPORT_MonstersItems_v1.md)，日志 `docs/game/monster_qa_log.txt`、`docs/game/v19_*_qa_log.txt`，截图 `docs/game/v19_qa_*.png`、`archive_qa_*.png`。
@@ -215,7 +227,7 @@
 - 地图扩域通过运行时缩放完成，门洞和地标同步放大；源 `DaniaMaze_v2.glb` / `maze_layout_v2.json` 未改。专属 `/maze/` 预览仍是 v2 原比例。
 - 墙体石纹是运行时替换贴图，仍使用原 UV 铺贴；没有重新烘焙光照贴图；大范围看似随机（Voronoi 块 + 苔藓/裂纹），但贴图仍会在墙面重复。 
 - 藤蔓/叶片和火炬是额外程序化装饰，不参与碰撞/拾取；火炬挂点来自数据表而非 GLB 源文件，原 `SM_Foliage_IvyCards` 仍保留。
-- RobotExpressive 的球面生成 UV 在接缝 / 极点可能有轻微变形；可随角色预设保存，但示例机器人暂无法杖 / 技能动作。希盲 / 希夷模型没有 LOD、IK、布料模拟或独立碰撞代理；极端姿势下肩髋与袖根有轻微线性蒙皮收缩（详见 `tools/monster-assets/README.md`）。 
+- RobotExpressive 的球面生成 UV 在接缝 / 极点可能有轻微变形；可随角色预设保存，但示例机器人暂无法杖 / 技能动作。示例机器人与糯糯没有专属技能；拥有专属技能的达妮娅 / 菲八 / 牛马统一 10 秒冷却。菲八投掷用礼帽是独立建模的同款复刻，不是从角色头顶礼帽网格上切出的同一份几何。希盲 / 希夷模型没有 LOD、IK、布料模拟或独立碰撞代理；极端姿势下肩髋与袖根有轻微线性蒙皮收缩（详见 `tools/monster-assets/README.md`）。 
 - Unity/Unreal 中导入的仍是源 v2 迷宫和 v3 角色（本扩域版只改了网页运行时逻辑）。
 - Dania v4.1 的 “五官” 仍与面部皮肤同一 mesh（源模型没有独立眼球/眼睑/口腔几何）；发饰归入“头发”部件。翅形发饰/流苏的装饰开孔属于原高模设计，保留不封。v4.1 尚未重导 FBX 或重跑引擎导入。
 - 初始场景三角面约 70.5 万（含阴影 pass、60 个固定火炬与 21 段封墙）；低端集显可能需要“均衡”画质或后续专门制作更省的游戏 LOD。角色预设存在当前浏览器的 IndexedDB，不写回 GLB；清除站点数据会丢失保存的涂装/选择。

@@ -20,6 +20,7 @@ const MAZE_GLB_URL = new URL('../../tools/dania-maze/DaniaMaze_v2.glb', import.m
 const LAYOUT_URL = new URL('../../tools/dania-maze/data/maze_layout_v2.json', import.meta.url).href;
 const DANIA_GLB_URL = new URL('../../tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb', import.meta.url).href;
 const ROBOT_GLB_URL = new URL('../assets/models/RobotExpressive.glb', import.meta.url).href;
+const BLONDE_HAT_GLB_URL = new URL('../assets/models/characters/blonde_hat.glb', import.meta.url).href;
 const ITEMS_DATA_URL = new URL('../data/items.json', import.meta.url).href;
 const LOOT_DATA_URL = new URL('../data/loot_tables.json', import.meta.url).href;
 const TORCH_DATA_URL = new URL('../data/torch_placements.json', import.meta.url).href;
@@ -28,6 +29,8 @@ const PLAYABLE_CHARACTERS = {
   dania: {
     id: 'dania', name: '达妮娅', label: 'Dania · v4.1 HQ',
     url: DANIA_GLB_URL, weapon: true, targetHeight: null,
+    weaponKind: 'staff', weaponName: '烬光法杖', weaponSubtitle: '法杖 · 右手',
+    skill: { id: 'bubble', name: '水泡禁锢', attackClips: ['StaffAttack', 'Cast'] },
   },
   robot: {
     id: 'robot', name: '示例机器人', label: 'RobotExpressive · CC0',
@@ -35,7 +38,9 @@ const PLAYABLE_CHARACTERS = {
   },
   blonde: {
     id: 'blonde', name: '菲八', label: '通用基础骨骼 · 黄色头发 / 白色礼帽',
-    url: new URL('../assets/models/characters/blonde.glb', import.meta.url).href, weapon: false, targetHeight: null,
+    url: new URL('../assets/models/characters/blonde.glb', import.meta.url).href, weapon: true, targetHeight: null,
+    weaponKind: 'hat', weaponName: '礼帽', weaponSubtitle: '投掷礼帽 · 右手', hatUrl: BLONDE_HAT_GLB_URL,
+    skill: { id: 'hat', name: '回旋礼帽', attackClips: ['HatThrow'] },
   },
   mint: {
     id: 'mint', name: '糯糯', label: '通用基础骨骼 · 薄荷发 / 红色衣服',
@@ -44,6 +49,7 @@ const PLAYABLE_CHARACTERS = {
   ram: {
     id: 'ram', name: '牛马', label: '通用基础骨骼 · 牛马',
     url: new URL('../assets/models/characters/ram.glb', import.meta.url).href, weapon: false, targetHeight: null,
+    skill: { id: 'charge', name: '蛮牛冲撞', attackClips: ['Charge'] },
   },
 };
 
@@ -122,6 +128,18 @@ const DROP_PICK_RANGE = 3.4;
 const BASE_FOV = 52;
 const BLIND_FOV = 24;
 const BLIND_MOVE_FACTOR = 0.5;
+const SKILL_COOLDOWN_SECONDS = 10;
+const HAT_RANGE_M = 7.0;
+const HAT_LAUNCH_SPEED_MPS = 16.0;
+const HAT_RETURN_SPEED_MPS = 14.0;
+const HAT_GRAB_TIME = 8 / 30;
+const HAT_RELEASE_TIME = 13 / 30;
+const HAT_HIT_RADIUS = 0.48;
+const HAT_STUN_SECONDS = 0.6;
+const CHARGE_SPEED_MULTIPLIER = 2;
+const CHARGE_KNOCKBACK_M = 3.4;
+const CHARGE_HIT_RADIUS = 0.55;
+const CHARGE_STUN_SECONDS = 0.55;
 const FLASHLIGHT_RANGE_M = 26;
 const FLASHLIGHT_HALF_ANGLE_RAD = 0.34;
 const CHEST_DEFS = [
@@ -145,9 +163,10 @@ const ui = {
   stage: $('stage'), loader: $('loader'), loaderProgress: $('loader-progress'), loaderFill: $('loader-progress-fill'),
   loaderDetail: $('loader-detail'), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
   objectiveDetail: $('objective-detail'), objectiveDistance: $('objective-distance'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
-  shardCounter: $('shard-counter'), weaponName: $('weapon-name'),
+  shardCounter: $('shard-counter'), weaponPanel: $('weapon-panel'), weaponKicker: $('weapon-kicker'), weaponName: $('weapon-name'), weaponSubtitle: $('weapon-subtitle'),
+  skillLine: $('skill-line'), skillName: $('skill-name'), skillCooldown: $('skill-cooldown'), skillFill: $('skill-fill'),
   doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'),
-  promptText: $('prompt-text'), promptSkill: $('prompt-skill'), toast: $('toast'), lootPopup: $('loot-popup'), lootPopupItems: $('loot-popup-items'), pause: $('pause'),
+  promptText: $('prompt-text'), promptSkill: $('prompt-skill'), promptSkillLabel: $('prompt-skill-label'), toast: $('toast'), lootPopup: $('loot-popup'), lootPopupItems: $('loot-popup-items'), pause: $('pause'),
   lockVeil: $('lock-veil'), xrayStatus: $('xray-status'), xrayTime: $('xray-time'),
   chaseStatus: $('chase-status'), chaseCount: $('chase-count'), stealthStatus: $('stealth-status'), stealthTime: $('stealth-time'),
   backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
@@ -212,6 +231,17 @@ const state = {
   attacking: false,
   attackAction: null,
   attackEnd: 0,
+  skillReadyAt: 0,
+  skillLastUsedAt: 0,
+  hatCast: null,
+  hatProjectile: null,
+  hatModel: null,
+  hatSize: null,
+  hatHandBone: null,
+  hatHeadLocal: null,
+  charging: null,
+  lastHatHit: null,
+  lastChargeHit: null,
   yaw: 0,
   pitch: 0.27,
   camDist: 5.2,
@@ -954,8 +984,9 @@ async function loadAssets() {
   state.mazeScene = state.mazeScene || null;
   refresh('迷宫与角色载入中…');
 
-  // Download the two large GLBs one after another. This is more reliable on slow
-  // connections / tunnels than two simultaneous 20-30 MB transfers.
+  // The small throwable-hat GLB downloads alongside the large maze/hero GLBs. The two
+  // large models still download one after another for slow connections / tunnels.
+  const hatPromise = meta.hatUrl ? loadGlb(meta.hatUrl, () => {}) : null;
   const maze = await loadGlb(MAZE_GLB_URL, (fraction) => {
     mazeProgress = fraction;
     refresh('加载灰幕回廊 · 扩域 · ' + Math.round(mazeProgress * 100) + '%');
@@ -967,8 +998,9 @@ async function loadAssets() {
     refresh('加载' + meta.name + ' · ' + Math.round(heroProgress * 100) + '%');
   });
   heroProgress = 1;
+  const hat = hatPromise ? await hatPromise : null;
   setLoaderProgress(1, '完成');
-  return { maze, hero, characterId: meta.id };
+  return { maze, hero, hat, characterId: meta.id };
 }
 function setupMaze(mazeGltf) {
   const root = mazeGltf.scene;
@@ -990,7 +1022,7 @@ function setupMaze(mazeGltf) {
   state.mazeScene = root;
 }
 
-async function setupHero(heroGltf, characterId = state.characterId) {
+async function setupHero(heroGltf, characterId = state.characterId, hatGltf = null) {
   const meta = PLAYABLE_CHARACTERS[characterId] || PLAYABLE_CHARACTERS.dania;
   state.characterId = meta.id;
   state.characterMeta = meta;
@@ -1045,11 +1077,16 @@ async function setupHero(heroGltf, characterId = state.characterId) {
   state.mixer = new THREE.AnimationMixer(visual);
   const anims = heroGltf.animations || [];
   const find = (needle) => anims.find((clip) => clip.name.toLowerCase().includes(needle.toLowerCase()));
+  let attackClip = null;
+  for (const needle of (meta.skill && meta.skill.attackClips) || []) {
+    const clip = find(needle);
+    if (clip) { attackClip = clip; break; }
+  }
   const byName = {
     idle: find('Idle'),
     walk: find('Walk'),
     run: find('Run'),
-    attack: meta.id === 'dania' ? (find('StaffAttack') || find('Cast')) : null,
+    attack: attackClip,
   };
   for (const [key, clip] of Object.entries(byName)) {
     if (!clip) continue;
@@ -1067,9 +1104,86 @@ async function setupHero(heroGltf, characterId = state.characterId) {
     state.actions.idle.reset().play();
     state.locomotion = 'idle';
   }
+  for (const cls of ['character-robot', 'character-dania', 'character-blonde', 'character-ram', 'character-has-skill']) document.body.classList.remove(cls);
   document.body.classList.toggle('character-robot', meta.id === 'robot');
   document.body.classList.toggle('character-dania', meta.id === 'dania');
-  console.info('[ashen] hero', meta.id, meta.name, 'overlays', appliedOverlays, 'clips', anims.map((c) => c.name).join(', '));
+  document.body.classList.toggle('character-blonde', meta.id === 'blonde');
+  document.body.classList.toggle('character-ram', meta.id === 'ram');
+  document.body.classList.toggle('character-has-skill', !!meta.skill);
+  state.skillReadyAt = 0;
+  state.skillLastUsedAt = 0;
+  state.hatCast = null;
+  state.hatProjectile = null;
+  state.charging = null;
+  state.lastHatHit = null;
+  state.lastChargeHit = null;
+  state.hatHandBone = visual.getObjectByName('R_hand') || null;
+  if (meta.id === 'blonde' && hatGltf) {
+    state.hatModel = setupHatProp(hatGltf);
+    if (state.hatSize) {
+      const heroBox = new THREE.Box3().setFromObject(visual);
+      state.hatHeadLocal = new THREE.Vector3(0, heroBox.max.y - state.hatSize.y / 2, 0);
+    }
+  }
+  configureSkillUi(meta);
+  console.info('[ashen] hero', meta.id, meta.name, 'overlays', appliedOverlays, 'clips', anims.map((c) => c.name).join(', '), 'skill', meta.skill ? meta.skill.name : null);
+}
+function setupHatProp(hatGltf) {
+  const hat = hatGltf.scene;
+  hat.name = 'BlondeHatProjectile';
+  hat.visible = false;
+  hat.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    obj.frustumCulled = false;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      mat.side = THREE.DoubleSide;
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) {
+        if (mat[key]) mat[key].anisotropy = Math.min(8, state.renderer.capabilities.getMaxAnisotropy());
+      }
+    }
+  });
+  state.scene.add(hat);
+  hat.updateMatrixWorld(true);
+  state.hatSize = new THREE.Box3().setFromObject(hat).getSize(new THREE.Vector3());
+  return hat;
+}
+function configureSkillUi(meta) {
+  const skill = meta && meta.skill ? meta.skill : null;
+  if (ui.weaponKicker) ui.weaponKicker.textContent = meta && meta.weapon ? '当前武器' : '专属技能';
+  if (ui.weaponName) ui.weaponName.textContent = meta && meta.weapon ? (meta.weaponName || '') : '';
+  if (ui.weaponSubtitle) ui.weaponSubtitle.textContent = meta && meta.weapon ? (meta.weaponSubtitle || '') : '';
+  if (ui.skillName) ui.skillName.textContent = skill ? skill.name : '';
+  if (ui.promptSkillLabel) ui.promptSkillLabel.textContent = skill ? skill.name : '';
+  if (ui.weaponPanel) ui.weaponPanel.setAttribute('aria-label', meta && meta.weapon ? '当前武器' : '专属技能');
+  updateSkillHud(true);
+}
+function skillRemainingCooldown() {
+  return Math.max(0, (state.skillReadyAt || 0) - state.elapsed);
+}
+function updateSkillHud(force = false) {
+  const skill = state.characterMeta && state.characterMeta.skill;
+  if (!skill) return;
+  const remaining = skillRemainingCooldown();
+  const cooling = remaining > 0.005;
+  if (ui.skillCooldown) {
+    const text = cooling ? '冷却 ' + remaining.toFixed(1) + 's' : '就绪';
+    if (force || ui.skillCooldown.textContent !== text) ui.skillCooldown.textContent = text;
+    const mode = cooling ? 'cooldown' : 'ready';
+    if (force || ui.skillCooldown.dataset.state !== mode) ui.skillCooldown.dataset.state = mode;
+  }
+  if (ui.skillFill) {
+    const pct = cooling ? Math.max(0, Math.min(1, 1 - remaining / SKILL_COOLDOWN_SECONDS)) * 100 : 100;
+    const width = pct.toFixed(1) + '%';
+    if (force || ui.skillFill.style.width !== width) ui.skillFill.style.width = width;
+  }
+  if (ui.promptSkillLabel) {
+    const label = cooling ? skill.name + ' · ' + remaining.toFixed(1) + 's' : skill.name;
+    if (force || ui.promptSkillLabel.textContent !== label) ui.promptSkillLabel.textContent = label;
+  }
 }
 function waitForImageSource(dataUrl) {
   return new Promise((resolve, reject) => {
@@ -1195,7 +1309,7 @@ function playLocomotion(kind) {
   next.reset().fadeIn(0.16).play();
 }
 
-function startAttackAnimation() {
+function startAttackAnimation(options = {}) {
   if (state.attacking) return false;
   const attack = state.actions.attack;
   if (!attack) return false;
@@ -1204,7 +1318,8 @@ function startAttackAnimation() {
   if (previous) previous.fadeOut(0.1);
   attack.reset().fadeIn(0.08).play();
   state.attackAction = attack;
-  state.attackEnd = state.elapsed + Math.max(0.35, attack.getClip().duration - 0.16);
+  const endMargin = options.endMargin == null ? 0.16 : Math.max(0, Number(options.endMargin) || 0);
+  state.attackEnd = state.elapsed + Math.max(0.35, attack.getClip().duration - endMargin);
   return true;
 }
 
@@ -1378,9 +1493,39 @@ function popBubbleProjectile(spell, position) {
   state.bubbleBursts.push(burst);
   GameAudio.playBubbleTrap();
 }
+function useCharacterSkill() {
+  if (state.mode !== 'playing') return false;
+  const meta = state.characterMeta;
+  const skill = meta && meta.skill;
+  if (!skill || !state.actions.attack) {
+    showToast(state.characterId === 'robot' ? '示例机器人暂未装备专属技能' : '该角色暂未装备专属技能');
+    return false;
+  }
+  const remaining = skillRemainingCooldown();
+  if (remaining > 0.01) {
+    showToast('技能冷却中：' + remaining.toFixed(1) + ' 秒');
+    return false;
+  }
+  if (state.attacking) return false;
+  if (skill.id === 'bubble') return castBubbleSpell();
+  if (skill.id === 'hat') return castHatThrow();
+  if (skill.id === 'charge') return castCharge();
+  return false;
+}
+function beginSkillCast(options = {}) {
+  if (!state.ready || state.mode !== 'playing') return { ok: false, reason: 'mode' };
+  if (!state.actions.attack) return { ok: false, reason: 'no-skill' };
+  if (state.attacking) return { ok: false, reason: 'busy' };
+  const remaining = skillRemainingCooldown();
+  if (remaining > 0.01) return { ok: false, reason: 'cooldown', remaining };
+  if (!startAttackAnimation(options)) return { ok: false, reason: 'busy' };
+  state.skillReadyAt = state.elapsed + SKILL_COOLDOWN_SECONDS;
+  state.skillLastUsedAt = state.elapsed;
+  updateSkillHud(true);
+  return { ok: true };
+}
 function castBubbleSpell() {
-  if (!state.ready || state.mode !== 'playing' || state.attacking) return false;
-  if (!startAttackAnimation()) return false;
+  if (!beginSkillCast().ok) return false;
   if (state.viewMode === 'first') state.fpPitch = clamp(state.fpPitch, -0.45, 0.45);
   const root = state.playerRoot;
   const forward = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
@@ -1431,6 +1576,219 @@ function castBubbleSpell() {
   emitPlayerNoise('attack');
   return true;
 }
+function followHatToHand(cast) {
+  if (!state.hatModel || !cast || !cast.handRel || !state.hatHandBone) return;
+  state.hatHandBone.updateWorldMatrix(true, false);
+  const held = new THREE.Matrix4().multiplyMatrices(state.hatHandBone.matrixWorld, cast.handRel);
+  held.decompose(state.hatModel.position, state.hatModel.quaternion, state.hatModel.scale);
+}
+function findHatFarPoint(dirX, dirZ) {
+  const root = state.playerRoot;
+  const baseY = root.position.y;
+  let farX = root.position.x, farZ = root.position.z;
+  for (let dist = 0.25; dist <= HAT_RANGE_M; dist += 0.15) {
+    const px = root.position.x + dirX * dist;
+    const pz = root.position.z + dirZ * dist;
+    if (collidesAt(px, pz, 0.12, baseY + 1.0)) break;
+    farX = px; farZ = pz;
+  }
+  const farY = groundHeightAt(farX, farZ, baseY) + 1.15;
+  return { x: farX, z: farZ, y: farY };
+}
+function castHatThrow() {
+  if (!state.ready || state.mode !== 'playing') return false;
+  if (state.hatProjectile || (state.hatCast && !state.hatCast.released)) return false;
+  if (!beginSkillCast().ok) return false;
+  const dirX = -Math.sin(state.yaw);
+  const dirZ = -Math.cos(state.yaw);
+  if (state.playerRoot) {
+    state.facing = wrapYaw(state.yaw + Math.PI);
+    state.playerRoot.rotation.y = state.facing;
+  }
+  state.hatCast = {
+    startedAt: state.elapsed,
+    action: state.attackAction,
+    dirX, dirZ,
+    far: findHatFarPoint(dirX, dirZ),
+    spawned: false, released: false,
+    handRel: null,
+  };
+  state.lastHatHit = null;
+  if (state.hatModel) state.hatModel.visible = false;
+  return true;
+}
+function updateHatSkill() {
+  if (state.hatCast && !state.hatCast.released) {
+    const cast = state.hatCast;
+    const actionTime = cast.action && cast.action.isRunning() ? cast.action.time : Math.max(0, state.elapsed - cast.startedAt);
+    if (state.playerVisual) state.playerVisual.updateMatrixWorld(true);
+    if (!cast.spawned && actionTime >= HAT_GRAB_TIME) {
+      if (state.hatModel) {
+        const localPos = state.hatHeadLocal || new THREE.Vector3(0, 1.65, 0);
+        const worldPos = localPos.clone().applyMatrix4(state.playerVisual.matrixWorld);
+        const worldQuat = state.playerVisual.getWorldQuaternion(new THREE.Quaternion());
+        state.hatModel.position.copy(worldPos);
+        state.hatModel.quaternion.copy(worldQuat);
+        state.hatModel.scale.set(1, 1, 1);
+        state.hatModel.visible = true;
+        if (state.hatHandBone) {
+          state.hatHandBone.updateWorldMatrix(true, false);
+          const hatMatrix = new THREE.Matrix4().compose(worldPos, worldQuat, new THREE.Vector3(1, 1, 1));
+          cast.handRel = state.hatHandBone.matrixWorld.clone().invert().multiply(hatMatrix);
+        }
+      }
+      cast.spawned = true;
+    }
+    if (cast.spawned && actionTime >= HAT_RELEASE_TIME) {
+      followHatToHand(cast);
+      cast.released = true;
+      state.hatCast = null;
+      const start = state.hatModel ? state.hatModel.position.clone() : new THREE.Vector3(state.playerRoot.position.x, state.playerRoot.position.y + 1.24, state.playerRoot.position.z);
+      const far = new THREE.Vector3(cast.far.x, cast.far.y, cast.far.z);
+      const outDuration = Math.max(0.22, Math.hypot(cast.far.x - start.x, cast.far.z - start.z) / HAT_LAUNCH_SPEED_MPS);
+      const returnTarget = new THREE.Vector3();
+      if (state.hatHandBone) state.hatHandBone.getWorldPosition(returnTarget);
+      else returnTarget.set(start.x, start.y, start.z);
+      const returnDistance = Math.hypot(far.x - returnTarget.x, far.z - returnTarget.z);
+      state.hatProjectile = {
+        startedAt: state.elapsed,
+        start, far,
+        dirX: cast.dirX, dirZ: cast.dirZ,
+        rightX: Math.cos(state.yaw), rightZ: -Math.sin(state.yaw),
+        outDuration,
+        returnDuration: Math.max(0.32, returnDistance / HAT_RETURN_SPEED_MPS),
+        releaseQuat: state.hatModel ? state.hatModel.quaternion.clone() : new THREE.Quaternion(),
+        hitIds: new Set(),
+        hits: 0,
+        _returnTarget: returnTarget,
+      };
+      emitPlayerNoise('attack');
+      return;
+    }
+    if (cast.spawned) followHatToHand(cast);
+    return;
+  }
+  const p = state.hatProjectile;
+  if (!p) return;
+  const age = Math.max(0, state.elapsed - p.startedAt);
+  const outT = Math.min(1, age / Math.max(0.01, p.outDuration));
+  const backT = Math.min(1, Math.max(0, (age - p.outDuration) / Math.max(0.01, p.returnDuration)));
+  let pos;
+  if (age <= p.outDuration) {
+    const e = 1 - Math.pow(1 - outT, 2.2);
+    const lateral = Math.sin(Math.PI * outT) * 0.30;
+    pos = new THREE.Vector3(
+      p.start.x + (p.far.x - p.start.x) * e + p.rightX * lateral,
+      p.start.y + (p.far.y - p.start.y) * e + Math.sin(Math.PI * outT) * 0.12,
+      p.start.z + (p.far.z - p.start.z) * e + p.rightZ * lateral,
+    );
+  } else {
+    if (state.hatHandBone) {
+      state.playerVisual.updateMatrixWorld(true);
+      state.hatHandBone.getWorldPosition(p._returnTarget);
+    }
+    const e = backT * backT * (3 - 2 * backT);
+    const lateral = -Math.sin(Math.PI * backT) * 0.18;
+    pos = new THREE.Vector3(
+      p.far.x + (p._returnTarget.x - p.far.x) * e + p.rightX * lateral,
+      p.far.y + (p._returnTarget.y - p.far.y) * e + Math.sin(Math.PI * backT) * 0.16,
+      p.far.z + (p._returnTarget.z - p.far.z) * e + p.rightZ * lateral,
+    );
+  }
+  if (state.hatModel) {
+    state.hatModel.position.copy(pos);
+    state.hatModel.visible = true;
+    const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.16, 0, 0.1));
+    const spin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), age * 15.0);
+    const flightQ = tilt.multiply(spin);
+    const blend = Math.min(1, age / 0.14);
+    if (blend < 1) state.hatModel.quaternion.copy(p.releaseQuat).slerp(flightQ, blend);
+    else state.hatModel.quaternion.copy(flightQ);
+    state.hatModel.scale.set(1, 1, 1);
+  }
+  if (state.mode === 'playing' && state.monsterSystem && state.monstersEnabled) {
+    const hit = state.monsterSystem.launchMonsterAt(pos.x, pos.y, pos.z, HAT_HIT_RADIUS, {
+      target: { x: p.far.x, z: p.far.z }, exclude: p.hitIds, stunSeconds: HAT_STUN_SECONDS,
+    });
+    if (hit) {
+      p.hitIds.add(hit.id);
+      p.hits += 1;
+      state.lastHatHit = hit;
+      showToast('礼帽命中：' + hit.name + ' 被击飞', 1600);
+    }
+  }
+  if (age >= p.outDuration + p.returnDuration) {
+    if (state.hatModel) state.hatModel.visible = false;
+    state.hatProjectile = null;
+  }
+}
+function castCharge() {
+  if (!state.ready || state.mode !== 'playing') return false;
+  if (!beginSkillCast({ endMargin: 0.02 }).ok) return false;
+  const dirX = -Math.sin(state.yaw);
+  const dirZ = -Math.cos(state.yaw);
+  if (state.playerRoot) {
+    state.facing = wrapYaw(state.yaw + Math.PI);
+    state.playerRoot.rotation.y = state.facing;
+  }
+  const clip = state.actions.attack ? state.actions.attack.getClip() : null;
+  const duration = Math.max(0.25, (clip ? clip.duration : 0.66) - 0.02);
+  state.charging = {
+    startedAt: state.elapsed,
+    duration,
+    dirX, dirZ,
+    speed: RUN_SPEED * CHARGE_SPEED_MULTIPLIER,
+    hitIds: new Set(),
+    hits: 0,
+    noiseTimer: 0.06,
+    stuckTime: 0,
+    distance: 0,
+    lastStepSpeed: 0,
+  };
+  state.lastChargeHit = null;
+  state.moving = true;
+  emitPlayerNoise('charge');
+  return true;
+}
+function updateChargeMovement(dt) {
+  const charge = state.charging;
+  const root = state.playerRoot;
+  if (!charge || !root) return;
+  if (!state.attacking) { state.charging = null; state.moving = false; return; }
+  const elapsed = Math.max(0, state.elapsed - charge.startedAt);
+  const beforeX = root.position.x, beforeZ = root.position.z;
+  tryMove(charge.dirX * charge.speed * dt, charge.dirZ * charge.speed * dt);
+  const moved = Math.hypot(root.position.x - beforeX, root.position.z - beforeZ);
+  charge.distance = (charge.distance || 0) + moved;
+  charge.lastStepSpeed = dt > 1e-5 ? moved / dt : 0;
+  state.moving = moved > 0.0005;
+  if (moved < 0.0005) charge.stuckTime += dt;
+  else charge.stuckTime = 0;
+  root.rotation.y = state.facing;
+  if (state.monsterSystem && state.monstersEnabled) {
+    const hit = state.monsterSystem.launchMonsterAt(
+      root.position.x + charge.dirX * 0.55, root.position.y + 1.0, root.position.z + charge.dirZ * 0.55, CHARGE_HIT_RADIUS,
+      { direction: { x: charge.dirX, z: charge.dirZ }, distance: CHARGE_KNOCKBACK_M, exclude: charge.hitIds, stunSeconds: CHARGE_STUN_SECONDS },
+    );
+    if (hit) {
+      charge.hitIds.add(hit.id);
+      charge.hits += 1;
+      state.lastChargeHit = hit;
+      showToast('冲撞命中：' + hit.name + ' 被顶飞', 1500);
+    }
+  }
+  charge.noiseTimer -= dt;
+  if (charge.noiseTimer <= 0) {
+    charge.noiseTimer = 0.12;
+    GameAudio.playFootstep();
+    emitPlayerNoise('run');
+  }
+  if (elapsed >= charge.duration || charge.stuckTime > 0.16) {
+    state.charging = null;
+    state.moving = false;
+    if (state.attacking) state.attackEnd = Math.min(state.attackEnd, state.elapsed);
+  }
+}
 function updateBubbleBursts(dt) {
   for (let i = state.bubbleBursts.length - 1; i >= 0; i--) {
     const burst = state.bubbleBursts[i];
@@ -1448,6 +1806,7 @@ function updateBubbleBursts(dt) {
   }
 }
 function updateSpells(dt) {
+  updateHatSkill();
   if (state.bubbleProjectileMaterial) setBubbleTime(state.bubbleProjectileMaterial, state.elapsed);
   if (state.stealthAura && state.stealthAura.mesh.visible) {
     setBubbleTime(state.stealthAura.material, state.elapsed);
@@ -4049,8 +4408,7 @@ function bindInput() {
     }
     if (event.code === 'KeyF') {
       event.preventDefault();
-      if (!state.actions.attack) showToast(state.characterId === 'robot' ? '示例机器人暂未装备法杖与技能动作' : '该角色暂未装备技能动作');
-      else if (!castBubbleSpell()) showToast('水泡法术尚未就绪');
+      useCharacterSkill();
       return;
     }
     if (event.code === 'KeyR') {
@@ -4251,6 +4609,13 @@ function updatePlayer(dt) {
     if (keys.has('ArrowUp')) state.pitch = clamp(state.pitch - dt * 1.05, 0.055, 0.92);
     if (keys.has('ArrowDown')) state.pitch = clamp(state.pitch + dt * 1.05, 0.055, 0.92);
   }
+  if (state.charging) {
+    updateChargeMovement(dt);
+    if (state.attacking) finishAttackIfDue();
+    state.playerGroundY = groundHeightAt(root.position.x, root.position.z, state.playerGroundY);
+    root.position.y = state.playerGroundY;
+    return;
+  }
 
   let forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
   let strafe = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
@@ -4367,6 +4732,7 @@ function frame(now) {
       updateDroppedItems(dt);
       updateChests(dt);
       updatePrompt();
+      updateSkillHud();
       if (now - state.lastHudUpdate > 180) {
         refreshTimerDisplay();
         updateObjectiveDistance();
@@ -4426,7 +4792,7 @@ async function init() {
   const assets = await loadAssets();
   setupMaze(assets.maze);
   setupStaticColliders();
-  await setupHero(assets.hero, assets.characterId);
+  await setupHero(assets.hero, assets.characterId, assets.hat);
   setupDoors(state.mazeScene);
   setupShards();
   makeChestTextures();
@@ -4516,7 +4882,82 @@ async function init() {
     listChests() { return state.chests.map((c) => ({ id: c.id, name: c.name, pos_m: c.def.pos_m, opened: c.opened, lootGiven: c.lootGiven, world: { x: c.group.position.x, y: c.group.position.y, z: c.group.position.z } })); },
     listTorches() { if (!state.environment) return []; return state.environment.torches.map((t) => { const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(t.group.quaternion); return { x: t.group.position.x, z: t.group.position.z, nx: normal.x, nz: normal.z }; }); },
     getPlatform() { return state.platform; },
-    getMovementInfo() { return { viewMode: state.viewMode, moving: !!state.moving, running: !!state.running, sprintToggled: !!state.sprintToggled, sprintMode: settings.sprintMode, speed: (state.running ? RUN_SPEED : WALK_SPEED) * (state.blindActive ? BLIND_MOVE_FACTOR : 1), blind: !!state.blindActive, blindFactor: BLIND_MOVE_FACTOR, playerGroundY: state.playerGroundY }; },
+    getSkillInfo() {
+      const meta = state.characterMeta || {};
+      const skill = meta.skill || null;
+      const remaining = skillRemainingCooldown();
+      const hat = state.hatProjectile;
+      const hatCast = state.hatCast;
+      const charge = state.charging;
+      let hatCenterWorld = null;
+      let hatCenterVisualLocal = null;
+      let hatHandWorld = null;
+      if (state.playerVisual) state.playerVisual.updateMatrixWorld(true);
+      if (state.hatModel) {
+        const hp = new THREE.Vector3();
+        state.hatModel.getWorldPosition(hp);
+        hatCenterWorld = { x: Number(hp.x.toFixed(3)), y: Number(hp.y.toFixed(3)), z: Number(hp.z.toFixed(3)) };
+        if (state.playerVisual) {
+          const local = state.playerVisual.worldToLocal(hp.clone());
+          hatCenterVisualLocal = { x: Number(local.x.toFixed(3)), y: Number(local.y.toFixed(3)), z: Number(local.z.toFixed(3)) };
+        }
+      }
+      if (state.hatHandBone) {
+        const handPos = new THREE.Vector3();
+        state.hatHandBone.getWorldPosition(handPos);
+        hatHandWorld = { x: Number(handPos.x.toFixed(3)), y: Number(handPos.y.toFixed(3)), z: Number(handPos.z.toFixed(3)) };
+      }
+      return {
+        characterId: state.characterId,
+        skill: skill ? { id: skill.id, name: skill.name } : null,
+        cooldownSeconds: SKILL_COOLDOWN_SECONDS,
+        remaining: Number(remaining.toFixed(3)),
+        ready: remaining <= 0.01,
+        attacking: !!state.attacking,
+        attackClip: state.actions.attack ? state.actions.attack.getClip().name : null,
+        attackTime: state.attackAction ? Number(state.attackAction.time.toFixed(3)) : null,
+        attackEnd: Number((state.attackEnd || 0).toFixed(3)),
+        hatModelPresent: !!state.hatModel,
+        hatHandBone: state.hatHandBone ? state.hatHandBone.name : null,
+        playerVisualVisible: state.playerVisual ? !!state.playerVisual.visible : null,
+        hatCenterWorld,
+        hatCenterVisualLocal,
+        hatHandWorld,
+        hatHeadLocal: state.hatHeadLocal ? { x: Number(state.hatHeadLocal.x.toFixed(3)), y: Number(state.hatHeadLocal.y.toFixed(3)), z: Number(state.hatHeadLocal.z.toFixed(3)) } : null,
+        hatModelVisible: state.hatModel ? !!state.hatModel.visible : null,
+        hatCast: hatCast ? {
+          spawned: !!hatCast.spawned,
+          released: !!hatCast.released,
+          actionTime: hatCast.action ? Number(hatCast.action.time.toFixed(3)) : null,
+          farPoint: { x: Number(hatCast.far.x.toFixed(2)), y: Number(hatCast.far.y.toFixed(2)), z: Number(hatCast.far.z.toFixed(2)) },
+          direction: { x: Number(hatCast.dirX.toFixed(3)), z: Number(hatCast.dirZ.toFixed(3)) },
+        } : null,
+        hat: hat ? {
+          age: Number((state.elapsed - hat.startedAt).toFixed(3)),
+          outDuration: Number(hat.outDuration.toFixed(3)),
+          returnDuration: Number(hat.returnDuration.toFixed(3)),
+          phase: (state.elapsed - hat.startedAt) <= hat.outDuration ? 'outbound' : 'returning',
+          farPoint: { x: Number(hat.far.x.toFixed(2)), z: Number(hat.far.z.toFixed(2)) },
+          position: state.hatModel ? { x: Number(state.hatModel.position.x.toFixed(2)), y: Number(state.hatModel.position.y.toFixed(2)), z: Number(state.hatModel.position.z.toFixed(2)) } : null,
+          hitCount: hat.hits,
+          hitIds: Array.from(hat.hitIds),
+        } : null,
+        charge: charge ? {
+          duration: Number(charge.duration.toFixed(3)),
+          remaining: Number(Math.max(0, charge.duration - (state.elapsed - charge.startedAt)).toFixed(3)),
+          speed: Number(charge.speed.toFixed(3)),
+          lastStepSpeed: Number((charge.lastStepSpeed || 0).toFixed(3)),
+          distance: Number((charge.distance || 0).toFixed(3)),
+          direction: { x: Number(charge.dirX.toFixed(3)), z: Number(charge.dirZ.toFixed(3)) },
+          hitCount: charge.hits,
+        } : null,
+        lastHatHit: state.lastHatHit ? { ...state.lastHatHit } : null,
+        lastChargeHit: state.lastChargeHit ? { ...state.lastChargeHit } : null,
+      };
+    },
+    useSkill() { return useCharacterSkill(); },
+    debugSetSkillCooldown(seconds = 0) { state.skillReadyAt = state.elapsed + Math.max(0, Number(seconds) || 0); updateSkillHud(true); return skillRemainingCooldown(); },
+    getMovementInfo() { return { viewMode: state.viewMode, moving: !!state.moving, running: !!state.running, sprintToggled: !!state.sprintToggled, sprintMode: settings.sprintMode, speed: (state.running ? RUN_SPEED : WALK_SPEED) * (state.blindActive ? BLIND_MOVE_FACTOR : 1), runSpeed: RUN_SPEED, walkSpeed: WALK_SPEED, chargeSpeedMultiplier: CHARGE_SPEED_MULTIPLIER, blind: !!state.blindActive, blindFactor: BLIND_MOVE_FACTOR, playerGroundY: state.playerGroundY }; },
     getCoreTowerInfo() {
       const t = state.coreTower;
       if (!t) return null;
@@ -4548,6 +4989,9 @@ async function init() {
         steps += 1;
       }
       updateNightAtmosphere();
+      // QA fast-forward helper: flush throttled HUD elements after simulated time so DOM checks are deterministic.
+      updateMonsterHud(performance.now(), true);
+      updateSkillHud(true);
       return { before, after: state.elapsed, steps, mode: state.mode, blind: !!state.blindActive };
     },
     projectShard(index) {
@@ -4621,6 +5065,8 @@ async function init() {
         id: state.characterId, name: state.characterMeta ? state.characterMeta.name : '',
         label: state.characterMeta ? state.characterMeta.label : '',
         weapon: !!(state.characterMeta && state.characterMeta.weapon),
+        weaponName: state.characterMeta ? (state.characterMeta.weaponName || null) : null,
+        skillName: state.characterMeta && state.characterMeta.skill ? state.characterMeta.skill.name : null,
         presetOverlaysApplied: Number(state.presetOverlaysApplied || 0),
         visualVisible: state.playerVisual ? !!state.playerVisual.visible : null,
         bodyClass: document.body.className,

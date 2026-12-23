@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b10">
-  <meta name="description" content="灰幕回廊 · 余烬试炼：操控达妮娅在灰幕迷宫中搜集余烬核心、打开可交互的门并完成撤离。">
+  <meta name="description" content="灰幕回廊 · 余烬试炼：在灰幕迷宫中搜集余烬核心、打开可交互的门并完成撤离。达妮娅、菲八、牛马各自拥有 10 秒冷却的专属技能。">
   <title>灰幕回廊 · 余烬试炼</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1118'/%3E%3Cpath d='M16 4 28 16 16 28 4 16z' fill='none' stroke='%23ffb56f' stroke-width='1.6'/%3E%3Cpath d='M16 10v12M10 16h12' fill='none' stroke='%23e9c1cd' stroke-width='1.2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./play.css">
@@ -60,7 +60,7 @@
 
     <div id="prompt" class="prompt aim-prompt" role="status" aria-live="polite" hidden>
       <span id="prompt-text"></span>
-      <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> 水泡禁锢</span>
+      <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> <span id="prompt-skill-label">水泡禁锢</span></span>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="loot-popup" class="loot-popup" role="status" aria-live="assertive" hidden>
@@ -90,10 +90,16 @@
     </div>
 
     <aside id="weapon-panel" class="hud-card weapon-panel" aria-label="当前武器">
-      <span class="weapon-kicker">当前武器</span>
+      <span id="weapon-kicker" class="weapon-kicker">当前武器</span>
       <div class="weapon-row">
-        <svg class="weapon-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v30M15 36h18M20 42h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="9" r="2.4" fill="currentColor"/><path d="M15 25c4-3 14-3 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <div><strong id="weapon-name">烬光法杖</strong><span>法杖 · 右手</span></div>
+        <svg class="weapon-icon weapon-icon-staff" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v30M15 36h18M20 42h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="9" r="2.4" fill="currentColor"/><path d="M15 25c4-3 14-3 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="weapon-icon weapon-icon-hat" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 21c0-5 3-10 9-10s9 5 9 10l1 10c3 1 6 2 6 4 0 4-7 6-16 6s-16-2-16-6c0-2 3-3 6-4l1-10Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 21c3 1 15 1 18 0M10 35c6 2 22 2 28 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <div><strong id="weapon-name">烬光法杖</strong><span id="weapon-subtitle">法杖 · 右手</span></div>
+      </div>
+      <div id="skill-line" class="skill-line">
+        <kbd>F</kbd><span class="skill-name" id="skill-name">水泡禁锢</span>
+        <span class="skill-cooldown" id="skill-cooldown" data-state="ready">就绪</span>
+        <span class="skill-meter" aria-hidden="true"><i id="skill-fill"></i></span>
       </div>
     </aside>
 
@@ -189,7 +195,7 @@
               <div class="control-row"><span><kbd>Shift</kbd></span><span>奔跑（方式可在“设置”中选择长按或切换）</span></div>
               <div class="control-row"><span><kbd>鼠标左键</kbd></span><span>准星交互 / 拾取；选中手电筒时开关手电筒。也可以靠近目标按 <kbd>E</kbd>。</span></div>
               <div class="control-row"><span><kbd>E</kbd></span><span>与最近的门、宝箱、余烬核心、掉落物或撤离门交互</span></div>
-              <div class="control-row"><span><kbd>F</kbd></span><span>达妮娅向前发射水泡：命中怪物会将其浮空困住约 2 秒</span></div>
+              <div class="control-row"><span><kbd>F</kbd></span><span><strong>专属技能（冷却统一 10 秒）</strong>：达妮娅·水泡禁锢，向前发射水泡困住怪物；菲八·回旋礼帽，掷出回旋礼帽并把命中的敌人击退到礼帽最远处；牛马·蛮牛冲撞，低下头以奔跑两倍速度冲刺，撞飞敌人。示例机器人与糯糯暂无专属技能。</span></div>
               <div class="control-row"><span><kbd>R</kbd></span><span>使用当前快捷栏道具（白眼：30 秒透视；手电筒：开关；复活甲为携带生效的被动道具）</span></div>
               <div class="control-row"><span><kbd>G</kbd></span><span>丢弃当前快捷栏道具 1 个（丢下核心可暂时摆脱希夷）</span></div>
               <div class="control-row"><span><kbd>行囊</kbd> <kbd>右键</kbd>/<kbd>拖拽</kbd></span><span>打开背包后，把道具拖到丢弃区或右键道具可丢弃 1 个/全部；丢弃会发出声音。</span></div>
@@ -236,7 +242,7 @@
               <li><strong>示警机器人（3 只）：</strong>用朝向自己的 70° 扇形视野搜索（最远 14 m，墙、关闭的门和高大障碍会遮挡）。玩家进入扇形并被看到时会锁定并播放锁定音效与追击音乐；玩家离开视野后，仍会继续锁定 2 秒，这 2 秒内若再次出现在视野中则继续追击，否则才脱离锁定。玩家隐匿或被水泡困住时立即脱离。贴近后会蓄力捕获。</li>
               <li><strong>希盲（1 只）：</strong>眼睛被绷带完全蒙住，没有视觉，只有半径约 80 m 的巨大圆形听觉。跑步、开箱、攻击、拾取/使用/丢弃道具、开关门与手电筒等交互都会发出声音；听见范围内的玩家声音后，它会以极快速度锁定玩家并沿路径绕过墙体追击。玩家停止发出声音 0.5 秒后，它会放弃当前目标，直到再次听见声音。</li>
               <li><strong>希夷（1 只）：</strong>古老的灵魂体，近地悬浮，无视墙体与门漂移。它的常态移动速度等于玩家步行速度，索敌时只会更慢地飘近；通常不主动攻击，只有被玩家攻击，或在玩家携带余烬核心且进入约 26 m 的圆形感知范围时，才会开始追击。被它碰到不会损失生命，但会令视野急剧收缩、移速变慢，效果持续到索敌条件消失。丢下全部核心且不再处于约 8 秒的被攻击激怒状态后，它会恢复随机游荡。手电筒照住它 2 秒可将其驱散，5 秒后它会在随机位置重新出现。</li>
-              <li><strong>达妮娅的水泡：</strong>按 <kbd>F</kbd> 向前发射特殊水泡。命中怪物后把它包裹并浮空困住；重量等级越高禁锢越短（当前从约 2 秒起递减）。被禁锢的怪物停止追猎/攻击/感知。</li>
+              <li><strong>角色专属技能（冷却统一 10 秒）：</strong>按 <kbd>F</kbd> 使用。达妮娅·水泡禁锢：向前发射特殊水泡，命中怪物后将其浮空困住，重量等级越高禁锢越短（当前从约 2 秒起递减）。菲八·回旋礼帽：头顶礼帽保留，右手摘下礼帽掷出并回旋返回；命中敌人会把它击退到礼帽飞行的最远处。牛马·蛮牛冲撞：低下头向瞄准方向冲刺，速度为奔跑的两倍，可顶飞敌人。被禁锢的怪物停止追猎/攻击/感知。</li>
               <li><strong>复活甲：</strong>宝箱新增的被动道具，携带时触发一次自动免死并进入 5 秒隐匿，怪物无法主动锁定你；触发时消耗 1 件。隐匿结束后若仍处在怪物视野中，会再次被锁定。</li>
             </ul>
           </div>
