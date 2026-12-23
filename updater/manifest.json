@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:22:16.917Z",
-  "label": "v1.8",
+  "generatedAt": "2026-12-23T08:57:12.887Z",
+  "label": "v1.8.1",
   "managed": [
     "game/",
     "tools/",
@@ -53,13 +53,13 @@
     },
     {
       "path": "game/assets/characters/blonde_avatar.png",
-      "size": 167091,
-      "sha256": "f964112b196e92a6c7a1feb54798e1b446480823731d42c860e970715802be8c"
+      "size": 158025,
+      "sha256": "5e47227b07d1e10b68523e3fd8a3ce3eb516f3cecc224bbea0301e23d3bb906b"
     },
     {
       "path": "game/assets/characters/mint_avatar.png",
-      "size": 163908,
-      "sha256": "3627de76221569f8c0bbcae850d49bc307e412a6d27fd583c43b54ddcbed12d1"
+      "size": 128374,
+      "sha256": "49c057f5f9082b3483f2689143f4c05731bd8653db19637bda3d8db54f0a662b"
     },
     {
       "path": "game/assets/characters/ram_avatar.png",
@@ -68,13 +68,13 @@
     },
     {
       "path": "game/assets/models/characters/blonde.glb",
-      "size": 26269580,
-      "sha256": "40b8ccb371d8c0e8969587ae0611218889f5efd8218dde00de2cfd9d770da37d"
+      "size": 25655416,
+      "sha256": "4ca77042cfdb21566cabf9a62ada5a0d89a9bf42cee920e374bc68b7e2101adc"
     },
     {
       "path": "game/assets/models/characters/mint.glb",
-      "size": 24344268,
-      "sha256": "98eb3ca9fc4df32fdb74362046773f6fb6258889a44975ddd34ce3a5ac44cca7"
+      "size": 23533840,
+      "sha256": "00c0d32bee50b118bb7993d8ccc0e5337d6d6e645ebf7e476ebb254e08b4b547"
     },
     {
       "path": "game/assets/models/characters/ram.glb",
@@ -347,6 +347,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 183185940,
+  "totalBytes": 181716748,
   "fileCount": 64
 }

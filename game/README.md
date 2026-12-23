@@ -1,8 +1,10 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.8/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.8.1/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
+> **2026-12-23（v1.8.1）正脸嘴型对称修复：** 以双眼中心为中线重新绘制两角色正面嘴型（菲八为对称小张口、糯糯为单弧微笑），并同步平滑旧嘴区域的 NormalGL / ORM，去除残留的旧嘴线阴影。保留 23 骨、单一材质与 Idle/Walk/Run，最终 GLB、4K 贴图与静态头像更新已通过 glTF Validator 与角色预览/浏览器 QA。详见 [嘴型修复 QA](../docs/game/QA_REPORT_CharacterMouthFix_v1.md) 与 [前后对照](../docs/game/character_mouthfix_final/)。
+>
 > **2026-12-22/23 菲八 / 糯糯四视图优化：** 按正面发夹/帽带等证据推理补齐菲八缺失的 **right**、镜像补齐糯糯缺失的 **left** 视图；菲八 H3.5 结果因正面/背面中央竖缝弃用，改用 H3.1 四视图，糯糯采用 H3.5 四视图。最终 GLB 保留 23 骨基础骨架与 Idle/Walk/Run，4K 贴图与头像同步更新，角色预览/游戏内 QA 通过。详见 [角色优化 QA](../docs/game/QA_REPORT_CharacterOpt_v1.md) 与 [前后对照图](../docs/game/character_opt_final/)。
 
 > **2026-12-22 增量更新器（含安全修订）：** 开始界面新增 **06 检查更新**，选择本地游戏根目录即可与线上最新清单比较，只新增/更新/清理变化的运行文件，无需重下整包；也可直接访问 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。只清理 `game/`、`updater/` 中废弃的运行文件；`tools/`、`vendor/` 的额外源码/第三方文件与 README/docs 不会被删除或更新。详见 [增量更新器 QA](../docs/game/QA_REPORT_IncrementalUpdater_v1.md) 与 [误报修复记录](../docs/game/updater_hotfix_qa_log.txt)。
@@ -14,12 +16,21 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.8，含菲八 / 糯糯四视图优化与增量更新器安全修订；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.8.1，含菲八 / 糯糯正脸嘴型对称修复、四视图优化与增量更新器安全修订；根链接自动跳转到 `/game/`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-22/23 菲八 / 糯糯四视图优化（最新）
+## 2026-12-23 正脸嘴型对称修复（v1.8.1，最新）
+
+- **问题与修复**：菲八 / 糯糯正面嘴型原先不对称（菲八张口右高左低且有额外嘴角，糯糯为偏右的双弧 “ω”）。本轮在正面嘴部特写相机下把旧嘴清除后，用参考图的嘴型比例重新绘制为对称、居中的嘴型（菲八约 58×38 px 小张口，糯糯宽约 104 px 单弧微笑），并同步平滑 NormalGL / ORM 中的旧嘴浮雕和阴影。
+- **最终资产**：`game/assets/models/characters/blonde.glb`（25,655,416 B / 299,088 tris / 159,482 verts / 4K）与 `mint.glb`（23,533,840 B / 289,178 tris / 156,072 verts / 4K）。两者保留 `ARM_AshenBase` 23 骨、单一材质与 3 个动作，游戏内 ID 与 URL 不变；静态头像 `game/assets/characters/{blonde,mint}_avatar.png` 同步替换为修复后模型的渲染。源纹理在 `tools/character-base/textures/mouthfix/`，修复后 blend 为 `chibi_{blonde,mint}_opt_final.blend`（v1.8 备份在 `pre_mouthfix_assets/`）。
+- **QA**：两个 GLB 的 glTF Validator 为 0 errors / 1 个已知非根蒙皮网格 warning；浏览器角色预览/游戏/四向 QA（`character_mouthfix_*`，日志 `docs/game/character_mouthfix_*_qa_log.txt`）均以 exit 0、`ISSUES []` 结束。详见 [嘴型修复 QA](../docs/game/QA_REPORT_CharacterMouthFix_v1.md)、[前后对照](../docs/game/character_mouthfix_final/) 与 `character_mouthfix_preview_{blonde,mint}.png`。
+
+## 2026-12-22/23 菲八 / 糯糯四视图优化（v1.8，上一版）
+
+> 下方是 v1.8 的生成与选型记录；当前 GLB/头像的嘴型与字节数已被上方 v1.8.1 修复更新。
+
 
 - **参考补齐**：用户给出的侧面图约定为菲八朝画面左 = left、糯糯朝画面右 = right；因此分别推理补齐缺失的 **right**（菲八）与 **left**（糯糯）。菲八的蓝色十字发夹只在角色自身左侧，right 由镜像后去除发夹的暗色连通块并做扩散式 inpaint；糯糯左右对称镜像。推理脚本 `tools/dania-tripo/prepare_chibi_refs_inferred.py`，分析与 4 视图面板见 [CHARACTER_OPT_REFERENCE_V2.md](../docs/game/CHARACTER_OPT_REFERENCE_V2.md) 与 [角色优化 QA](../docs/game/QA_REPORT_CharacterOpt_v1.md)。
 - **生成与选型**：H3.5 四视图 detailed 生成两角色（65 credits/个），菲八结果因正面/背面中央黑色竖缝弃用，糯糯采用；菲八回退 H3.1 四视图 detailed（60 credits）并采用。本轮共 190 credits，余额 605 → 475 → 415。
