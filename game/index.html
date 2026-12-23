@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、教程关、角色预览、怪物档案、设置与开发者说明。">
+  <link rel="preload" as="image" href="assets/ui/start-bg.webp" type="image/webp" fetchpriority="high">
   <title>灰幕回廊 · 开始</title>
   <link rel="stylesheet" href="start.css">
 </head>
 <body>
   <main id="start-screen" aria-label="游戏开始界面">
+    <div class="start-scene" aria-hidden="true">
+      <picture>
+        <source srcset="assets/ui/start-bg.webp" type="image/webp">
+        <img src="assets/ui/start-bg.jpg" alt="" decoding="async" fetchpriority="high">
+      </picture>
+    </div>
     <section class="start-panel">
       <p class="start-kicker">THE ASHEN LABYRINTH</p>
       <h1 class="start-title">灰幕回廊</h1>
@@ -23,7 +30,7 @@
         <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">06</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
         <a id="update-button" class="menu-item" href="../updater/" target="_blank" rel="noreferrer" title="打开增量更新器：选择本地游戏文件夹，只同步发生变化的文件"><span class="menu-index">07</span><span class="menu-label">检查更新</span><span class="menu-arrow">↗</span></a>
       </nav>
-      <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。</p>
+      <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。开始游戏后可选择普通 10:00 或困难 05:00。</p>
     </section>
     <div class="start-edge" aria-hidden="true"></div>
   </main>
@@ -88,13 +95,14 @@
         <p><strong>项目：</strong>灰幕回廊 · 余烬试炼（扩域版）——浏览器 WebGL 3D 小游戏。可选角色包括 Dania v4.1 HQ、示例机器人，以及依据三张参考图新增的菲八、糯糯、牛马三名 Q 版角色。三名新角色沿用项目的通用基础骨骼 <strong>Ashen Base Rig</strong> 与 Idle / Walk / Run 动作，并在通用骨骼上为菲八与牛马新增专属技能动作；在角色预览页可查看、选中并带入游戏。</p>
         <h3>操作</h3>
         <ul>
+          <li><strong>难度：</strong>点击“开始游戏”后选择普通模式（10:00）或困难模式（05:00）；困难模式目前只缩短倒计时，关卡、怪物、道具、宝箱与血月事件均与普通相同。直接打开 <code>game/play/?difficulty=hard</code> 亦可进入困难模式。</li>
           <li><strong>教程关：</strong>开始界面的 <strong>02 教程关</strong> 是新开的互动教学页：左侧菜单包含整体流程、操作与视角、宝箱与道具，以及示警机器人 / 希盲 / 希夷的三段 3D 攻击行为演示；按键盘可在操作章节试按按键。主菜单同时展示 7 个项目。</li>
           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标后，移动鼠标即可转动视角，无需按住左键；按住 <kbd>Alt</kbd> 显示光标。</li>
           <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 打开暂停菜单（设置 / 操作 / 画面 / 玩法介绍）。</li>
           <li>准星对准门、核心或宝箱会显示按键提示；<kbd>E</kbd> 交互，<kbd>F</kbd> 使用角色专属技能（达妮娅·水泡禁锢 / 菲八·回旋礼帽 / 牛马·蛮牛冲撞，冷却统一 10 秒），<kbd>R</kbd> 使用选中的快捷道具，<kbd>G</kbd> 丢弃选中的快捷栏道具 1 个；选中手电筒后按鼠标左键也可开关。</li>
-          <li><kbd>M</kbd> 切换全局氛围音乐（静音 / 开启）；第一次点击或按键后音乐就会开始，切换页面时会接着上次的播放位置。</li>
-<li><kbd>1</kbd>–<kbd>4</kbd> 选择快捷栏；<kbd>B</kbd> 或右下角行囊图标打开 3×4 背包；白眼 / 复活甲可堆叠，手电筒与余烬核心每格 1 件；快捷栏的 4 个道具格占满后，新道具自动进入背包。打开背包后可把道具拖到下方丢弃区丢整叠，或右键选择丢弃 1 个 / 全部；丢弃会发出声音。</li>
-          <li>“白眼”从宝箱获得，每个使用一次：按 <kbd>R</kbd> 后 30 秒透视核心、所有房门、关键建筑与撤离门。“复活甲”同样在宝箱中，被动携带：自动抵挡一次死亡并进入 5 秒隐匿。“手电筒”是新增宝箱道具：满电共可照明 20 秒，开启耗电、关闭不耗电，选中后按鼠标左键或 <kbd>R</kbd> 开关；照射希夷 2 秒可将其驱散。每个宝箱仍只掉 1 件，白眼 / 复活甲 / 手电筒权重为 50 / 50 / 25（实际约 40% / 40% / 20%）。</li>
+          <li><kbd>M</kbd> 切换全局 BGM（静音 / 开启）；血月事件 BGM 也会跟随静音。第一次点击或按键后音乐会开始，切换页面时会接着上次的播放位置。</li>
+<li><kbd>1</kbd>–<kbd>4</kbd> 选择快捷栏；<kbd>B</kbd> 或右下角行囊图标打开 3×4 背包；白眼 / 复活甲与余烬核心可堆叠（三枚核心同占一格），手电筒每格 1 件；快捷栏的 4 个道具格占满后，新道具自动进入背包。打开背包后可把道具拖到下方丢弃区丢整叠，或右键选择丢弃 1 个 / 全部；余烬核心始终每次只丢 1 枚。丢弃会发出声音。</li>
+          <li>“白眼”从宝箱获得，每个使用一次：按 <kbd>R</kbd> 后 30 秒透视核心、所有房门、关键建筑与撤离门。“复活甲”同样在宝箱中，被动携带：自动抵挡一次死亡并进入 5 秒隐匿。“手电筒”是新增宝箱道具：满电共可照明 20 秒，开启耗电、关闭不耗电，选中后按鼠标左键或 <kbd>R</kbd> 开关；照射希夷 2 秒可将其驱散。每个宝箱仍只掉 1 件，白眼 / 复活甲 / 手电筒三件等概率（各约 1/3）。</li>
         </ul>
         <h3>地图与宝箱</h3>
         <ul>
@@ -102,23 +110,30 @@
           <li><strong>核心与核心塔：</strong>第一枚在匠坊院锻造炉旁，第二枚在扩建后的核心塔顶层祭台，第三枚在撤离门前。新的核心塔由程序化几何在运行时生成：约 19 m 见方、15 m 高，拥有东 / 南两个入口、底层大厅、中层回廊、顶层露天核心室与两段石阶；核心必须登上顶层才能取得。三枚核心都能走近拾取。</li>
           <li><strong>门禁：</strong>钟楼院、匠坊院、淬火井院、堆场院、熔炉院侧翼和两间军械室等区域的非门通道已被运行时石墙封住；它们的门是真正的入口。原 S01–S05 五扇“捷径闸门”现在为常开通道，不再假装是能上锁的门。地图共新增 21 段封闭石墙（含军械室 8 段）。</li>
           <li><strong>宝箱：</strong>宝箱重做为圆拱盖、木纹木箱、金色包边/铆钉、盾形锁盘与青色宝石的地城风格；靠近后按 <kbd>E</kbd> 或对准后按 E/点击即可开启，箱盖打开时箱底会冒出金光与粒子，并在屏幕上方弹出获得的道具。</li>
-          <li><strong>战利品数据：</strong><code>game/data/items.json</code> 保存道具定义（含手电筒电量、堆叠上限与余烬核心任务物品），<code>game/data/loot_tables.json</code> 保存宝箱槽位/权重；当前每次开箱只抽 1 件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（<code>chanceUnit: weight</code>，<code>rollMode: weighted_pick</code>），槽位 4 预留。</li>
+          <li><strong>战利品数据：</strong><code>game/data/items.json</code> 保存道具定义（含手电筒电量、堆叠上限与余烬核心任务物品），<code>game/data/loot_tables.json</code> 保存宝箱槽位/权重；当前每次开箱只抽 1 件，白眼 / 复活甲 / 手电筒等权重（各 1/3，<code>chanceUnit: weight</code>，<code>rollMode: weighted_pick</code>），槽位 4 预留。</li>
+        </ul>
+        <h3>血月事件</h3>
+        <ul>
+          <li><strong>触发：</strong>剩余 2 分钟，或集齐三枚余烬核心后触发，每局只触发一次；<code>?qa&amp;bloodmoon=1</code> 可在 QA 页直接触发。</li>
+          <li><strong>天空演出：</strong>白月从当前方位沉落，血月从地平线升起至天穹最高处；血月与普通月亮位于同一夜空背景层（绘制在脸和云幕之前，会被夜空云层自然遮挡）并保持清晰，半径为普通月亮的约 2.7 倍；天空整体转红，暗红血状流带围绕血月并向上延伸。事件期间不再叠加独立的局部云幕：同一套夜空原有云层使用 <code>night_clouds.png</code> 云纹理与红色调色，在脸部周围由浓变淡；人脸按显现进度从透明到不透明渐显；面部使用参考视频 18–19 秒画面裁出的上半脸巨脸（仅额、眉眼、鼻梁、两颊与链条，不补画嘴和下颌），纹理为 900×370 的留边 RGBA，并在着色器里进一步强化径向边缘渐隐。人头前方再叠一层不透明度很低的红色前景薄幕，使其与血月顶光、流动云影和薄雾融合，因此不再以矩形贴图叠加。面部参考用户提供的视频截图，<code>game/assets/sky/blood_face.webp</code> 与 <code>blood_moon.png</code> 已接入天空着色器。</li>
+          <li><strong>怪物强化：</strong>事件开始时，示警机器人视野 14 → 28 m，希盲听觉 80 → 140 m，希夷核心/攻击感知 17.33 → 26 m；三类怪物速度 ×1.08（如机器人追击 3.55 → 3.834 m/s、希盲 8 → 8.64 m/s、希夷 1.7 → 1.836 m/s）。</li>
+          <li><strong>BGM 替换：</strong>事件开始时追猎与氛围音乐静音，播放参考视频音轨剪出的 26.2 秒循环 <code>game/assets/audio/blood_moon_bgm.mp3</code>；HUD 顶部显示“血月当空”，第三人称会提示按 <kbd>Z</kbd> 切第一人称抬头，第一人称则提示抬头看天。</li>
         </ul>
         <h3>怪物、手电筒与余烬核心</h3>
         <ul>
-          <li><strong>怪物系统：</strong>对局中一共有 5 只怪物，开局时在整张地图的可通行格随机刷新（不会靠近玩家出生/复活点）；3 台示警机器人继续使用 RobotExpressive 示例模型，另有 1 只希盲与 1 只希夷。示警机器人有 14 m / 70° 朝向扇形视野（被墙体、关闭的门与高大障碍遮挡，地面扇形高亮显示），离开视野后仍保留 2 秒视野记忆，隐匿或被水泡困住时立即脱离；贴近后蓄力捕获。希盲的眼睛被绷带完全蒙住、没有视觉，只有约 80 m 的圆形听觉：奔跑、开箱、攻击、拾取 / 使用 / 丢弃道具、开关门与手电筒等都会发声，听见后以约 8 m/s 沿 A* 路径绕过墙体与关闭的门追击；玩家最后一声后静默 0.5 秒才脱离。希夷是近地悬浮的古老灵魂，无视墙体与门；常态速度等于玩家步行，索敌时更慢；通常被动，只有被攻击（约 8 秒激怒）或携带余烬核心进入 26 m 圆形感知范围时才索敌；接触不会造成伤害，而是让视野收缩、移速减半并显示致盲遮罩；丢下全部核心解除核心索敌；手电筒照满 2 秒可驱散，5 秒后在随机位置重生。</li>
+          <li><strong>怪物系统：</strong>对局中一共有 5 只怪物，开局时在整张地图的可通行格随机刷新（不会靠近玩家出生/复活点）；3 台示警机器人继续使用 RobotExpressive 示例模型，另有 1 只希盲与 1 只希夷。示警机器人有 14 m / 70° 朝向扇形视野（被墙体、关闭的门与高大障碍遮挡，地面扇形高亮显示），离开视野后仍保留 2 秒视野记忆，隐匿或被水泡困住时立即脱离；贴近后蓄力捕获。希盲的眼睛被绷带完全蒙住、没有视觉，只有约 80 m 的圆形听觉：奔跑、开箱、攻击、拾取 / 使用 / 丢弃道具、开关门与手电筒等都会发声，听见后以约 8 m/s 沿 A* 路径绕过墙体与关闭的门追击；玩家最后一声后静默 0.5 秒才脱离。希夷是近地悬浮的古老灵魂，无视墙体与门；常态速度等于玩家步行，索敌时更慢；通常被动，只有被攻击（约 8 秒激怒）或携带余烬核心进入约 17 m 圆形感知范围时才索敌（血月事件时扩大到 26 m）；接触不会造成伤害，而是让视野收缩、移速减半并显示致盲遮罩；丢下全部核心解除核心索敌；手电筒照满 2 秒可驱散，5 秒后在随机位置重生。</li>
           <li><strong>怪物档案：</strong>开始界面“04 怪物档案”读取 <code>game/data/monsters.json</code>，可切换示警机器人 / 希盲 / 希夷三种类型，查看自制 3D 形象与各自动作，并分别展示扇形视野、圆形听觉或核心 / 攻击感知示意、能力特点、重量等级与应对建议。</li>
           <li><strong>角色专属技能（冷却统一 10 秒）：</strong><kbd>F</kbd> 使用。达妮娅「水泡禁锢」向前发射特殊水泡（保留 Ch11 的浅弧贝塞尔轨迹），命中怪物会把它包裹浮空；重量等级越高禁锢时间越短（1 / 2 / 3 级约为 2.0 / 1.7 / 1.4 秒）。菲八「回旋礼帽」保持头顶礼帽可见，右手摘下同款礼帽模型并向前回旋掷出；命中敌人会将其击退到礼帽飞行最远处。牛马「蛮牛冲撞」低下头以奔跑的两倍速度向前冲刺，可把命中的敌人顶飞。专属技能共用 10 秒冷却；示例机器人与糯糯暂无专属技能。</li>
           <li><strong>复活甲：</strong>被动道具，自动抵挡一次死亡并进入 5 秒隐匿，怪物无法主动锁定；触发时消耗 1 件。数据与调用接口中预留了“多人模式中场上存在其他玩家时，对准倒地队友尸体使用，仅复活、不附带隐匿”的分支；当前版本是单机，没有其他玩家，因此该分支不会被触发。</li>
-          <li><strong>音频：</strong>锁定、追击、水泡、复活甲、脚步、开箱、拾取、使用、丢弃、开关门与手电筒共 13 个 WAV 音效，加上 1 条 60 秒循环的全局氛围音乐《灰幕回廊 · 余烬长夜》（<code>ambient_grey_veil.wav</code>），均由项目内 Python/NumPy 程序化生成（<code>game/assets/audio/</code>）；音效由 Web Audio API / HTMLAudioElement 播放，氛围音乐经全局 <code>game/ambient.js</code> 管理，采用 Web Audio 循环、跨页续播与追猎音乐自动压低；暂停和背包界面会暂停主音效。</li>
-          <li><strong>数据与 QA：</strong>怪物类型、感知参数、重量、动画与随机刷新规则在 <code>game/data/monsters.json</code>；场景导航图在 <code>game/play/monsters.js</code> 中根据碰撞与门状态生成。专项 QA：<code>monster_qa.mjs</code>（综合回归）、<code>v19_monster_ai_qa.mjs</code>、<code>v19_monster_archive_qa.mjs</code>、<code>v19_item_ui_qa.mjs</code>、<code>ambient_music_qa.mjs</code>（全站音乐：首次手势启动 / 续播 / 静音 / 追猎压低）、<code>tutorial_qa.mjs</code>（教程关：主菜单入口、菜单切换、按键练习、三种敌人的 3D 攻击演示与进度保存）、<code>character_skills_qa.mjs</code>（角色技能：统一 10 秒冷却、礼帽摘取/回旋/击退、牛马低头冲撞/顶飞）；为保证既有回归测试稳定，<code>?qa</code> 模式下怪物默认停用，怪物 QA 使用 <code>?qa&amp;monsters=1</code>；视野显示可用 <code>?novision</code> 或调试接口隐藏。</li>
+          <li><strong>音频：</strong>锁定、追击、水泡、复活甲、脚步、开箱、拾取、使用、丢弃、开关门与手电筒共 13 个 WAV 音效，加上 1 条 60 秒循环的全局氛围音乐《灰幕回廊 · 余烬长夜》（<code>ambient_grey_veil.wav</code>），均由项目内 Python/NumPy 程序化生成（<code>game/assets/audio/</code>）；音效由 Web Audio API / HTMLAudioElement 播放，氛围音乐经全局 <code>game/ambient.js</code> 管理，采用 Web Audio 循环、跨页续播与追猎音乐自动压低；暂停和背包界面会暂停主音效。另有一条从用户提供的抖音参考视频音轨剪出的 26.2 秒循环事件 BGM（<code>blood_moon_bgm.mp3</code>），用于血月事件期间替换原 BGM。</li>
+          <li><strong>数据与 QA：</strong>怪物类型、感知参数、重量、动画与随机刷新规则在 <code>game/data/monsters.json</code>；场景导航图在 <code>game/play/monsters.js</code> 中根据碰撞与门状态生成。专项 QA：<code>monster_qa.mjs</code>（综合回归）、<code>v19_monster_ai_qa.mjs</code>、<code>v19_monster_archive_qa.mjs</code>、<code>v19_item_ui_qa.mjs</code>、<code>ambient_music_qa.mjs</code>（全站音乐：首次手势启动 / 续播 / 静音 / 追猎压低）、<code>tutorial_qa.mjs</code>（教程关：主菜单入口、菜单切换、按键练习、三种敌人的 3D 攻击演示与进度保存）、<code>character_skills_qa.mjs</code>（角色技能：统一 10 秒冷却、礼帽摘取/回旋/击退、牛马低头冲撞/顶飞）、<code>bloodmoon_qa.mjs</code>（血月触发、怪物强化、BGM、核心堆叠/单个丢弃与天空阶段）、<code>difficulty_qa.mjs</code>（开始界面难度弹窗、普通 / 困难 10:00 / 05:00、困难模式 5 分钟超时与血月阈值）；为保证既有回归测试稳定，<code>?qa</code> 模式下怪物默认停用，怪物 QA 使用 <code>?qa&amp;monsters=1</code>；视野显示可用 <code>?novision</code> 或调试接口隐藏。</li>
         </ul>
         <h3>图形学实现</h3>
         <ul>
           <li><strong>Ch10</strong> GPU 灰烬粒子：值噪声 + 3 层 FBM；<strong>Ch11</strong> Cubic Bézier 水泡攻击轨迹；<strong>Ch8</strong> 距离/阴影、夜间 FogExp2 与随云层遮挡变化的月光；<strong>Ch12</strong> MSAA；<strong>3.9</strong> NDC 射线拾取。</li>
           <li>挂壁火炬由固定墙面锚点和 12 盏就近点光池提供局部暖光；角色不再有随身点光或自发光，只受月光、环境光与附近火把照明，离开光源的位置逐渐融入夜色；宝箱模型为浏览器内程序化合并网格（圆拱盖/木纹/金属件），鼠标锁定与 Alt 光标由浏览器 Pointer Lock API 实现。</li>
           <li>角色动作在 Blender 中重烘焙：达妮娅的 StaffAttack 保留<strong>蓄势—挥杖—收势</strong>；菲八新增 <code>AN_Base_HatThrow</code>（右手举到头顶外侧帽檐→前掷→收势）；牛马新增 <code>AN_Base_Charge</code>（在 Run 循环上叠加低头前倾）；新角色的 Idle / Walk / Run 仍从通用 Ashen Base 烘焙。菲八的投掷礼帽是独立 <code>blonde_hat.glb</code> 模型，头顶礼帽保持显示；示例机器人与糯糯暂无专属技能动作。</li>
-          <li><strong>夜空：</strong>程序化天空球包含星点、夜空渐变、4 层射线平面夜云与连续薄雾和带环形山的月亮；去掉旧版月亮周围的人为留空与天顶淡出，云层更浓密、近月侧带银蓝边缘光；云层与月亮在 10 分钟一轮内连续变化，月光由方向光提供并随云影遮挡随机变暗，雾密度随剩余时间增大以收拢视野。灰烬粒子固定在世界空间，火把新增沿光锥方向运动并周期缩放的余烬粒子。</li>
+          <li><strong>夜空：</strong>程序化天空球包含星点、夜空渐变、4 层射线平面夜云与连续薄雾和带环形山的月亮；去掉旧版月亮周围的人为留空与天顶淡出，云层更浓密、近月侧带银蓝边缘光；云层与月亮在一轮内（普通 10 分钟 / 困难 5 分钟）连续变化，月光由方向光提供并随云影遮挡随机变暗，雾密度随剩余时间增大以收拢视野。灰烬粒子固定在世界空间，火把新增沿光锥方向运动并周期缩放的余烬粒子。</li>
         </ul>
         <h3>增量更新</h3>
         <ul>
@@ -146,6 +161,32 @@
         <a class="btn ghost" href="https://github.com/qiqi0287/ashen-labyrinth" target="_blank" rel="noreferrer">项目仓库</a>
         <button id="devnotes-done" class="btn primary" type="button">关闭</button>
       </div>
+    </div>
+  </div>
+
+
+  <div id="difficulty-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="difficulty-title">
+    <div class="modal-backdrop" data-close="difficulty-modal"></div>
+    <div class="modal-card difficulty-card">
+      <button class="modal-close" type="button" data-close="difficulty-modal" aria-label="关闭难度选择">×</button>
+      <p class="modal-kicker">SELECT DIFFICULTY</p>
+      <h2 id="difficulty-title">选择难度</h2>
+      <p class="modal-lead">两种模式的关卡、怪物、宝箱、道具与血月事件相同；困难模式只把倒计时缩短为 5 分钟。</p>
+      <div class="difficulty-options">
+        <button class="difficulty-option difficulty-normal" type="button" data-difficulty="normal">
+          <span class="difficulty-kicker">NORMAL</span>
+          <strong>普通模式</strong>
+          <span class="difficulty-time">10:00</span>
+          <small>完整的一夜：10 分钟探索与撤离。</small>
+        </button>
+        <button class="difficulty-option difficulty-hard" type="button" data-difficulty="hard">
+          <span class="difficulty-kicker">HARD</span>
+          <strong>困难模式</strong>
+          <span class="difficulty-time">05:00</span>
+          <small>同样的内容，只把倒计时压缩到 5 分钟。</small>
+        </button>
+      </div>
+      <p class="difficulty-note" id="difficulty-note">困难模式暂时不改动敌人、道具、血月事件或关卡内容。</p>
     </div>
   </div>
 

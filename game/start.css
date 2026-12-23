@@ -21,21 +21,22 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
 #start-screen{
   position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-start;
   padding:clamp(1.4rem,5vh,3.5rem) clamp(1.5rem,7vw,7.5rem);
-  background:
-    radial-gradient(ellipse at 22% 58%,rgba(75,40,21,.25),transparent 46%),
-    radial-gradient(ellipse at 86% 28%,rgba(26,38,54,.35),transparent 45%),
-    #000;
+  background:#030405;isolation:isolate;
 }
+.start-scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#030405}
+.start-scene picture{position:absolute;inset:0;display:block}
+.start-scene img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:68% 45%;
+  filter:brightness(1.0) saturate(1.06) contrast(1.04);transform:scale(1.035);transform-origin:68% 49%;
+  animation:scene-breathe 28s ease-in-out infinite alternate}
+.start-scene::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(2,3,5,.99) 0%,rgba(2,3,5,.96) 22%,rgba(2,3,5,.80) 36%,rgba(2,3,5,.40) 52%,rgba(2,3,5,.10) 70%,rgba(2,3,5,.38) 100%),
+    linear-gradient(180deg,rgba(2,3,5,.52) 0%,transparent 24%,transparent 68%,rgba(2,3,5,.72) 100%),
+    radial-gradient(ellipse at 68% 44%,transparent 18%,rgba(0,0,0,.24) 68%,rgba(0,0,0,.56) 100%);}
 #start-screen::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;z-index:1;
   background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 4px);
   mask-image:radial-gradient(ellipse at 65% 50%,rgba(0,0,0,.8),transparent 72%);
-}
-#start-screen::after{
-  content:"";position:absolute;right:clamp(1.8rem,8vw,8.5rem);top:50%;width:clamp(14rem,32vw,31rem);height:clamp(14rem,32vw,31rem);
-  transform:translateY(-50%);pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,transparent 0 42%,rgba(255,181,111,.07) 43%,transparent 44% 60%,rgba(233,193,205,.055) 61%,transparent 62% 100%);
-  filter:blur(.2px);
 }
 .start-panel{position:relative;z-index:2;max-width:min(32rem,86vw);animation:panel-in 700ms cubic-bezier(.2,.8,.2,1) both}
 .start-kicker{margin:0 0 1rem;color:var(--ember);font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;font-size:.68rem;letter-spacing:.34em;font-weight:600}
@@ -60,7 +61,7 @@ a.menu-item{text-decoration:none;cursor:pointer}
 .menu-item:hover .menu-arrow,.menu-item:focus-visible .menu-arrow{transform:translateX(.35rem);color:var(--ember)}
 .menu-item:disabled{opacity:.5;cursor:wait}
 .start-foot{margin:clamp(1.5rem,4vh,2.6rem) 0 0;color:var(--faint);font-size:.78rem;letter-spacing:.06em;line-height:1.8}
-.start-edge{position:absolute;right:clamp(1rem,4vw,4rem);top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--line) 28%,var(--line) 72%,transparent);pointer-events:none;opacity:.55}
+.start-edge{position:absolute;right:clamp(1rem,4vw,4rem);top:0;bottom:0;width:1px;z-index:3;background:linear-gradient(180deg,transparent,var(--line) 28%,var(--line) 72%,transparent);pointer-events:none;opacity:.55}
 
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem}
 .modal-backdrop{position:absolute;inset:0;background:rgba(2,3,5,.78);backdrop-filter:blur(12px)}
@@ -97,13 +98,31 @@ a.menu-item{text-decoration:none;cursor:pointer}
 .devnotes-content ul{margin:.2rem 0 .8rem;padding-left:1.15rem}
 .devnotes-content li{margin:.28rem 0}
 .devnotes-content strong{color:var(--ink);font-weight:600}
+.difficulty-card{width:min(42rem,94vw)}
+.difficulty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1.1rem}
+.difficulty-option{display:flex;flex-direction:column;align-items:flex-start;gap:.32rem;min-height:9.4rem;padding:1rem 1.05rem;border:1px solid var(--line-strong);background:linear-gradient(155deg,rgba(27,22,22,.96),rgba(8,10,14,.99));color:var(--ink);text-align:left;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.difficulty-option:hover,.difficulty-option:focus-visible{border-color:var(--ember);transform:translateY(-2px);outline:none}
+.difficulty-kicker{color:var(--faint);font-size:.6rem;letter-spacing:.24em;font-weight:600}
+.difficulty-option strong{font-family:"Noto Serif SC","Songti SC",serif;font-size:1.2rem;font-weight:500;letter-spacing:.12em}
+.difficulty-time{color:var(--ember);font-size:1rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.difficulty-option small{margin-top:.25rem;color:var(--dim);font-size:.72rem;line-height:1.65}
+.difficulty-hard{border-color:rgba(255,142,142,.38);background:linear-gradient(155deg,rgba(39,17,20,.97),rgba(10,7,10,.99))}
+.difficulty-hard:hover,.difficulty-hard:focus-visible{border-color:var(--danger)}
+.difficulty-hard .difficulty-time,.difficulty-hard .difficulty-kicker{color:var(--danger)}
+.difficulty-note{margin:1rem 0 0;color:var(--faint);font-size:.72rem;line-height:1.7}
 
 @keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes scene-breathe{from{transform:scale(1.035)}to{transform:scale(1.07)}}
 @keyframes modal-in{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 
 @media (max-width:760px){
   #start-screen{padding:1.4rem;align-items:center}
-  #start-screen::after{display:none}
+  .start-scene img{object-position:67% 41%}
+  .start-scene::after{
+    background:
+      linear-gradient(90deg,rgba(2,3,5,.93),rgba(2,3,5,.78) 55%,rgba(2,3,5,.92)),
+      linear-gradient(180deg,rgba(2,3,5,.86),rgba(2,3,5,.68) 35%,rgba(2,3,5,.9));}
+  #start-screen::before{opacity:.09}
   .start-panel{max-width:100%}
   .start-title{font-size:clamp(2.35rem,12vw,3.4rem)}
   .start-subtitle{margin-bottom:1.8rem}
@@ -115,8 +134,10 @@ a.menu-item{text-decoration:none;cursor:pointer}
   .setting-row select,.setting-row input[type=range]{width:100%;min-width:0}
   .modal-actions{justify-content:stretch}
   .modal-actions .btn{flex:1}
+  .difficulty-options{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   .start-panel,.modal-card{animation:none}
   .menu-item,.menu-item::before,.menu-arrow{transition:none}
+  .start-scene img{animation:none}
 }

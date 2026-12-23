@@ -29,6 +29,7 @@
   const devnotesButton = document.getElementById('devnotes-button');
   const settingsModal = document.getElementById('settings-modal');
   const devnotesModal = document.getElementById('devnotes-modal');
+  const difficultyModal = document.getElementById('difficulty-modal');
   const viewSelect = document.getElementById('setting-view');
   const sensitivityRange = document.getElementById('setting-sensitivity');
   const sensitivityValue = document.getElementById('sensitivity-value');
@@ -43,20 +44,25 @@
   let settings = readSettings();
   let openModalId = null;
 
-  // 开始游戏
-  if (startButton) {
-    let leaving = false;
-    startButton.addEventListener('click', () => {
-      if (leaving) return;
-      leaving = true;
+  // 开始游戏：先选择难度，再进入对局
+  let leaving = false;
+  function startGame(difficulty) {
+    if (leaving) return;
+    leaving = true;
+    const id = difficulty === 'hard' ? 'hard' : 'normal';
+    if (startButton) {
       startButton.disabled = true;
       startButton.setAttribute('aria-busy', 'true');
       const label = startButton.querySelector('.menu-label');
       if (label) label.textContent = '正在进入长廊…';
       else startButton.textContent = '正在进入长廊…';
-      window.location.href = './play/';
-    });
+    }
+    window.location.href = './play/?difficulty=' + id;
   }
+  if (startButton) startButton.addEventListener('click', () => openModal('difficulty-modal'));
+  document.querySelectorAll('#difficulty-modal [data-difficulty]').forEach((button) => {
+    button.addEventListener('click', () => startGame(button.dataset.difficulty));
+  });
   // 角色预览
   previewButton?.addEventListener('click', () => { window.location.href = './characters/'; });
   // 怪物档案
@@ -70,6 +76,7 @@
     openModalId = id;
     if (id === 'settings-modal') syncSettingsUi();
     if (id === 'devnotes-modal') devnotesDone?.focus({ preventScroll: true });
+    if (id === 'difficulty-modal') modal.querySelector('[data-difficulty]')?.focus({ preventScroll: true });
   }
   function closeModal(id) {
     const modal = document.getElementById(id);
@@ -78,9 +85,10 @@
     if (openModalId === id) openModalId = null;
     if (id === 'settings-modal') settingsButton?.focus({ preventScroll: true });
     if (id === 'devnotes-modal') devnotesButton?.focus({ preventScroll: true });
+    if (id === 'difficulty-modal') startButton?.focus({ preventScroll: true });
   }
   function closeAllModals() {
-    for (const modal of [settingsModal, devnotesModal]) if (modal && !modal.hidden) modal.hidden = true;
+    for (const modal of [settingsModal, devnotesModal, difficultyModal]) if (modal && !modal.hidden) modal.hidden = true;
     openModalId = null;
   }
   closeButtons.forEach((el) => el.addEventListener('click', () => closeModal(el.dataset.close)));
@@ -131,4 +139,5 @@
     if (settingsStatus) settingsStatus.textContent = '已恢复默认设置';
   });
   syncSettingsUi();
+  if (new URLSearchParams(location.search).has('choose')) openModal('difficulty-modal');
 })();

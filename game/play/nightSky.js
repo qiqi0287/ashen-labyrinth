@@ -7,6 +7,8 @@ import * as THREE from 'three';
 export const NIGHT_CYCLE_SECONDS = 600;
 const CLOUD_URL = new URL('../assets/sky/night_clouds.png', import.meta.url).href;
 const MOON_URL = new URL('../assets/sky/night_moon.png', import.meta.url).href;
+const BLOOD_FACE_URL = new URL('../assets/sky/blood_face.webp', import.meta.url).href;
+const BLOOD_MOON_URL = new URL('../assets/sky/blood_moon.png', import.meta.url).href;
 const TAU = Math.PI * 2;
 const CLOUD_MIN_ELEVATION = 0.04;
 const CLOUD_HORIZON = [0.012, 0.12];
@@ -59,7 +61,7 @@ function cloudLayerGlsl(layer) {
     '  float direct = dens * (0.02 + 0.11 * moonPhase) + rim * (0.12 + 0.64 * moonPhase) + dens * moonTight * 0.36;',
     '  vec3 layerCol = ambient * (0.80 + 0.26 * ctex.r) + vec3(0.58, 0.72, 0.95) * direct * ' + fmt(layer.gain, 3) + ';',
     '  cloudGlow += vec3(0.58, 0.72, 0.98) * (rim * (0.10 + 0.64 * moonPhase) + dens * moonTight * 0.16) * ' + fmt(layer.gain, 3) + ' * 0.34;',
-    '  float layerAlpha = clamp(dens * ' + fmt(layer.opacity, 3) + ', 0.0, 1.0);',
+    '  float layerAlpha = clamp(dens * ' + fmt(layer.opacity, 3) + ' * (1.0 - cloudHole * 0.94), 0.0, 1.0);',
     '  cloudRGB = layerCol * layerAlpha + cloudRGB * (1.0 - layerAlpha);',
     '  cloudA = layerAlpha + cloudA * (1.0 - layerAlpha);',
     '}',
@@ -74,6 +76,18 @@ const fragmentShader = [
   'uniform vec3 uMoonDir;',
   'uniform sampler2D uCloudTex;',
   'uniform sampler2D uMoonTex;',
+  'uniform sampler2D uBloodFaceTex;',
+  'uniform sampler2D uBloodMoonTex;',
+  'uniform vec3 uBloodFaceDir;',
+  'uniform vec2 uBloodFaceSize;',
+  'uniform float uBloodFaceReveal;',
+  'uniform float uBloodCloudReveal;',
+  'uniform vec3 uBloodMoonDir;',
+  'uniform float uBloodMoonRadius;',
+  'uniform float uBloodMoonOpacity;',
+  'uniform float uBlood;',
+  'uniform float uBloodFlow;',
+  'uniform float uWhiteMoonOpacity;',
   'varying vec3 vDir;',
   'const float PI = 3.14159265359;',
   'const float TAU = 6.28318530718;',
@@ -89,10 +103,12 @@ const fragmentShader = [
   '  float az = atan(d.z, d.x);',
   '  vec3 zenith = mix(vec3(0.015, 0.023, 0.052), vec3(0.028, 0.037, 0.076), hour * 0.75);',
   '  vec3 horizon = mix(vec3(0.050, 0.068, 0.100), vec3(0.078, 0.095, 0.135), hour * 0.55);',
+  '  zenith = mix(zenith, vec3(0.070, 0.003, 0.007), uBlood);',
+  '  horizon = mix(horizon, vec3(0.330, 0.022, 0.015), uBlood);',
   '  vec3 col = mix(horizon, zenith, smoothstep(0.0, 0.72, elev));',
-  '  col += vec3(0.022, 0.032, 0.054) * pow(1.0 - elev, 5.0);',
+  '  col += mix(vec3(0.022, 0.032, 0.054), vec3(0.13, 0.012, 0.010), uBlood) * pow(1.0 - elev, 5.0);',
   '  vec2 st = vec2(az / TAU + 0.5, asin(clamp(d.y, -1.0, 1.0)) / (PI * 0.5));',
-  '  float starFade = smoothstep(0.02, 0.26, d.y);',
+  '  float starFade = smoothstep(0.02, 0.26, d.y) * (1.0 - 0.92 * uBlood);',
   '  float stars = 0.0;',
   '  for (int i = 0; i < 3; i++) {',
   '    float fi = float(i);',
@@ -122,9 +138,63 @@ const fragmentShader = [
   '  if (moonMask > 0.001) {',
   '    vec2 muv = clamp(mp * 0.5 + 0.5, 0.0, 1.0);',
   '    vec4 mt = texture2D(uMoonTex, muv);',
-  '    col = mix(col, mt.rgb, moonMask * mt.a * 0.97);',
+  '    vec3 whiteMoonCol = mix(mt.rgb, mt.rgb * vec3(1.0, 0.78, 0.74), uBlood * 0.4);',
+  '    col = mix(col, whiteMoonCol, moonMask * mt.a * 0.97 * uWhiteMoonOpacity);',
   '  }',
-  '  col += vec3(0.20, 0.27, 0.43) * pow(max(0.0, 1.0 - ang / (moonRadius * 4.5)), 2.5) * 0.82;',
+  '  col += mix(vec3(0.20, 0.27, 0.43), vec3(0.45, 0.12, 0.08), uBlood) * pow(max(0.0, 1.0 - ang / (moonRadius * 4.5)), 2.5) * 0.82 * uWhiteMoonOpacity;',
+  '  if (uBloodMoonOpacity > 0.001) {',
+  '    vec3 bd = normalize(uBloodMoonDir);',
+  '    vec3 bright = normalize(cross(vec3(0.0, 1.0, 0.0), bd) + vec3(0.0001, 0.0, 0.0));',
+  '    vec3 bup = normalize(cross(bd, bright));',
+  '    float bAng = acos(clamp(dot(d, bd), -1.0, 1.0));',
+  '    float bRadius = max(0.01, uBloodMoonRadius);',
+  '    vec2 bmp = vec2(dot(d, bright), dot(d, bup)) / bRadius;',
+  '    float bDist = length(bmp);',
+  '    float bMask = 1.0 - smoothstep(0.95, 1.0, bDist);',
+  '    if (bMask > 0.001) {',
+  '      vec2 buv = clamp(bmp * 0.5 + 0.5, 0.0, 1.0);',
+  '      vec4 bt = texture2D(uBloodMoonTex, buv);',
+  '      col = mix(col, bt.rgb, clamp(bMask * bt.a * uBloodMoonOpacity * 0.98, 0.0, 1.0));',
+  '    }',
+  '    col += vec3(0.95, 0.10, 0.05) * pow(max(0.0, 1.0 - bAng / (bRadius * 3.4)), 2.7) * (0.55 * uBloodMoonOpacity);',
+  '    col += vec3(0.42, 0.035, 0.02) * pow(max(0.0, 1.0 - bAng / (bRadius * 7.0)), 3.0) * (0.24 * uBloodMoonOpacity) * uBlood;',
+  '  }',
+  // The blood-moon face sits behind the normal sky clouds. It no longer gets a separate local
+  // cloud shroud: the same global cloud layers cover and gradually thin around it, while the
+  // face fades in by its own reveal opacity and feathered alpha.
+  '  vec3 faceDir = normalize(uBloodFaceDir);',
+  '  vec3 faceRight = normalize(cross(vec3(0.0, 1.0, 0.0), faceDir) + vec3(0.0001, 0.0, 0.0));',
+  '  vec3 faceUp = normalize(cross(faceDir, faceRight));',
+  '  vec2 faceQ = vec2(dot(d, faceRight), dot(d, faceUp)) / max(uBloodFaceSize, vec2(0.001, 0.001));',
+  '  vec2 faceAng = faceQ * uBloodFaceSize;',
+  '  float faceFront = step(0.0, dot(d, faceDir));',
+  '  float faceDist = pow(pow(abs(faceQ.x), 2.6) + pow(abs(faceQ.y), 2.6), 1.0 / 2.6);',
+  '  float tearN = 0.0;',
+  '  if (uBlood > 0.001) {',
+  '    tearN = texture2D(uCloudTex, faceAng * 2.25 + vec2(0.23, 0.57) + uTime * vec2(0.0019, -0.0010)).a * 0.66 + texture2D(uCloudTex, faceAng * 3.7 + vec2(0.67, 0.31) + uTime * vec2(-0.0015, 0.0016)).a * 0.34;',
+  '  }',
+  '  float openT = smoothstep(0.02, 1.0, uBloodCloudReveal);',
+  '  float openGate = smoothstep(0.015, 0.10, uBloodCloudReveal);',
+  '  float revealEdge = mix(-0.30, 1.72, openT) + (tearN - 0.5) * 0.48;',
+  '  float cloudHole = (1.0 - smoothstep(revealEdge - 0.14, revealEdge + 0.20, faceDist)) * openGate * faceFront;',
+  '  float faceVisible = 0.0;',
+  '  if (uBloodFaceReveal > 0.001) {',
+  '    vec2 fuv = faceQ * 0.5 + 0.5;',
+  '    float inside = step(0.0, fuv.x) * step(fuv.x, 1.0) * step(0.0, fuv.y) * step(fuv.y, 1.0);',
+  '    vec4 ft = texture2D(uBloodFaceTex, clamp(fuv, 0.0, 1.0));',
+  '    float faceSoft = 1.0 - smoothstep(0.82, 1.22, faceDist + (tearN - 0.5) * 0.36);',
+  '    float faceOpa = smoothstep(0.0, 0.92, uBloodFaceReveal);',
+  '    faceVisible = ft.a * inside * faceFront * faceSoft * faceOpa;',
+  '    float fluma = dot(ft.rgb, vec3(0.299, 0.587, 0.114));',
+  '    vec3 fcol = ft.rgb * vec3(1.22, 0.80, 0.70);',
+  '    fcol = mix(fcol, vec3(0.78, 0.20, 0.145) * fluma, 0.24);',
+  '    fcol *= 0.86 + 0.22 * tearN;',
+  '    fcol += vec3(0.50, 0.06, 0.03) * pow(clamp(1.0 - faceDist, 0.0, 1.0), 2.5) * 0.26;',
+  '    fcol = mix(fcol, vec3(0.20, 0.024, 0.017), 0.08);',
+  '    fcol += vec3(0.42, 0.06, 0.03) * pow(clamp(faceQ.y, 0.0, 1.0), 2.2) * 0.14;',
+  '    col = mix(col, fcol, clamp(faceVisible * 0.985, 0.0, 1.0));',
+  '    col += vec3(0.55, 0.035, 0.025) * pow(clamp(1.0 - faceDist, 0.0, 1.0), 3.0) * 0.10 * faceOpa * faceFront;',
+  '  }',
   // Layered clouds: planar ray intersections at several virtual heights.
   '  float horizonFade = smoothstep(' + fmt(CLOUD_HORIZON[0], 3) + ', ' + fmt(CLOUD_HORIZON[1], 3) + ', d.y);',
   '  vec2 cloudP = d.xz / max(d.y, ' + fmt(CLOUD_MIN_ELEVATION, 3) + ');',
@@ -138,13 +208,50 @@ const fragmentShader = [
   '  {',
   '    vec2 huv = cloudP * ' + fmt(CLOUD_HAZE.scale) + ' + vec2(' + fmt(CLOUD_HAZE.offset[0]) + ', ' + fmt(CLOUD_HAZE.offset[1]) + ') + uTime * vec2(' + fmt(CLOUD_HAZE.drift[0], 5) + ', ' + fmt(CLOUD_HAZE.drift[1], 5) + ');',
   '    vec4 htex = texture2D(uCloudTex, huv);',
-  '    float haze = (' + fmt(CLOUD_HAZE.base, 3) + ' + ' + fmt(CLOUD_HAZE.extra, 3) + ' * smoothstep(' + fmt(CLOUD_HAZE.low, 3) + ', ' + fmt(CLOUD_HAZE.high, 3) + ', htex.a)) * horizonFade;',
+  '    float haze = (' + fmt(CLOUD_HAZE.base, 3) + ' + ' + fmt(CLOUD_HAZE.extra, 3) + ' * smoothstep(' + fmt(CLOUD_HAZE.low, 3) + ', ' + fmt(CLOUD_HAZE.high, 3) + ', htex.a)) * horizonFade * (1.0 - cloudHole * 0.62);',
   '    vec3 hazeCol = mix(vec3(0.018, 0.026, 0.047), vec3(0.070, 0.095, 0.155), 0.48 + 0.36 * htex.r);',
   '    hazeCol += vec3(0.42, 0.55, 0.82) * (0.10 * moonPhase + 0.55 * moonTight) * horizonFade;',
+  '    hazeCol = mix(hazeCol, hazeCol * vec3(1.35, 0.42, 0.32) + vec3(0.035, 0.004, 0.005) * horizonFade, uBlood);',
   '    col = mix(col, hazeCol, clamp(haze, 0.0, 0.35));',
   '  }',
   cloudLayersGLSL,
+  '  cloudRGB = mix(cloudRGB, cloudRGB * vec3(1.55, 0.36, 0.27) + vec3(0.022, 0.003, 0.003) * cloudA, uBlood);',
+  '  cloudGlow = mix(cloudGlow, cloudGlow * vec3(1.75, 0.40, 0.30) + vec3(0.025, 0.002, 0.002) * cloudA, uBlood);',
   '  col = col * (1.0 - clamp(cloudA, 0.0, 1.0)) + cloudRGB + cloudGlow;',
+  '  if (uBloodFlow > 0.001 && uBloodMoonOpacity > 0.001) {',
+  '    vec3 fbd = normalize(uBloodMoonDir);',
+  '    float bjAz = atan(fbd.z, fbd.x);',
+  '    float bjEl = asin(clamp(fbd.y, -1.0, 1.0));',
+  '    float dAz = atan(sin(az - bjAz), cos(az - bjAz));',
+  '    float elSigned = asin(clamp(d.y, -1.0, 1.0));',
+  '    float dAzN = dAz / 0.20;',
+  '    float band = exp(-dAzN * dAzN);',
+  '    float vertical = smoothstep(bjEl - 0.55, bjEl - 0.05, elSigned);',
+  '    float topFade = 1.0 - smoothstep(1.46, 1.56, elSigned);',
+  '    vec2 suv1 = vec2(dAz * 4.6 + 0.5, elSigned * 1.0 - uTime * 0.025);',
+  '    vec2 suv2 = vec2(dAz * 5.6 + 0.15, elSigned * 1.35 + uTime * 0.011);',
+  '    float f1 = texture2D(uCloudTex, suv1).a;',
+  '    float f2 = texture2D(uCloudTex, suv2).a;',
+  '    float stream = smoothstep(0.48, 0.90, f1) * 0.70 + smoothstep(0.62, 0.96, f2) * 0.30;',
+  '    float moonAng = acos(clamp(dot(d, fbd), -1.0, 1.0));',
+  '    float moonClear = smoothstep(uBloodMoonRadius * 1.02, uBloodMoonRadius * 1.38, moonAng);',
+  '    float faceClear = 1.0 - smoothstep(0.04, 0.48, faceVisible);',
+  '    float flow = clamp(stream * band * vertical * topFade * moonClear * faceClear, 0.0, 1.0);',
+  '    float flowStrength = clamp(flow * uBloodFlow * 0.78, 0.0, 1.0);',
+  '    col = mix(col, col * vec3(0.50, 0.13, 0.10) + vec3(0.030, 0.002, 0.0015), flowStrength);',
+  '    col += vec3(0.42, 0.030, 0.018) * pow(flow, 2.0) * uBloodFlow * 0.30;',
+  '  }',
+  // Low-opacity red film in front of the revealed face and its cloud opening: it ties the
+  // softened face edge back into the blood-red sky without hiding the features.
+  '  if (uBlood > 0.001 && faceFront > 0.5) {',
+  '    float veilGate = smoothstep(0.02, 0.20, uBloodFaceReveal);',
+  '    float veilEnv = 1.0 - smoothstep(1.02, 1.86, faceDist + (tearN - 0.5) * 0.42);',
+  '    float veilTex = texture2D(uCloudTex, faceAng * 2.7 + vec2(0.41, 0.23) + uTime * vec2(0.0017, -0.0009)).a;',
+  '    float veilEdge = smoothstep(0.42, 1.12, faceDist);',
+  '    float veilAlpha = veilGate * veilEnv * (0.045 + 0.040 * veilTex + 0.055 * veilEdge);',
+  '    vec3 veilCol = mix(vec3(0.22, 0.018, 0.012), vec3(0.62, 0.055, 0.032), 0.30 + 0.45 * veilTex);',
+  '    col = mix(col, veilCol, clamp(veilAlpha, 0.0, 0.17));',
+  '  }',
   '  float below = 1.0 - smoothstep(-0.25, 0.0, d.y);',
   '  col = mix(col, horizon * 0.45, below);',
   '  col += (hash21(gl_FragCoord.xy) - 0.5) / 255.0;',
@@ -230,6 +337,8 @@ export async function setupNightSky({ scene, renderer }) {
   const loader = new THREE.TextureLoader();
   let cloudTex = null;
   let moonTex = null;
+  let faceTex = null;
+  let bloodMoonTex = null;
   try {
     [cloudTex, moonTex] = await Promise.all([loader.loadAsync(CLOUD_URL), loader.loadAsync(MOON_URL)]);
     cloudTex.wrapS = THREE.RepeatWrapping;
@@ -253,12 +362,41 @@ export async function setupNightSky({ scene, renderer }) {
   } catch (error) {
     console.warn('[ashen] night sky textures failed to load', error && error.message);
   }
+  try {
+    faceTex = await loader.loadAsync(BLOOD_FACE_URL);
+    faceTex.colorSpace = THREE.NoColorSpace;
+    faceTex.wrapS = THREE.ClampToEdgeWrapping;
+    faceTex.wrapT = THREE.ClampToEdgeWrapping;
+    faceTex.minFilter = THREE.LinearFilter;
+    faceTex.magFilter = THREE.LinearFilter;
+    faceTex.generateMipmaps = false;
+  } catch (error) {
+    console.warn('[ashen] blood moon face texture failed to load', error && error.message);
+  }
+  try {
+    bloodMoonTex = await loader.loadAsync(BLOOD_MOON_URL);
+    bloodMoonTex.colorSpace = THREE.NoColorSpace;
+    bloodMoonTex.wrapS = THREE.ClampToEdgeWrapping;
+    bloodMoonTex.wrapT = THREE.ClampToEdgeWrapping;
+    bloodMoonTex.minFilter = THREE.LinearMipmapLinearFilter;
+    bloodMoonTex.magFilter = THREE.LinearFilter;
+    bloodMoonTex.generateMipmaps = true;
+  } catch (error) {
+    console.warn('[ashen] blood moon texture failed to load', error && error.message);
+  }
   const cloudData = readAlphaTexture(cloudTex);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 }, uPhase: { value: 0 },
       uMoonDir: { value: computeMoonDirection(0) },
       uCloudTex: { value: cloudTex }, uMoonTex: { value: moonTex },
+      uBloodFaceTex: { value: faceTex || moonTex }, uBloodMoonTex: { value: bloodMoonTex || moonTex },
+      uBloodFaceDir: { value: new THREE.Vector3(0, 0.65, 1).normalize() },
+      uBloodFaceSize: { value: new THREE.Vector2(0.58, 0.238) },
+      uBloodFaceReveal: { value: 0 }, uBloodCloudReveal: { value: 0 },
+      uBloodMoonDir: { value: new THREE.Vector3(0, 0.65, 1).normalize() },
+      uBloodMoonRadius: { value: 0.1296 }, uBloodMoonOpacity: { value: 0 },
+      uBlood: { value: 0 }, uBloodFlow: { value: 0 }, uWhiteMoonOpacity: { value: 1 },
     },
     vertexShader, fragmentShader,
     side: THREE.BackSide, depthTest: false, depthWrite: false, transparent: false, toneMapped: false,
@@ -269,15 +407,27 @@ export async function setupNightSky({ scene, renderer }) {
   mesh.frustumCulled = false;
   mesh.renderOrder = -1000;
   scene.add(mesh);
-  return { mesh, material, cloudTex, moonTex, cloudData, moonTransmission: 1, cloudLayers: CLOUD_LAYERS.length };
+  return { mesh, material, cloudTex, moonTex, faceTex, bloodMoonTex, cloudData, moonTransmission: 1, cloudLayers: CLOUD_LAYERS.length };
 }
 
-export function updateNightSky(sky, { time, phase, camera, moonDir }) {
+export function updateNightSky(sky, { time, phase, camera, moonDir, bloodMoon }) {
   if (!sky) return;
   if (camera) sky.mesh.position.copy(camera.position);
   const u = sky.material.uniforms;
+  const event = bloodMoon && bloodMoon.active ? bloodMoon : null;
+  const whiteDir = event && event.whiteMoonDir ? event.whiteMoonDir : moonDir;
   u.uTime.value = time;
   u.uPhase.value = phase;
-  u.uMoonDir.value.copy(moonDir);
-  sky.moonTransmission = computeMoonTransmission(sky.cloudData, moonDir, time);
+  u.uMoonDir.value.copy(whiteDir);
+  u.uWhiteMoonOpacity.value = event && Number.isFinite(event.whiteMoonOpacity) ? event.whiteMoonOpacity : 1;
+  u.uBlood.value = event && Number.isFinite(event.blood) ? Math.max(0, Math.min(1, event.blood)) : 0;
+  u.uBloodFlow.value = event && Number.isFinite(event.bloodFlow) ? Math.max(0, Math.min(1, event.bloodFlow)) : 0;
+  if (event && event.bloodMoonDir) u.uBloodMoonDir.value.copy(event.bloodMoonDir);
+  u.uBloodMoonRadius.value = event && Number.isFinite(event.bloodMoonRadius) ? event.bloodMoonRadius : 0.1296;
+  u.uBloodMoonOpacity.value = event && Number.isFinite(event.bloodMoonOpacity) ? Math.max(0, Math.min(1, event.bloodMoonOpacity)) : 0;
+  if (event && event.faceDir) u.uBloodFaceDir.value.copy(event.faceDir);
+  if (event && Array.isArray(event.faceSize)) u.uBloodFaceSize.value.set(Math.max(0.001, event.faceSize[0]), Math.max(0.001, event.faceSize[1]));
+  u.uBloodFaceReveal.value = event && Number.isFinite(event.faceReveal) ? Math.max(0, Math.min(1, event.faceReveal)) : 0;
+  u.uBloodCloudReveal.value = event && Number.isFinite(event.cloudReveal) ? Math.max(0, Math.min(1, event.cloudReveal)) : 0;
+  sky.moonTransmission = computeMoonTransmission(sky.cloudData, whiteDir, time);
 }

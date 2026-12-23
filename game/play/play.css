@@ -21,18 +21,36 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
 .eyebrow{margin:0 0 .35rem;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);font-weight:700}
 .overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:1.2rem}
 .loader-overlay{background:radial-gradient(circle at 50% 35%,#1b1716 0,#090b0f 52%,#050608 100%)}
-.loader-card{width:min(31rem,92vw);text-align:center;padding:2.6rem 2.1rem;border:1px solid var(--line);
-  background:linear-gradient(160deg,rgba(22,18,18,.92),rgba(7,9,13,.96));box-shadow:0 30px 90px rgba(0,0,0,.55);
+.loader-card{width:min(50rem,94vw);text-align:center;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(22,18,18,.96),rgba(7,9,13,.98));box-shadow:0 30px 90px rgba(0,0,0,.55);
   position:relative;overflow:hidden}
-.loader-card::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 0,rgba(255,140,70,.14),transparent 52%)}
-.loader-card h1{margin:.1rem 0 .45rem;font-size:clamp(2.25rem,7vw,3.5rem);letter-spacing:.18em;font-weight:800}
-.loader-sub{margin:0 0 1.55rem;color:var(--muted);font-size:.9rem;letter-spacing:.08em}
-.loader-track{height:.34rem;border:1px solid var(--line);background:rgba(255,255,255,.04);overflow:hidden}
+.loader-gallery{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#07090c}
+.loader-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .7s ease}
+.loader-slide.is-active{opacity:1}
+.loader-slide img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 44%}
+.loader-gallery::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,9,13,.05) 0%,transparent 48%,rgba(7,9,13,.55) 100%)}
+.loader-body{padding:1.2rem clamp(1.2rem,4vw,2.4rem) 1.45rem}
+.loader-card h1{margin:.05rem 0 .35rem;font-size:clamp(2rem,5vw,3rem);letter-spacing:.18em;font-weight:800}
+.loader-sub{margin:0 0 1.15rem;color:var(--muted);font-size:.9rem;letter-spacing:.08em}
+.loader-progress-row{display:flex;align-items:center;gap:.8rem}
+.loader-track{flex:1;height:.34rem;border:1px solid var(--line);background:rgba(255,255,255,.04);overflow:hidden}
 .loader-track span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--rose),var(--ember),var(--ember-hot));
   transition:width .32s ease}
-.loader-detail{margin:.95rem 0 0;color:var(--muted);font-size:.8rem}
-.loader-error{margin:.8rem 0 0;color:var(--danger);font-size:.82rem;white-space:pre-wrap}
+.loader-percent{flex:none;min-width:2.8em;text-align:right;color:var(--muted);font-size:.72rem;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.loader-tip{display:flex;align-items:flex-start;gap:.55rem;margin:.9rem 0 0;padding-top:.85rem;border-top:1px solid var(--line);
+  text-align:left;font-size:.82rem;line-height:1.68;min-height:3.2em}
+.loader-tip-label{flex:none;color:var(--ember);font-size:.65rem;font-weight:700;letter-spacing:.16em;padding-top:.22em}
+.loader-tip-text{color:var(--muted);min-width:0}
+.loader-error{margin:.8rem 0 0;color:var(--danger);font-size:.82rem;white-space:pre-wrap;text-align:left}
+@media (max-width:560px){
+  .loader-card{width:94vw}
+  .loader-body{padding:1rem 1.15rem 1.2rem}
+  .loader-card h1{font-size:clamp(1.85rem,8vw,2.4rem)}
+  .loader-sub{margin-bottom:.9rem;font-size:.82rem}
+  .loader-tip{font-size:.78rem;min-height:3.5em}
+}
+@media (prefers-reduced-motion:reduce){.loader-slide{transition:none}}
 .noscript{position:fixed;inset:0;z-index:99;display:grid;place-items:center;margin:0;background:#080b10;color:var(--paper)}
 
 .hud{position:fixed;inset:0;z-index:10;pointer-events:none}
@@ -50,6 +68,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45
 .stats-card{justify-self:end;min-width:10.2rem;display:grid;gap:.36rem}
 .stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.78rem;color:var(--muted)}
 .stat-row strong{color:var(--paper);font-size:.86rem;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.difficulty-badge{display:inline-block;margin-left:.35rem;padding:.06rem .38rem;border:1px solid rgba(255,181,111,.35);border-radius:999px;color:var(--ember);font-style:normal;font-size:.62rem;letter-spacing:.08em;vertical-align:.08em}
+.difficulty-hard .difficulty-badge{color:var(--danger);border-color:rgba(255,142,142,.4);background:rgba(255,80,80,.08)}
 .prompt{position:absolute;left:50%;top:calc(50% + 1.35rem);transform:translateX(-50%);max-width:min(36rem,88vw);
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.55rem .8rem;
   padding:.55rem .9rem;border:1px solid rgba(255,181,111,.36);background:rgba(8,11,15,.86);color:var(--paper);
@@ -323,4 +343,19 @@ body.view-first #stage{cursor:crosshair}
   .skill-line{margin-top:.4rem;padding-top:.36rem;gap:.25rem .35rem}
   .skill-meter{height:.16rem}
 }
+
+/* ---------- blood moon event ---------- */
+.bloodmoon-banner{position:absolute;top:1.15rem;left:50%;transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:.7rem;padding:.55rem 1rem .55rem .7rem;
+  border:1px solid rgba(255,96,84,.42);border-radius:.2rem;background:rgba(25,4,7,.82);box-shadow:0 0 34px rgba(255,38,28,.18),0 16px 44px rgba(0,0,0,.38);
+  backdrop-filter:blur(10px);pointer-events:none;color:#ffe4df;animation:bloodmoon-in .9s ease both}
+.bloodmoon-banner[hidden]{display:none}
+.bloodmoon-glyph{position:relative;flex:none;width:1.25rem;height:1.25rem;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffb193 0,#ea3f2b 34%,#7d0d17 80%,#3b0309 100%);
+  box-shadow:0 0 14px rgba(255,66,49,.55);overflow:hidden}
+.bloodmoon-glyph::after{content:"";position:absolute;right:-.32rem;top:.1rem;width:1.05rem;height:1.25rem;border-radius:50%;background:rgba(23,3,6,.92)}
+.bloodmoon-banner strong{display:block;font-size:.78rem;letter-spacing:.16em;color:#ffd0c8}
+.bloodmoon-banner span#bloodmoon-hint{display:block;margin-top:.1rem;font-size:.66rem;letter-spacing:.04em;color:#eab1a8}
+@keyframes bloodmoon-in{from{opacity:0;transform:translate(-50%,-.4rem)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:1120px){.bloodmoon-banner{top:auto;bottom:6.4rem}}
+@media (max-width:560px){.bloodmoon-banner{left:auto;right:.55rem;bottom:9.3rem;transform:none;animation:none;padding:.4rem .55rem;gap:.45rem}.bloodmoon-banner span#bloodmoon-hint{display:none}.bloodmoon-banner strong{font-size:.68rem}}
+@media (prefers-reduced-motion:reduce){.bloodmoon-banner{animation:none}}
 

@@ -10,7 +10,7 @@ const START_Z = -1.45;
 
 const CHAPTERS = [
   { id: 'flow', kind: 'info', kicker: 'GAME FLOW', title: '先看清这一局要怎么走',
-    lead: '目标很简单：在 10 分钟倒计时结束前，带着三枚余烬核心从撤离门离开。途中可以开宝箱、用道具，并避开或控制怪物。',
+    lead: '目标很简单：在倒计时结束前，带着三枚余烬核心从撤离门离开；普通模式 10 分钟、困难模式 5 分钟，关卡与规则相同。途中可以开宝箱、用道具，并避开或控制怪物。',
     menuLabel: '整体流程', menuSmall: '选角 → 取三核 → 撤离' },
   { id: 'controls', kind: 'info', kicker: 'CONTROLS', title: '先学会这几个操作',
     lead: '所有操作只需要键盘和鼠标。右侧是可以亲自按一下的按键练习区。<kbd>F</kbd> 是角色专属技能：达妮娅水泡禁锢、菲八回旋礼帽、牛马蛮牛冲撞，冷却统一 10 秒。',
@@ -169,7 +169,7 @@ function enemyLeadText(def) {
       fmt(chase.chaseSpeedMps || 8, 2) + ' m/s 循声冲来。';
   }
   const ghost = def.ghost || {};
-  return '它通常被动；当你带着余烬核心进入 ' + fmt(ghost.detectionRangeM || 26, 0) + ' m，或被攻击后，它才会缓慢飘来，用接触让你致盲、减速。';
+  return '它通常被动；当你带着余烬核心进入 ' + fmt(ghost.detectionRangeM || 17.33, 0) + ' m，或被攻击后，它才会缓慢飘来，用接触让你致盲、减速。';
 }
 
 function setupChapterHeading(chapter) {
@@ -439,19 +439,19 @@ function infoVisualHtml(chapter) {
 function flowCopyHtml() {
   const steps = [
     { title: '选好角色', body: '在开始界面的 <strong>角色预览</strong> 里挑选角色。达妮娅、菲八、牛马分别拥有 <kbd>F</kbd> 水泡禁锢 / 回旋礼帽 / 蛮牛冲撞，冷却统一 10 秒；示例机器人与糯糯暂无专属技能。选好后点“选择确定”。' },
-    { title: '进入回廊', body: '从“开始游戏”进入对局。用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动、<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标转动视角。' },
+    { title: '进入回廊', body: '从“开始游戏”进入对局，按提示选择普通或困难模式。用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动、<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标转动视角。' },
     { title: '搜刮宝箱', body: '回廊中有 <strong>7 个宝箱</strong>：靠近按 <kbd>E</kbd> 或对准后点击左键开启。每个宝箱只出 <strong>1 件</strong>道具——白眼、复活甲或手电筒。' },
     { title: '取齐三枚余烬核心', body: '三枚核心分别在 <strong>匠坊院</strong>、<strong>核心塔顶</strong> 与 <strong>撤离门前</strong>。走近即可拾取；集齐三枚后撤离门解除封锁。' },
     { title: '避开 / 控制怪物', body: '对局共 5 只怪物：3 台示警机器人、1 只希盲、1 只希夷。它们分别靠视野、听觉、核心与攻击激怒感知来锁定你；用 <kbd>F</kbd> 专属技能（水泡禁锢 / 回旋礼帽 / 蛮牛冲撞）、隐匿、手电筒与复活甲应对，菜单后半部分有逐只演示。技能冷却统一 10 秒。' },
     { title: '从撤离门离开', body: '三枚核心集齐后，前往最近的撤离门，按 <kbd>E</kbd> 或对准后点击左键完成撤离。' }
   ];
-  let html = '<div class="tut-goal"><span>通关目标</span><strong>在 10:00 倒计时结束前集齐三枚余烬核心，并从撤离门离开。</strong></div>';
+  let html = '<div class="tut-goal"><span>通关目标</span><strong>在倒计时结束前（普通 10:00 / 困难 05:00）集齐三枚余烬核心，并从撤离门离开。</strong></div>';
   html += '<ol class="tut-flow-steps">';
   for (let i = 0; i < steps.length; i += 1) {
     html += '<li class="tut-flow-step"><span class="tut-flow-step-index">' + pad2(i + 1) + '</span><div><strong>' + steps[i].title + '</strong><p>' + steps[i].body + '</p></div></li>';
   }
   html += '</ol>';
-  html += '<p class="tut-warn"><strong>失败条件：</strong>10:00 倒计时归零；或者被示警机器人 / 希盲抓住且身上没有复活甲。</p>';
+  html += '<p class="tut-warn"><strong>失败条件：</strong>倒计时归零；或者被示警机器人 / 希盲抓住且身上没有复活甲。</p>';
   html += '<p class="tut-note">左上角目标卡会显示下一枚核心或撤离门的名称与直线距离；对局中随时按 <kbd>Esc</kbd> 查看操作。</p>';
   return html;
 }
@@ -687,7 +687,7 @@ function buildPlan(def) {
     return { cycle: 5.2, startZ: START_Z, endZ: -0.25, targetZ: TARGET_Z, hitAt: 1.9 + windup, phases: phases };
   }
   const ghost = def.ghost || {};
-  const detection = num(ghost.detectionRangeM, 26);
+  const detection = num(ghost.detectionRangeM, 17.33);
   const aggroSpeed = num(ghost.aggroSpeedMps, 1.7);
   const attackAggro = num(ghost.attackAggroSeconds, 8);
   const contact = num(ghost.contactRadiusM, 1.2);

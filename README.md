@@ -4,6 +4,8 @@
 
 **直接在线游玩：** <https://qiqi0287.github.io/ashen-labyrinth/>
 
+**在线站点更新（2026-12-24）：** 站点已更新到最新本地版本：开始游戏后可选普通 / 困难（10:00 / 05:00）、主界面背景加入牛马与达妮娅、血月改用上半脸巨脸并按夜空原云层渐显、保留边缘渐隐与低不透明度红色前景薄幕。下方仍为 v1.12.0 源码包与 Release，最新源码尚未重新打包发布。
+
 **增量更新（不用重下整包）：** <https://qiqi0287.github.io/ashen-labyrinth/updater/> — 已下载过完整游戏或仓库的用户，选择本地游戏根目录后，工具会按线上清单只添加、更新或清理变化的文件。建议用 Edge / Chrome；更新范围是 game/、tools/、vendor/、updater/，只清理 game/、updater/ 中废弃的运行文件，tools/、vendor/ 的额外源码与 README、docs 不会被删除或改动。
 
 **角色预览：** <https://qiqi0287.github.io/ashen-labyrinth/game/characters/>
@@ -12,7 +14,7 @@
 
 **教程关：** <https://qiqi0287.github.io/ashen-labyrinth/game/tutorial/>
 
-Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。最新更新（2026-12-23，v1.12.0）：
+Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。**v1.12.0 发布说明（2026-12-23）：**
 
 - **菲八 / 牛马专属技能与统一 10 秒冷却**：菲八的武器栏新增「礼帽 / 投掷礼帽 · 右手」，按 F 播放 AN_Base_HatThrow 由右手从头顶外侧摘下单独建模的同款礼帽 blonde_hat.glb 并回旋掷出，命中敌人击退到礼帽飞行最远点，头顶礼帽始终保留；牛马新增 F 蛮牛冲撞，在 AN_Base_Charge 中低头前倾，以奔跑 2 倍速度（10 m/s）冲刺并顶飞敌人；达妮娅水泡 / 菲八礼帽 / 牛马冲撞冷却统一 10 秒，HUD 显示倒计时。示例机器人与糯糯没有专属技能。角色技能 QA character_skills_qa 50/50、tutorial_qa 46/46。
 

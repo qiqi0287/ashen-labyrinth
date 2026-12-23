@@ -246,7 +246,7 @@ function buildStats(def) {
     push('重量等级', def.weightLabel || ((def.weightLevel || 1) + ' 级'));
     push('水泡禁锢', fmtSeconds(trapSeconds(def)));
   } else if (ai === 'ghost') {
-    push('感知半径', (Number(ghost.detectionRangeM) || 26) + ' m');
+    push('感知半径', (Number(ghost.detectionRangeM) || 17.33) + ' m');
     push('常态速度', fmt(Number(ghost.baseSpeedMps) || 2.6) + ' m/s');
     push('索敌速度', fmt(Number(ghost.aggroSpeedMps) || 1.7) + ' m/s');
     push('攻击激怒', fmtSeconds(ghost.attackAggroSeconds == null ? 8 : ghost.attackAggroSeconds));
@@ -275,7 +275,7 @@ function buildSenseCopy(def) {
   }
   if (ai === 'ghost') {
     const ghost = def.ghost || {};
-    const detection = Number(ghost.detectionRangeM) || 26;
+    const detection = Number(ghost.detectionRangeM) || 17.33;
     const base = Number(ghost.baseSpeedMps) || 2.6;
     const aggro = Number(ghost.aggroSpeedMps) || 1.7;
     const exposure = Number(ghost.lightExposureSeconds) || 2;
@@ -411,7 +411,7 @@ function renderHearingSvg(def) {
 }
 function renderGhostSvg(def) {
   const ghost = def.ghost || {};
-  const detection = Number(ghost.detectionRangeM) || 26;
+  const detection = Number(ghost.detectionRangeM) || 17.33;
   const exposure = Number(ghost.lightExposureSeconds) || 2;
   const respawn = Number(ghost.lightRespawnSeconds) || 5;
   const cx = 148, cy = 106, r = 85;

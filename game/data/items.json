@@ -1,7 +1,7 @@
 {
-  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。stackLimit=null 表示同类可无限叠加；有限值表示每格上限。flashlight 为逐件保存电量、不可叠加的道具；余烬核心是任务物品（每个核心唯一），由 play.js 的拾取逻辑放入行囊，可被丢弃回场景。",
-  "version": 2,
-  "updated": "2026-12-23",
+  "_comment": "道具数据库。新增道具在此登记；在 loot_tables.json 的宝箱格位里引用 id 即可。stackLimit=null 表示同类可无限叠加；有限值表示每格上限。flashlight 为逐件保存电量、不可叠加的道具；ember_core 为可叠加的任务核心（三枚同占一格，丢弃时每次丢出 1 枚）。",
+  "version": 3,
+  "updated": "2026-12-24",
   "items": {
     "white_eye": {
       "id": "white_eye",
@@ -49,35 +49,15 @@
       },
       "lightIntensity": 45
     },
-    "ember_core_workshop": {
-      "id": "ember_core_workshop",
-      "name": "匠坊院余烬核心",
-      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
+    "ember_core": {
+      "id": "ember_core",
+      "name": "余烬核心",
+      "description": "余烬核心。三枚核心可在快捷栏或行囊中堆叠为同一格；携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，每次只丢出 1 枚。再次拾取后仍计入撤离所需的三枚核心。",
       "icon": "core",
       "rarity": "quest",
-      "stackLimit": 1,
+      "stackLimit": null,
       "usable": false,
-      "coreIndex": 0
-    },
-    "ember_core_tower": {
-      "id": "ember_core_tower",
-      "name": "核心塔顶余烬核心",
-      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
-      "icon": "core",
-      "rarity": "quest",
-      "stackLimit": 1,
-      "usable": false,
-      "coreIndex": 1
-    },
-    "ember_core_evac": {
-      "id": "ember_core_evac",
-      "name": "撤离门前余烬核心",
-      "description": "余烬核心之一。携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，可暂时摆脱它。再次拾取后仍计入撤离所需的三枚核心。",
-      "icon": "core",
-      "rarity": "quest",
-      "stackLimit": 1,
-      "usable": false,
-      "coreIndex": 2
+      "questCore": true
     }
   }
 }

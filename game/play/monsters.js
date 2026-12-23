@@ -1108,7 +1108,7 @@ export function createMonsterSystem(options) {
     const carriesCore = !!(player && player.carriesCore);
     const attackAggro = now < (m.attackAggroUntil == null ? -Infinity : m.attackAggroUntil);
     const wantAggro = targetable && (carriesCore || attackAggro);
-    const detection = Number(ghost.detectionRangeM) || 26;
+    const detection = Number(ghost.detectionRangeM) || 17.33;
     const dist = player ? Math.hypot(player.x - m.x, player.z - m.z) : Infinity;
     if (m.aggro) {
       if (!wantAggro) m.aggro = false;

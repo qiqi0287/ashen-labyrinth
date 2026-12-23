@@ -36,6 +36,7 @@
     started: false,
     muted: false,
     ducked: false,
+    suppressed: false,
     startOffset: 0,
     startCtxTime: 0,
     targetGain: 0,
@@ -81,7 +82,7 @@
     return state.ctx;
   }
   function targetGain() {
-    if (state.muted) return 0;
+    if (state.muted || state.suppressed) return 0;
     return state.ducked ? DUCK_VOLUME : BASE_VOLUME;
   }
   function applyGain(timeConstant = 0.16) {
@@ -169,6 +170,7 @@
     state.muted = !!value;
     try { localStorage.setItem(MUSIC_KEY, state.muted ? '1' : '0'); } catch {}
     applyGain(state.muted ? 0.08 : 0.30);
+    try { window.dispatchEvent(new CustomEvent('ashen:ambient-muted', { detail: { muted: state.muted } })); } catch {}
   }
   function toggleMuted() { setMuted(!state.muted); return state.muted; }
   function setDuck(active) {
@@ -176,6 +178,12 @@
     if (state.ducked === next) return;
     state.ducked = next;
     applyGain(0.18);
+  }
+  function setBloodMoon(active) {
+    const next = !!active;
+    if (state.suppressed === next) return;
+    state.suppressed = next;
+    applyGain(0.2);
   }
   function getInfo() {
     const ctx = state.ctx;
@@ -189,6 +197,7 @@
       started: state.started,
       muted: state.muted,
       ducked: state.ducked,
+      suppressed: state.suppressed,
       baseVolume: BASE_VOLUME,
       duckVolume: DUCK_VOLUME,
       targetGain: state.targetGain,
@@ -220,6 +229,7 @@
     version: '1.0',
     getInfo,
     setDuck,
+    setBloodMoon,
     setMuted,
     toggleMuted,
     tryStart: () => { onGesture(); return beginPlayback(); },

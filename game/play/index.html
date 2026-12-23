@@ -8,6 +8,8 @@
   <title>灰幕回廊 · 余烬试炼</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1118'/%3E%3Cpath d='M16 4 28 16 16 28 4 16z' fill='none' stroke='%23ffb56f' stroke-width='1.6'/%3E%3Cpath d='M16 10v12M10 16h12' fill='none' stroke='%23e9c1cd' stroke-width='1.2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./play.css">
+  <link rel="preload" as="image" href="../assets/ui/loading-chest.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="../assets/ui/loading-chase.webp" type="image/webp">
   <script type="importmap">
     {
       "imports": {
@@ -23,12 +25,30 @@
 
   <div id="loader" class="overlay loader-overlay">
     <div class="loader-card">
-      <p class="eyebrow">THE ASHEN LABYRINTH</p>
-      <h1>灰幕回廊</h1>
-      <p class="loader-sub">余烬试炼 · 正在唤醒长廊</p>
-      <div class="loader-track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loader-progress"><span id="loader-progress-fill"></span></div>
-      <p id="loader-detail" class="loader-detail">读取迷宫与角色资产…</p>
-      <p id="loader-error" class="loader-error" hidden></p>
+      <div class="loader-gallery" aria-hidden="true">
+        <picture class="loader-slide is-active">
+          <source srcset="../assets/ui/loading-chest.webp" type="image/webp">
+          <img src="../assets/ui/loading-chest.jpg" alt="" decoding="async">
+        </picture>
+        <picture class="loader-slide">
+          <source srcset="../assets/ui/loading-chase.webp" type="image/webp">
+          <img src="../assets/ui/loading-chase.jpg" alt="" decoding="async">
+        </picture>
+      </div>
+      <div class="loader-body">
+        <p class="eyebrow">THE ASHEN LABYRINTH</p>
+        <h1>灰幕回廊</h1>
+        <p class="loader-sub">余烬试炼 · 正在唤醒长廊</p>
+        <div class="loader-progress-row">
+          <div class="loader-track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loader-progress"><span id="loader-progress-fill"></span></div>
+          <span id="loader-percent" class="loader-percent">0%</span>
+        </div>
+        <p class="loader-tip">
+          <span class="loader-tip-label">TIPS：</span>
+          <span id="loader-tip-text" class="loader-tip-text">每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。</span>
+        </p>
+        <p id="loader-error" class="loader-error" hidden></p>
+      </div>
     </div>
   </div>
 
@@ -54,7 +74,7 @@
         <div class="stat-row"><span>分数</span><strong id="score-counter">0</strong></div>
         <div class="stat-row"><span>核心</span><strong id="shard-counter">0 / 3</strong></div>
         <div class="stat-row"><span>已开门</span><strong id="door-counter">0</strong></div>
-        <div class="stat-row"><span>剩余</span><strong id="timer">10:00</strong></div>
+        <div class="stat-row"><span>剩余 <em id="difficulty-badge" class="difficulty-badge">普通</em></span><strong id="timer">10:00</strong></div>
       </div>
     </header>
 
@@ -63,6 +83,10 @@
       <span id="prompt-skill" class="aim-skill"><kbd>F</kbd> <span id="prompt-skill-label">水泡禁锢</span></span>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="bloodmoon-banner" class="bloodmoon-banner" role="status" aria-live="polite" hidden>
+      <span class="bloodmoon-glyph" aria-hidden="true"></span>
+      <div><strong>血月当空</strong><span id="bloodmoon-hint">按 Z 切换第一人称，抬头看天</span></div>
+    </div>
     <div id="loot-popup" class="loot-popup" role="status" aria-live="assertive" hidden>
       <div class="loot-popup-card">
         <p class="loot-popup-kicker">TREASURE FOUND</p>
@@ -126,7 +150,7 @@
       <div class="menu-card backpack-card">
         <p class="eyebrow">INVENTORY</p>
         <h2>行囊</h2>
-        <p class="backpack-hint">快捷栏若满，新道具会自动放进背包。点击背包中的一格可移入当前选中的快捷栏；<strong>拖到下方丢弃区</strong>或<strong>右键道具</strong>可查看丢弃菜单。游戏中选中快捷栏道具按 <kbd>G</kbd> 可快捷丢弃 1 个。按 <kbd>B</kbd>、<kbd>Esc</kbd> 或点击下方“返回游戏”。</p>
+        <p class="backpack-hint">快捷栏若满，新道具会自动放进背包。点击背包中的一格可移入当前选中的快捷栏；<strong>拖到下方丢弃区</strong>或<strong>右键道具</strong>可查看丢弃菜单。游戏中选中快捷栏道具按 <kbd>G</kbd> 可快捷丢弃 1 个；<strong>余烬核心每次只丢 1 枚</strong>。按 <kbd>B</kbd>、<kbd>Esc</kbd> 或点击下方“返回游戏”。</p>
         <section class="backpack-section">
           <h3>快捷道具栏 <small>1–4 选择 · R 使用</small></h3>
           <div id="backpack-hotbar" class="backpack-grid bag-hotbar-grid"></div>
@@ -136,7 +160,7 @@
           <div id="backpack-items" class="backpack-grid bag-grid"></div>
         </section>
         <div id="backpack-drop-zone" class="inventory-drop-zone" aria-label="丢弃区">
-          <strong>丢弃区</strong><span>把物品拖到这里可丢弃整叠；右键物品可选择丢弃 1 个或全部</span>
+          <strong>丢弃区</strong><span>把物品拖到这里可丢弃整叠（余烬核心每次只丢 1 枚）；右键物品可选择丢弃 1 个或全部</span>
         </div>
         <div class="menu-actions">
           <button type="button" id="backpack-close" class="btn primary">返回游戏</button>
@@ -203,7 +227,7 @@
               <div class="control-row"><span><kbd>B</kbd> / 行囊图标</span><span>打开或关闭背包</span></div>
               <div class="control-row"><span><kbd>Z</kbd></span><span>第一 / 第三人称切换</span></div>
               <div class="control-row"><span><kbd>Esc</kbd></span><span>暂停并打开此菜单</span></div>
-<div class="control-row"><span><kbd>M</kbd></span><span>切换全局氛围音乐（静音 / 开启）</span></div>
+<div class="control-row"><span><kbd>M</kbd></span><span>切换全局 BGM（静音 / 开启，血月事件 BGM 同样生效）</span></div>
             </div>
           </div>
           <div class="pause-pane" data-pause-pane="display" hidden>
@@ -229,19 +253,20 @@
             <h3>玩法介绍</h3>
             <p class="guide-lead">在灰幕合拢前找到三枚余烬核心、开启宝箱，并从撤离门离开长廊。</p>
             <ul class="guide-list">
-              <li><strong>核心与撤离：</strong>靠近核心自动拾取并进入行囊；核心现在是任务道具，选中后按 <kbd>G</kbd>，或在行囊中拖到丢弃区/右键丢弃。丢下全部核心会重新封锁撤离门，并可解除希夷的核心索敌；再次拾取不会重复计分。集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
+              <li><strong>核心与撤离：</strong>靠近核心自动拾取并进入行囊；三枚核心共用一格堆叠。选中后按 <kbd>G</kbd>，或在行囊中拖到丢弃区/右键丢弃，每次只丢 1 枚，丢下的核心会出现在角色前方并重新可拾取。丢下全部核心会重新封锁撤离门，并可解除希夷的核心索敌；再次拾取不会重复计分。集齐三枚后撤离门解除封锁，靠近撤离门按 <kbd>E</kbd> 或对准后点击。</li>
               <li><strong>门与房间：</strong>现在只剩真正控制通行的门可以交互（靠近或对准后按 <kbd>E</kbd> 开关），原先的捷径闸门已改为常开通道；宝箱藏在带门房间与高台等位置，建筑和宝箱都有实体碰撞。</li>
-              <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；每次从白眼、复活甲、手电筒中只随机获得 1 件。白眼与复活甲权重各 50，手电筒权重 25（归一化后约 40% / 40% / 20%）；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
+              <li><strong>宝箱：</strong>走到宝箱旁按 <kbd>E</kbd>（或对准后按 E / 点击）开启；每次从白眼、复活甲、手电筒中只随机获得 1 件，三件等概率（各约 1/3）；箱盖打开时底部会冒出金光，并显示获得的道具。</li>
               <li><strong>白眼：</strong>从宝箱获得。每个白眼可使用一次，选中后按 <kbd>R</kbd> 使用，30 秒内透视显示余烬核心、房门、关键建筑与撤离门的轮廓高亮（不显示名字）。</li>
               <li><strong>手电筒：</strong>从宝箱获得，每件满电可累计照明 20 秒，开启时耗电、关闭不耗电。选中后按鼠标左键或 <kbd>R</kbd> 开关；切换到其他快捷栏会自动关闭。照射希夷 2 秒可将其驱散，5 秒后它会随机出现在场上别处。</li>
-              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；白眼/复活甲可堆叠，手电筒与余烬核心每格 1 件。快捷栏放满后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。选中快捷栏道具按 <kbd>G</kbd> 丢弃 1 个；打开背包后可拖到丢弃区丢整叠，或右键选择丢弃 1 个/全部。丢弃会发出声音。</li>
-              <li><strong>夜行：</strong>这一夜有 10 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把始终照明；月光会被飘过的云层随机遮挡而忽明忽暗，角色自身不再发光。环境雾会随着剩余时间减少而收拢视野——手电筒可短时间照亮前路，记得沿火光辨认道路。</li>
+              <li><strong>行囊：</strong>快捷栏四格，背包为 3 × 4 格；白眼/复活甲与余烬核心可堆叠（三枚核心同占一格），手电筒每格 1 件。快捷栏放满后，新道具自动进入背包；点击右下角行囊图标或按 <kbd>B</kbd> 打开。选中快捷栏道具按 <kbd>G</kbd> 丢弃 1 个；打开背包后可拖到丢弃区丢整叠，或右键选择丢弃 1 个/全部；余烬核心始终每次只丢 1 枚。丢弃会发出声音。</li>
+              <li><strong>夜行：</strong>普通模式 10 分钟、困难模式 5 分钟；月亮、云雾与夜空会在整段时间里持续变化。固定壁挂火把始终照明；月光会被飘过的云层随机遮挡而忽明忽暗，角色自身不再发光。环境雾会随着剩余时间减少而收拢视野——手电筒可短时间照亮前路，记得沿火光辨认道路。</li>
+              <li><strong>血月事件：</strong>剩余 2 分钟或集齐三枚余烬核心时触发，每局只触发一次。白月沉落、约为普通月亮 2.7 倍的血月升空，天空转为血红；暗红色血状流带从血月周围升起并延伸至天穹。不再额外叠加一块独立的局部云幕；遮挡人脸的是夜空原有云层，血月到达最高点后人头按不透明度从无到有渐显，同一套全局云层在脸部周围由浓变淡，露出与云影、薄雾融合的上半脸巨脸（仅额头、眉眼、鼻梁与两颊，不补画嘴和下颌）；头部越靠边越透明，前方另覆一层不透明度很低的红色前景薄幕。事件期间所有怪物的视野/听觉/核心感知范围大幅提高、移动速度略微提升，原来的背景音乐也会被事件 BGM 替换。第三人称下按 <kbd>Z</kbd> 切换第一人称再抬头即可看到血月与上半脸巨脸；HUD 顶部会持续显示血月提示。</li>
               <li><strong>核心塔：</strong>核心庭院中央的扩建核心塔可从东侧正门（或绕开封石后的南门）进入；进门后沿西侧石阶上中层，再沿东侧石阶登顶，第二枚核心在顶层祭台。塔内两层楼板均可站立，下楼梯时请沿石阶原路返回。</li>
               <li><strong>新角色：</strong>菲八（黄色头发）、糯糯（红色衣服）、牛马在角色预览页可选并带入游戏；三者沿用通用基础骨骼与 Idle / Walk / Run 动作。</li>
               <li><strong>怪物：</strong>场上一共有 5 只怪物；开局时它们在全图随机位置出现，但不会刷在出生/复活点周围。它们会在场上游荡并各自使用自己的感知方式。</li>
               <li><strong>示警机器人（3 只）：</strong>用朝向自己的 70° 扇形视野搜索（最远 14 m，墙、关闭的门和高大障碍会遮挡）。玩家进入扇形并被看到时会锁定并播放锁定音效与追击音乐；玩家离开视野后，仍会继续锁定 2 秒，这 2 秒内若再次出现在视野中则继续追击，否则才脱离锁定。玩家隐匿或被水泡困住时立即脱离。贴近后会蓄力捕获。</li>
               <li><strong>希盲（1 只）：</strong>眼睛被绷带完全蒙住，没有视觉，只有半径约 80 m 的巨大圆形听觉。跑步、开箱、攻击、拾取/使用/丢弃道具、开关门与手电筒等交互都会发出声音；听见范围内的玩家声音后，它会以极快速度锁定玩家并沿路径绕过墙体追击。玩家停止发出声音 0.5 秒后，它会放弃当前目标，直到再次听见声音。</li>
-              <li><strong>希夷（1 只）：</strong>古老的灵魂体，近地悬浮，无视墙体与门漂移。它的常态移动速度等于玩家步行速度，索敌时只会更慢地飘近；通常不主动攻击，只有被玩家攻击，或在玩家携带余烬核心且进入约 26 m 的圆形感知范围时，才会开始追击。被它碰到不会损失生命，但会令视野急剧收缩、移速变慢，效果持续到索敌条件消失。丢下全部核心且不再处于约 8 秒的被攻击激怒状态后，它会恢复随机游荡。手电筒照住它 2 秒可将其驱散，5 秒后它会在随机位置重新出现。</li>
+              <li><strong>希夷（1 只）：</strong>古老的灵魂体，近地悬浮，无视墙体与门漂移。它的常态移动速度等于玩家步行速度，索敌时只会更慢地飘近；通常不主动攻击，只有被玩家攻击，或在玩家携带余烬核心且进入约 17 m 的圆形感知范围时，才会开始追击（血月事件时恢复到约 26 m）。被它碰到不会损失生命，但会令视野急剧收缩、移速变慢，效果持续到索敌条件消失。丢下全部核心且不再处于约 8 秒的被攻击激怒状态后，它会恢复随机游荡。手电筒照住它 2 秒可将其驱散，5 秒后它会在随机位置重新出现。</li>
               <li><strong>角色专属技能（冷却统一 10 秒）：</strong>按 <kbd>F</kbd> 使用。达妮娅·水泡禁锢：向前发射特殊水泡，命中怪物后将其浮空困住，重量等级越高禁锢越短（当前从约 2 秒起递减）。菲八·回旋礼帽：头顶礼帽保留，右手摘下礼帽掷出并回旋返回；命中敌人会把它击退到礼帽飞行的最远处。牛马·蛮牛冲撞：低下头向瞄准方向冲刺，速度为奔跑的两倍，可顶飞敌人。被禁锢的怪物停止追猎/攻击/感知。</li>
               <li><strong>复活甲：</strong>宝箱新增的被动道具，携带时触发一次自动免死并进入 5 秒隐匿，怪物无法主动锁定你；触发时消耗 1 件。隐匿结束后若仍处在怪物视野中，会再次被锁定。</li>
             </ul>

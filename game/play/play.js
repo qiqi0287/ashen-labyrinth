@@ -66,7 +66,14 @@ const WALL_HALF = 0.5;
 const PLAYER_RADIUS = 0.32;
 const WALK_SPEED = 2.6;
 const RUN_SPEED = 5.0;
-const TIME_LIMIT = NIGHT_CYCLE_SECONDS; // seconds: 10-minute night per round
+const QUERY_FLAGS = new URLSearchParams(location.search);
+const DIFFICULTY_OPTIONS = Object.freeze({
+  normal: Object.freeze({ id: 'normal', name: '普通', seconds: NIGHT_CYCLE_SECONDS }),
+  hard: Object.freeze({ id: 'hard', name: '困难', seconds: 300 }),
+});
+const REQUESTED_DIFFICULTY = String(QUERY_FLAGS.get('difficulty') || 'normal').toLowerCase();
+const DIFFICULTY = DIFFICULTY_OPTIONS[REQUESTED_DIFFICULTY] || DIFFICULTY_OPTIONS.normal;
+const TIME_LIMIT = DIFFICULTY.seconds; // normal 10 minutes; hard 5 minutes with otherwise identical content
 const FOG_BASE_DENSITY = 0.015;
 const FOG_FINAL_DENSITY = 0.040;
 const MOON_BASE_INTENSITY = 0.98;
@@ -79,9 +86,9 @@ const SHARD_PICK_RANGE = 3.4;
 const SPAWN_CELL = [3, 3];
 const SPAWN_B = [18, 18];
 const SHARD_DEFS = [
-  { cell: [11, 10], name: '匠坊院', itemId: 'ember_core_workshop', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
-  { cell: [16, 16], pos_m: [48, 48], baseY: CORE_TOWER_TOP_Y, name: '核心塔顶', itemId: 'ember_core_tower', detail: '从核心庭院东侧（或绕开封石后的南侧）正门进入扩建后的核心塔，沿两侧石阶登上顶层，取回核心。' },
-  { cell: [16, 3], name: '撤离门前', itemId: 'ember_core_evac', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
+  { cell: [11, 10], name: '匠坊院', itemId: 'ember_core', detail: '打开匠坊院的铁门，在露天锻炉旁找到第一枚核心。' },
+  { cell: [16, 16], pos_m: [48, 48], baseY: CORE_TOWER_TOP_Y, name: '核心塔顶', itemId: 'ember_core', detail: '从核心庭院东侧（或绕开封石后的南侧）正门进入扩建后的核心塔，沿两侧石阶登上顶层，取回核心。' },
+  { cell: [16, 3], name: '撤离门前', itemId: 'ember_core', detail: '回廊尽头还有最后一枚核心，取回后前往撤离门。' },
 ];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const SUN_OFFSET = new THREE.Vector3(-30, 52, 24);
@@ -101,8 +108,9 @@ function readSettings() {
   } catch { return { ...DEFAULT_SETTINGS }; }
 }
 const settings = readSettings();
-const QUERY_FLAGS = new URLSearchParams(location.search);
 const QA_BYPASS_POINTER_LOCK = QUERY_FLAGS.has('qa') || QUERY_FLAGS.has('nolock');
+const QA_HOLD_LOADER = QUERY_FLAGS.has('qa') && QUERY_FLAGS.has('holdloader');
+const QA_FORCE_BLOOD_MOON = QUERY_FLAGS.has('qa') && QUERY_FLAGS.has('bloodmoon');
 // QA pages keep the legacy routes deterministic; monster QA opts in with ?qa&monsters=1.
 const MONSTERS_START_ENABLED = !QUERY_FLAGS.has('nomonsters') && (!QUERY_FLAGS.has('qa') || QUERY_FLAGS.get('monsters') === '1');
 const MONSTER_VISION_START_VISIBLE = !QUERY_FLAGS.has('novision');
@@ -112,6 +120,28 @@ const ITEM_ICONS = {
   flashlight: '<svg class="slot-icon-flashlight" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27 21 23v18L8 37Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="21" y="23" width="27" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M48 27h5M48 33h5M48 39h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M29 23V15M39 23V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="32" r="4" fill="currentColor"/></svg>',
   core: '<svg class="slot-icon-core" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 50 20l-6 30H20l-6-30Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 14 40 22l-3 20H27l-3-20Z" fill="currentColor" opacity=".55"/><path d="M32 6v28M20 20l12 14 12-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
 };
+// Loading-screen tips: the first group is paired with the chest scene, the second with the chase scene.
+const LOADING_TIP_GROUPS = [
+  [
+    '每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。',
+    '白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。',
+    '复活甲：被动挡下一次死亡，并让你进入 5 秒隐匿。',
+    '手电筒：左键或 R 开关，约 20 秒电量；照住希夷 2 秒可驱散。',
+    '快捷栏 4 格、背包 3×4 格；按 B 打开行囊，G 丢快捷栏道具。',
+    '三枚余烬核心可叠放在同一格；丢弃时每次只丢 1 枚，可暂时摆脱希夷。',
+  ],
+  [
+    '示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。',
+    '希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。',
+    '希夷能穿墙：被攻击、或带着余烬核心进入约 17 m 范围时才会追来；血月时范围扩大。',
+    '丢下全部余烬核心可解除希夷的核心索敌；手电筒照满 2 秒能驱散它。',
+    '每局 5 只怪物随机刷新：别在开门或开箱时把背后留给希盲。',
+    '最后两分钟或集齐三枚核心时血月升起：怪物感知与移速提升，BGM 也会改变。',
+  ],
+];
+let loaderStep = 0;
+let loaderTimer = null;
+let loaderPresentationStarted = false;
 // Loaded from game/data/items.json and game/data/loot_tables.json (data-driven loot store).
 let ITEM_DATABASE = {};
 let ITEMS = {};
@@ -142,6 +172,40 @@ const CHARGE_HIT_RADIUS = 0.55;
 const CHARGE_STUN_SECONDS = 0.55;
 const FLASHLIGHT_RANGE_M = 26;
 const FLASHLIGHT_HALF_ANGLE_RAD = 0.34;
+const BLOOD_MOON_TRIGGER_SECONDS = 120;
+const BLOOD_MOON_WHITE_SET_SECONDS = 14;
+const BLOOD_MOON_RISE_SECONDS = 16;
+const BLOOD_MOON_FACE_DELAY_SECONDS = 0.8;
+const BLOOD_MOON_FACE_REVEAL_SECONDS = 10;
+const BLOOD_MOON_SKY_SECONDS = 11;
+const BLOOD_MOON_FLOW_SECONDS = 8;
+const BLOOD_MOON_WHITE_AZ_OFFSET = -0.13;
+const BLOOD_MOON_RED_AZ_OFFSET = 0.14;
+const BLOOD_MOON_FACE_AZ_OFFSET = 0.045;
+const BLOOD_MOON_FACE_ELEVATION = 0.84;
+const BLOOD_MOON_FINAL_ELEVATION = 1.2;
+const BLOOD_MOON_WHITE_END_ELEVATION = -0.3;
+const BLOOD_MOON_RED_START_ELEVATION = -0.34;
+const BLOOD_MOON_FACE_SIZE = [0.58, 0.238];
+const BLOOD_MOON_RADIUS = 0.1296;
+const BLOOD_MOON_SPEED_MULT = 1.08;
+const BLOOD_MOON_SENSE_MULT = { sight: 2.0, hearing: 1.75, ghost: 1.5 };
+const BLOOD_BASE_COLORS = {
+  background: new THREE.Color(0x04070d),
+  fog: new THREE.Color(0x04070d),
+  sun: new THREE.Color(0xb4c8ff),
+  hemiSky: new THREE.Color(0x8aa3d8),
+  hemiGround: new THREE.Color(0x1c1714),
+  fill: new THREE.Color(0x6f8bbf),
+};
+const BLOOD_TINT_COLORS = {
+  background: new THREE.Color(0x160305),
+  fog: new THREE.Color(0x2a0809),
+  sun: new THREE.Color(0xff5a3a),
+  hemiSky: new THREE.Color(0xcf4c45),
+  hemiGround: new THREE.Color(0x1d0c0c),
+  fill: new THREE.Color(0xa8483b),
+};
 const CHEST_DEFS = [
   { id: 'chest_bell', name: '钟楼院宝箱', zone: 'bell_court', pos_m: [21.0, 67.4] },
   { id: 'chest_workshop', name: '匠坊院宝箱', zone: 'workshop_court', pos_m: [35.8, 29.2] },
@@ -161,12 +225,13 @@ const PLATFORM_CONFIG = {
 const $ = (id) => document.getElementById(id);
 const ui = {
   stage: $('stage'), loader: $('loader'), loaderProgress: $('loader-progress'), loaderFill: $('loader-progress-fill'),
-  loaderDetail: $('loader-detail'), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
+  loaderPercent: $('loader-percent'), loaderTipText: $('loader-tip-text'), loaderSlides: Array.from(document.querySelectorAll('.loader-slide')), loaderError: $('loader-error'), hud: $('hud'), objectiveTitle: $('objective-title'),
   objectiveDetail: $('objective-detail'), objectiveDistance: $('objective-distance'), shardDots: Array.from(document.querySelectorAll('#shard-dots i')),
   shardCounter: $('shard-counter'), weaponPanel: $('weapon-panel'), weaponKicker: $('weapon-kicker'), weaponName: $('weapon-name'), weaponSubtitle: $('weapon-subtitle'),
   skillLine: $('skill-line'), skillName: $('skill-name'), skillCooldown: $('skill-cooldown'), skillFill: $('skill-fill'),
-  doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), prompt: $('prompt'),
+  doorCounter: $('door-counter'), scoreCounter: $('score-counter'), timer: $('timer'), difficultyBadge: $('difficulty-badge'), prompt: $('prompt'),
   promptText: $('prompt-text'), promptSkill: $('prompt-skill'), promptSkillLabel: $('prompt-skill-label'), toast: $('toast'), lootPopup: $('loot-popup'), lootPopupItems: $('loot-popup-items'), pause: $('pause'),
+  bloodMoonBanner: $('bloodmoon-banner'), bloodMoonHint: $('bloodmoon-hint'),
   lockVeil: $('lock-veil'), xrayStatus: $('xray-status'), xrayTime: $('xray-time'),
   chaseStatus: $('chase-status'), chaseCount: $('chase-count'), stealthStatus: $('stealth-status'), stealthTime: $('stealth-time'),
   backpackToggle: $('backpack-toggle'), backpackToggleBadge: $('backpack-toggle-badge'),
@@ -181,6 +246,8 @@ const ui = {
   backpackDropZone: $('backpack-drop-zone'), inventoryMenu: $('inventory-menu'), inventoryMenuTitle: $('inventory-menu-title'),
   blindVeil: $('blind-veil'), flashlightStatus: $('flashlight-status'), flashlightTime: $('flashlight-time'), flashlightFill: $('flashlight-fill'),
 };
+if (ui.difficultyBadge) ui.difficultyBadge.textContent = DIFFICULTY.name;
+document.body.classList.toggle('difficulty-hard', DIFFICULTY.id === 'hard');
 
 const state = {
   ready: false,
@@ -205,6 +272,29 @@ const state = {
   moonDir: new THREE.Vector3(0, 1, 0),
   skyPhase: 0,
   nightProgress: 0,
+  bloodMoon: {
+    active: false,
+    started: false,
+    startAt: 0,
+    baseAz: 0,
+    baseEl: 0,
+    whiteMoonDir: new THREE.Vector3(0, 1, 0),
+    bloodMoonDir: new THREE.Vector3(0, 1, 0),
+    faceDir: new THREE.Vector3(0, 1, 0),
+    blood: 0,
+    bloodFlow: 0,
+    faceReveal: 0,
+    cloudReveal: 0,
+    whiteMoonOpacity: 1,
+    bloodMoonOpacity: 0,
+    bloodMoonRadius: BLOOD_MOON_RADIUS,
+    faceSize: BLOOD_MOON_FACE_SIZE,
+    zenithAnnounced: false,
+    buffsApplied: false,
+    buffSummary: null,
+    lightDir: new THREE.Vector3(0, 1, 0),
+    reason: '',
+  },
   chests: [],
   chestById: new Map(),
   solids: [],
@@ -266,6 +356,7 @@ const state = {
   doors: new Map(),
   shards: [],
   shardCount: 0,
+  coreOrder: [],
   noiseSeq: 0,
   noiseLog: [],
   runStepTimer: 0,
@@ -343,7 +434,39 @@ function setLoaderProgress(fraction, detail) {
   const pct = clamp(Math.round(fraction * 100), 0, 100);
   ui.loaderFill.style.width = pct + '%';
   ui.loaderProgress.setAttribute('aria-valuenow', String(pct));
-  if (detail) ui.loaderDetail.textContent = detail;
+  if (ui.loaderPercent) ui.loaderPercent.textContent = pct + '%';
+  if (ui.loaderProgress) ui.loaderProgress.setAttribute('aria-valuetext', detail ? detail + ' · ' + pct + '%' : pct + '%');
+}
+function applyLoaderStep(step) {
+  const slides = ui.loaderSlides;
+  if (!slides || !slides.length) return;
+  const slideIndex = ((step % slides.length) + slides.length) % slides.length;
+  for (let i = 0; i < slides.length; i++) slides[i].classList.toggle('is-active', i === slideIndex);
+  const group = LOADING_TIP_GROUPS[slideIndex % LOADING_TIP_GROUPS.length] || [];
+  if (!group.length || !ui.loaderTipText) return;
+  const tip = group[Math.floor(step / slides.length) % group.length];
+  if (ui.loaderTipText.textContent !== tip) {
+    ui.loaderTipText.textContent = tip;
+    if (typeof ui.loaderTipText.animate === 'function') {
+      ui.loaderTipText.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    }
+  }
+}
+function startLoaderPresentation() {
+  if (loaderPresentationStarted) return;
+  loaderPresentationStarted = true;
+  applyLoaderStep(0);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  loaderTimer = window.setInterval(() => {
+    loaderStep += 1;
+    applyLoaderStep(loaderStep);
+  }, 3800);
+}
+function stopLoaderPresentation() {
+  if (loaderTimer) {
+    window.clearInterval(loaderTimer);
+    loaderTimer = null;
+  }
 }
 function showChestLootPopup(drops, duration = 3400) {
   if (!ui.lootPopup || !ui.lootPopupItems) return;
@@ -917,27 +1040,169 @@ function initRenderer() {
   onResize();
 }
 
+function bloodMoonDirectionFromAzEl(az, el, target) {
+  const ce = Math.cos(el);
+  return target.set(ce * Math.sin(az), Math.sin(el), -ce * Math.cos(az)).normalize();
+}
+function bloodMoonEase(value) {
+  const t = clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function applyBloodMoonMonsterBuffs() {
+  const ev = state.bloodMoon;
+  if (!ev || ev.buffsApplied) return false;
+  const types = state.monsterData && state.monsterData.types;
+  if (!types) { ev.buffsApplied = true; return false; }
+  const scaleNumber = (obj, key, factor) => {
+    if (!obj || !Number.isFinite(Number(obj[key]))) return;
+    obj[key] = Math.round(Number(obj[key]) * factor * 1000) / 1000;
+  };
+  const summary = {};
+  const robot = types.robot_sentinel;
+  if (robot) {
+    if (robot.vision) robot.vision.rangeM = Math.round((Number(robot.vision.rangeM) || 14) * BLOOD_MOON_SENSE_MULT.sight * 100) / 100;
+    scaleNumber(robot.chase, 'patrolSpeedMps', BLOOD_MOON_SPEED_MULT);
+    scaleNumber(robot.chase, 'chaseSpeedMps', BLOOD_MOON_SPEED_MULT);
+    summary.robotVisionM = robot.vision ? robot.vision.rangeM : null;
+    summary.robotChaseSpeedMps = robot.chase ? robot.chase.chaseSpeedMps : null;
+  }
+  const ximang = types.ximang;
+  if (ximang) {
+    if (ximang.hearing) ximang.hearing.rangeM = Math.round((Number(ximang.hearing.rangeM) || 80) * BLOOD_MOON_SENSE_MULT.hearing * 100) / 100;
+    scaleNumber(ximang.chase, 'patrolSpeedMps', BLOOD_MOON_SPEED_MULT);
+    scaleNumber(ximang.chase, 'chaseSpeedMps', BLOOD_MOON_SPEED_MULT);
+    summary.ximangHearingM = ximang.hearing ? ximang.hearing.rangeM : null;
+    summary.ximangChaseSpeedMps = ximang.chase ? ximang.chase.chaseSpeedMps : null;
+  }
+  const xiyi = types.xiyi;
+  if (xiyi) {
+    if (xiyi.ghost) {
+      // Normal sensing is 17.33 m (one third less than the old 26 m); the blood moon restores 26 m.
+      xiyi.ghost.detectionRangeM = 26;
+      scaleNumber(xiyi.ghost, 'baseSpeedMps', BLOOD_MOON_SPEED_MULT);
+      scaleNumber(xiyi.ghost, 'aggroSpeedMps', BLOOD_MOON_SPEED_MULT);
+      summary.xiyiDetectionM = xiyi.ghost.detectionRangeM;
+      summary.xiyiAggroSpeedMps = xiyi.ghost.aggroSpeedMps;
+    }
+  }
+  ev.buffSummary = summary;
+  ev.buffsApplied = true;
+  return true;
+}
+function updateBloodMoonHud() {
+  const started = !!(state.bloodMoon && state.bloodMoon.started);
+  if (ui.bloodMoonBanner) ui.bloodMoonBanner.hidden = !started;
+  if (started && ui.bloodMoonHint) {
+    ui.bloodMoonHint.textContent = state.viewMode === 'first' ? '抬头看天，血月正悬于天穹' : '按 Z 切换第一人称，抬头看天';
+  }
+}
+function startBloodMoonEvent(reason = 'timer') {
+  const ev = state.bloodMoon;
+  if (!ev || ev.started) return false;
+  if (!state.moonDir || state.moonDir.lengthSq() < 0.5) computeMoonDirection(state.skyPhase || 0, state.moonDir);
+  ev.active = true;
+  ev.started = true;
+  ev.reason = String(reason || 'event');
+  ev.startAt = state.elapsed;
+  ev.baseAz = Math.atan2(state.moonDir.x, -state.moonDir.z);
+  ev.baseEl = Math.asin(clamp(state.moonDir.y, -1, 1));
+  ev.zenithAnnounced = false;
+  ev.buffsApplied = false;
+  ev.buffSummary = null;
+  applyBloodMoonMonsterBuffs();
+  GameAudio.setBloodMoonMusic(true);
+  document.body?.classList.add('bloodmoon');
+  updateBloodMoonHud();
+  updateBloodMoonVisuals();
+  const lead = ev.reason === 'cores' ? '三枚核心集齐' : ev.reason === 'timer' ? '最后两分钟' : '血月降世';
+  showToast(lead + ' · 白月沉落、血月升空；所有怪物感知与移速提升', 4200);
+  return true;
+}
+function checkBloodMoonTrigger() {
+  const ev = state.bloodMoon;
+  if (!ev || ev.started || state.mode !== 'playing') return false;
+  const remaining = TIME_LIMIT - state.elapsed;
+  const coresComplete = state.shardCount >= SHARD_DEFS.length;
+  if (coresComplete || remaining <= BLOOD_MOON_TRIGGER_SECONDS) {
+    return startBloodMoonEvent(coresComplete ? 'cores' : 'timer');
+  }
+  return false;
+}
+function updateBloodMoonVisuals() {
+  const ev = state.bloodMoon;
+  if (!ev || !ev.started) return;
+  const t = Math.max(0, state.elapsed - ev.startAt);
+  const whiteProgress = clamp(t / BLOOD_MOON_WHITE_SET_SECONDS, 0, 1);
+  const whiteEase = bloodMoonEase(whiteProgress);
+  const whiteAz = ev.baseAz + BLOOD_MOON_WHITE_AZ_OFFSET * whiteEase;
+  const whiteEl = ev.baseEl + (BLOOD_MOON_WHITE_END_ELEVATION - ev.baseEl) * whiteEase;
+  bloodMoonDirectionFromAzEl(whiteAz, whiteEl, ev.whiteMoonDir);
+  ev.whiteMoonOpacity = 1 - bloodMoonEase((whiteProgress - 0.82) / 0.18);
+  const riseProgress = clamp(t / BLOOD_MOON_RISE_SECONDS, 0, 1);
+  const riseEase = bloodMoonEase(riseProgress);
+  const redEl = BLOOD_MOON_RED_START_ELEVATION + (BLOOD_MOON_FINAL_ELEVATION - BLOOD_MOON_RED_START_ELEVATION) * riseEase;
+  bloodMoonDirectionFromAzEl(ev.baseAz + BLOOD_MOON_RED_AZ_OFFSET, redEl, ev.bloodMoonDir);
+  ev.bloodMoonOpacity = bloodMoonEase(t / 2.4);
+  ev.blood = bloodMoonEase(t / BLOOD_MOON_SKY_SECONDS);
+  ev.bloodFlow = bloodMoonEase((t - 5.5) / BLOOD_MOON_FLOW_SECONDS);
+  ev.bloodMoonRadius = BLOOD_MOON_RADIUS;
+  bloodMoonDirectionFromAzEl(ev.baseAz + BLOOD_MOON_FACE_AZ_OFFSET, BLOOD_MOON_FACE_ELEVATION, ev.faceDir);
+  const faceProgress = clamp((t - BLOOD_MOON_RISE_SECONDS - BLOOD_MOON_FACE_DELAY_SECONDS) / BLOOD_MOON_FACE_REVEAL_SECONDS, 0, 1);
+  ev.cloudReveal = bloodMoonEase(faceProgress);
+  ev.faceReveal = bloodMoonEase(clamp((faceProgress - 0.10) / 0.90, 0, 1));
+  ev.lightDir.copy(ev.bloodMoonDir);
+  if (ev.lightDir.y < 0.18) {
+    const horizontal = Math.hypot(ev.lightDir.x, ev.lightDir.z) || 1;
+    const cosLimit = Math.sqrt(1 - 0.18 * 0.18);
+    ev.lightDir.set(ev.lightDir.x / horizontal * cosLimit, 0.18, ev.lightDir.z / horizontal * cosLimit).normalize();
+  }
+  if (!ev.zenithAnnounced && t >= BLOOD_MOON_RISE_SECONDS) {
+    ev.zenithAnnounced = true;
+    showToast('血月当空 · 云层开始散开，抬头看天', 3600);
+  }
+}
 function updateNightAtmosphere() {
+  if (state.bloodMoon && state.bloodMoon.started) updateBloodMoonVisuals();
+  const blood = state.bloodMoon && state.bloodMoon.active ? state.bloodMoon : null;
+  const bloodAmount = blood ? clamp(blood.blood, 0, 1) : 0;
+  if (state.scene.background) state.scene.background.copy(BLOOD_BASE_COLORS.background).lerp(BLOOD_TINT_COLORS.background, bloodAmount);
+  if (state.scene.fog) state.scene.fog.color.copy(BLOOD_BASE_COLORS.fog).lerp(BLOOD_TINT_COLORS.fog, bloodAmount);
+  if (state.hemi) {
+    state.hemi.color.copy(BLOOD_BASE_COLORS.hemiSky).lerp(BLOOD_TINT_COLORS.hemiSky, bloodAmount);
+    state.hemi.groundColor.copy(BLOOD_BASE_COLORS.hemiGround).lerp(BLOOD_TINT_COLORS.hemiGround, bloodAmount);
+    state.hemi.intensity = 0.34 + 0.04 * bloodAmount;
+  }
+  if (state.sun) state.sun.color.copy(BLOOD_BASE_COLORS.sun).lerp(BLOOD_TINT_COLORS.sun, bloodAmount);
+  if (state.fill) {
+    state.fill.color.copy(BLOOD_BASE_COLORS.fill).lerp(BLOOD_TINT_COLORS.fill, bloodAmount);
+    state.fill.intensity = 0.12 + 0.05 * bloodAmount;
+  }
+  if (state.scene) state.scene.environmentIntensity = 0.1 + 0.04 * bloodAmount;
   const progress = clamp(state.elapsed / Math.max(1, TIME_LIMIT), 0, 1);
   state.nightProgress = progress;
-  state.skyPhase = (progress * (TIME_LIMIT / NIGHT_CYCLE_SECONDS)) % 1;
+  // Normal and hard rounds both traverse the full night relative to their round duration.
+  state.skyPhase = progress % 1;
   computeMoonDirection(state.skyPhase, state.moonDir);
   // The closing night shrinks visibility by thickening the environmental fog. Torch light stays
   // at baseline; the moon directional light is dimmed when drifting clouds cover the moon.
   if (state.scene.fog) {
     const fogBase = FOG_BASE_DENSITY + (FOG_FINAL_DENSITY - FOG_BASE_DENSITY) * Math.pow(progress, 1.35);
-    state.scene.fog.density = fogBase * (state.blindActive ? 1.6 : 1);
+    state.scene.fog.density = fogBase * (state.blindActive ? 1.6 : 1) * (blood ? 1 + 0.14 * bloodAmount : 1);
   }
   const p = state.playerRoot ? state.playerRoot.position : state.camera.position;
+  const sunDir = blood ? blood.lightDir : state.moonDir;
   if (state.sun) {
-    state.sun.position.copy(p).addScaledVector(state.moonDir, 94);
+    state.sun.position.copy(p).addScaledVector(sunDir, 94);
     state.sun.target.position.copy(p);
     state.sun.target.updateMatrixWorld();
   }
   if (state.sky) {
-    updateNightSky(state.sky, { time: state.elapsed, phase: state.skyPhase, camera: state.camera, moonDir: state.moonDir });
+    updateNightSky(state.sky, { time: state.elapsed, phase: state.skyPhase, camera: state.camera, moonDir: state.moonDir, bloodMoon: blood });
     const transmission = state.sky.moonTransmission == null ? 1 : state.sky.moonTransmission;
-    if (state.sun) state.sun.intensity = MOON_BASE_INTENSITY * (MOON_CLOUD_MIN + (1 - MOON_CLOUD_MIN) * transmission);
+    if (state.sun) {
+      if (blood) state.sun.intensity = MOON_BASE_INTENSITY * (0.82 + 0.24 * blood.blood) * (0.8 + 0.2 * blood.bloodMoonOpacity);
+      else state.sun.intensity = MOON_BASE_INTENSITY * (MOON_CLOUD_MIN + (1 - MOON_CLOUD_MIN) * transmission);
+    }
   }
 }
 
@@ -1291,6 +1556,7 @@ function toggleView(nextMode) {
   }
   state.cameraSnap = true;
   updateViewVisuals();
+  updateBloodMoonHud();
   showToast(state.viewMode === 'first' ? '第一人称视角' : '第三人称跟随视角', 1400);
   return state.viewMode;
 }
@@ -3116,6 +3382,7 @@ function collectShard(shard) {
   shard.manualPickup = false;
   shard.group.visible = false;
   state.shardCount += 1;
+  state.coreOrder.push(shard.index);
   const firstScore = !shard.scored;
   if (firstScore) {
     shard.scored = true;
@@ -3146,6 +3413,7 @@ function restoreCoreToWorld(shard, point) {
   if (!shard.position) shard.position = new THREE.Vector3();
   shard.position.set(point.x, point.y, point.z);
   state.shardCount = Math.max(0, state.shardCount - 1);
+  state.coreOrder = state.coreOrder.filter((index) => index !== shard.index);
   updateHud();
   return true;
 }
@@ -3324,14 +3592,14 @@ function dropItemFromSlot(source, index, quantity = 1) {
   const point = forwardDropPoint(0.55);
   const playing = state.mode === 'playing';
   let dropped = 0;
-  if (item.coreIndex != null) {
-    const shard = state.shards[item.coreIndex];
+  if (item.questCore) {
+    const coreIndex = state.coreOrder.length ? state.coreOrder[state.coreOrder.length - 1] : state.shards.findIndex((shard) => shard.collected);
+    const shard = coreIndex >= 0 ? state.shards[coreIndex] : null;
+    if (!shard) return false;
     slot.count -= 1;
     if (slot.count <= 0) slots[slotIndex] = null;
-    if (shard) {
-      restoreCoreToWorld(shard, point);
-      dropped = 1;
-    }
+    restoreCoreToWorld(shard, point);
+    dropped = 1;
   } else {
     const requested = Math.max(1, Math.floor(Number(quantity) || 1));
     dropped = Math.min(slot.count, requested);
@@ -3542,7 +3810,7 @@ function hotbarHint(slot) {
   if (item.use && item.use.type === 'flashlight') {
     return item.name + ' · 电量 ' + formatBattery(slot.batterySeconds) + 's · 左键/R 开关 · G 丢弃';
   }
-  if (item.coreIndex != null) return item.name + ' · 任务物品 · G 丢弃';
+  if (item.questCore) return item.name + ' ×' + slot.count + ' · 任务物品 · G 丢弃 1 枚';
   if (item.use && item.use.type === 'xray') return item.name + ' ×' + slot.count + ' · R 使用 · G 丢弃';
   if (item.passive) return item.name + ' ×' + slot.count + ' · 被动携带 · G 丢弃';
   return item.name + ' ×' + slot.count + ' · G 丢弃';
@@ -3674,8 +3942,8 @@ function useSelectedItem() {
   if (use && use.type === 'flashlight') {
     return toggleFlashlight();
   }
-  if (item && item.coreIndex != null) {
-    showToast(item.name + ' 是任务物品：按 G 或在行囊中丢弃，可暂时摆脱希夷；再次拾取后仍计入撤离所需核心。', 2800);
+  if (item && item.questCore) {
+    showToast(item.name + ' ×' + slot.count + ' 已叠放：按 G 或在行囊中丢弃，每次只丢 1 枚，可暂时摆脱希夷；再次拾取后仍计入撤离所需核心。', 3000);
     return false;
   }
   if (item && item.passive) {
@@ -3858,7 +4126,7 @@ function showInventoryMenu(source, index, x, y) {
   const title = ui.inventoryMenuTitle;
   if (title) title.textContent = ITEMS[slot.id].name + ' ×' + slot.count;
   const dropAll = ui.inventoryMenu.querySelector('[data-action="drop-all"]');
-  if (dropAll) dropAll.hidden = !(slot.count > 1);
+  if (dropAll) dropAll.hidden = !(slot.count > 1) || !!ITEMS[slot.id].questCore;
   ui.inventoryMenu.hidden = false;
   ui.inventoryMenu.style.left = '0px';
   ui.inventoryMenu.style.top = '0px';
@@ -4739,6 +5007,7 @@ function frame(now) {
         state.lastHudUpdate = now;
       }
       updateMonsters(dt);
+      checkBloodMoonTrigger();
     }
   } else if (state.mode === 'extracting' || state.mode === 'won') {
     state.elapsed += state.mode === 'extracting' ? dt : 0;
@@ -4784,6 +5053,7 @@ function frame(now) {
 
 /* ---------- init / public debug API ---------- */
 async function init() {
+  startLoaderPresentation();
   GameAudio.loadGameAudio();
   initRenderer();
   bindInput();
@@ -4811,7 +5081,10 @@ async function init() {
   state.lastTime = performance.now();
   state.mode = 'playing';
   state.ready = true;
-  setHidden(ui.loader, true);
+  if (!QA_HOLD_LOADER) {
+    stopLoaderPresentation();
+    setHidden(ui.loader, true);
+  }
   setHidden(ui.hud, false);
   state.pointerLockUnavailable = !pointerLockSupported() || QA_BYPASS_POINTER_LOCK;
   updateViewVisuals();
@@ -4982,6 +5255,7 @@ async function init() {
         updateChests(dt);
         updatePrompt();
         updateMonsters(dt);
+        checkBloodMoonTrigger();
         updateCamera(dt);
         updateFlashlightState(dt);
         updateAsh(dt);
@@ -5060,6 +5334,7 @@ async function init() {
     getAudioInfo() { return GameAudio.getAudioInfo(); },
     reviveDownedPlayer(target, reviver = null) { return reviveDownedPlayer(target, reviver); },
     getSettings() { return { ...settings }; },
+    getDifficultyInfo() { return { id: DIFFICULTY.id, name: DIFFICULTY.name, timeLimitSeconds: TIME_LIMIT, hard: DIFFICULTY.id === 'hard' }; },
     getCharacter() {
       return {
         id: state.characterId, name: state.characterMeta ? state.characterMeta.name : '',
@@ -5115,7 +5390,7 @@ async function init() {
     },
     getSkyInfo() {
       return {
-        present: !!state.sky, phase: Number(state.skyPhase.toFixed(4)), elapsed: Number(state.elapsed.toFixed(2)), cycleSeconds: NIGHT_CYCLE_SECONDS,
+        present: !!state.sky, phase: Number(state.skyPhase.toFixed(4)), elapsed: Number(state.elapsed.toFixed(2)), cycleSeconds: TIME_LIMIT, difficulty: DIFFICULTY.id,
         moonDirection: { x: Number(state.moonDir.x.toFixed(4)), y: Number(state.moonDir.y.toFixed(4)), z: Number(state.moonDir.z.toFixed(4)) },
         moonLightIntensity: state.sun ? state.sun.intensity : null, fogDensity: state.scene.fog ? state.scene.fog.density : null,
         fogBase: FOG_BASE_DENSITY, fogFinal: FOG_FINAL_DENSITY, visibilityProgress: Number(state.nightProgress.toFixed(4)),
@@ -5124,6 +5399,58 @@ async function init() {
         cloudTextureSize: state.sky?.cloudTex?.image ? [state.sky.cloudTex.image.width || state.sky.cloudTex.image.naturalWidth || 0, state.sky.cloudTex.image.height || state.sky.cloudTex.image.naturalHeight || 0] : null,
         moonTransmission: state.sky?.moonTransmission == null ? 1 : Number(state.sky.moonTransmission.toFixed(4)),
         moonLightBase: MOON_BASE_INTENSITY, moonLightFloor: MOON_CLOUD_MIN,
+      };
+    },
+    startBloodMoon(reason = 'qa') { return startBloodMoonEvent(String(reason || 'qa')); },
+    setBloodMoonTime(seconds) {
+      const ev = state.bloodMoon;
+      if (!ev || !ev.started) return false;
+      ev.startAt = state.elapsed - Math.max(0, Number(seconds) || 0);
+      updateBloodMoonVisuals();
+      updateNightAtmosphere();
+      return true;
+    },
+    aimAtSkyTarget(target = 'face') {
+      const ev = state.bloodMoon;
+      if (!ev || !ev.started) return null;
+      const dir = target === 'bloodMoon' ? ev.bloodMoonDir : target === 'whiteMoon' ? ev.whiteMoonDir : ev.faceDir;
+      if (!dir) return null;
+      state.viewMode = 'first';
+      state.yaw = wrapYaw(Math.atan2(-dir.x, -dir.z));
+      state.fpPitch = clamp(Math.asin(clamp(dir.y, -1, 1)), -1.32, 1.32);
+      state.cameraSnap = true;
+      updateViewVisuals();
+      updateCamera(0.016);
+      return { yaw: state.yaw, fpPitch: state.fpPitch, target: { x: Number(dir.x.toFixed(4)), y: Number(dir.y.toFixed(4)), z: Number(dir.z.toFixed(4)) } };
+    },
+    getBloodMoonInfo() {
+      const ev = state.bloodMoon;
+      const vec = (value) => value ? { x: Number(value.x.toFixed(4)), y: Number(value.y.toFixed(4)), z: Number(value.z.toFixed(4)) } : null;
+      const types = state.monsterData && state.monsterData.types ? state.monsterData.types : {};
+      const audio = GameAudio.getAudioInfo ? GameAudio.getAudioInfo() : {};
+      return {
+        active: !!(ev && ev.active), started: !!(ev && ev.started), reason: ev ? ev.reason : '',
+        elapsed: ev && ev.started ? Number(Math.max(0, state.elapsed - ev.startAt).toFixed(2)) : 0,
+        progress: {
+          blood: Number(((ev && ev.blood) || 0).toFixed(4)), bloodFlow: Number(((ev && ev.bloodFlow) || 0).toFixed(4)),
+          bloodMoonOpacity: Number(((ev && ev.bloodMoonOpacity) || 0).toFixed(4)),
+          whiteMoonOpacity: Number((ev ? ev.whiteMoonOpacity : 1).toFixed(4)),
+          faceReveal: Number(((ev && ev.faceReveal) || 0).toFixed(4)), cloudReveal: Number(((ev && ev.cloudReveal) || 0).toFixed(4)),
+        },
+        whiteMoonDir: vec(ev && ev.whiteMoonDir), bloodMoonDir: vec(ev && ev.bloodMoonDir), faceDir: vec(ev && ev.faceDir), lightDir: vec(ev && ev.lightDir),
+        bloodMoonRadius: ev ? ev.bloodMoonRadius : null, faceSize: BLOOD_MOON_FACE_SIZE.slice(),
+        buffSummary: ev && ev.buffSummary ? { ...ev.buffSummary } : null,
+        ranges: {
+          robotVisionM: types.robot_sentinel && types.robot_sentinel.vision ? types.robot_sentinel.vision.rangeM : null,
+          ximangHearingM: types.ximang && types.ximang.hearing ? types.ximang.hearing.rangeM : null,
+          xiyiDetectionM: types.xiyi && types.xiyi.ghost ? types.xiyi.ghost.detectionRangeM : null,
+        },
+        audio: {
+          requested: !!audio.bloodMoonRequested,
+          playing: !!audio.bloodMoonPlaying,
+          ambientSuppressed: !!(window.AshenAmbient && window.AshenAmbient.getInfo && window.AshenAmbient.getInfo().suppressed),
+        },
+        skyTextures: { cloud: !!state.sky?.cloudTex, moon: !!state.sky?.moonTex, face: !!state.sky?.faceTex, bloodMoon: !!state.sky?.bloodMoonTex },
       };
     },
     getXrayState() {
@@ -5142,7 +5469,7 @@ async function init() {
     setXrayRemaining(seconds) { if (state.xrayActive) { state.xrayUntil = state.elapsed + Math.max(0, Number(seconds) || 0); updateXrayHud(true); } return state.xrayActive; },
     getStats() {
       const info = state.renderer.info.render;
-      return { calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0, monstersEnabled: !!state.monstersEnabled, monsters: state.monsterSystem ? state.monsterSystem.monsters.length : 0, stealthRemaining: getStealthRemaining(), armorCount: itemCount('revive_armor') }; 
+      return { difficulty: DIFFICULTY.id, timeLimitSeconds: TIME_LIMIT, calls: info.calls, triangles: info.triangles, points: info.points, lines: info.lines, elapsed: state.elapsed, shards: state.shardCount, openedDoors: state.openedDoors.size, mode: state.mode, spells: state.spells.length, ash: !!state.ash, score: state.score, timeLeft: Math.max(0, TIME_LIMIT - state.elapsed), pickables: state.pickables.length, viewMode: state.viewMode, chestsOpened: state.chests.filter((c) => c.opened).length, solids: state.solids.length, inventory: { ...state.inventory }, hotbar: state.hotbar.map((slot) => slot ? { id: slot.id, count: slot.count } : null), bagUsed: state.bag.filter(Boolean).length, selected: state.hotbarSelected, xrayActive: state.xrayActive, torches: state.environment ? state.environment.torches.length : 0, ivyLeaves: state.environment && state.environment.ivy ? state.environment.ivy.leaves : 0, wallTextures: state.environment && state.environment.wallTextures ? state.environment.wallTextures.replaced.length : 0, monstersEnabled: !!state.monstersEnabled, monsters: state.monsterSystem ? state.monsterSystem.monsters.length : 0, stealthRemaining: getStealthRemaining(), armorCount: itemCount('revive_armor') }; 
     },
     getGateSeals() { return { passThroughDoors: PASS_THROUGH_DOOR_IDS.slice(), zones: EXTRA_GATE_ZONES.map((z) => ({ zone: z.zone, name: z.nameZh, sealEdges: z.sealEdges.map((edge) => edge.join(':')) })), totalSealMeshes: state.sealedWallMeshes ? state.sealedWallMeshes.length : 0 }; },
     getSealedRooms() {
@@ -5170,6 +5497,7 @@ async function init() {
     },
     getTarget() { return nextObjectiveTarget(); },
   };
+  if (QA_FORCE_BLOOD_MOON) startBloodMoonEvent('qa');
   window.__ashenReady = true;
   if (new URLSearchParams(location.search).has('qa')) console.info('[ashen] qa mode');
 }
@@ -5177,9 +5505,9 @@ async function init() {
 init().catch((error) => {
   console.error(error);
   state.mode = 'error';
-  ui.loaderDetail.textContent = '载入失败，请确认本地服务器正在运行并刷新重试。';
+  stopLoaderPresentation();
   if (ui.loaderError) {
-    ui.loaderError.textContent = (error && error.message) ? error.message : String(error);
+    ui.loaderError.textContent = '载入失败，请确认本地服务器正在运行并刷新重试。' + ((error && error.message) ? '\n' + error.message : '');
     ui.loaderError.hidden = false;
   }
 });
