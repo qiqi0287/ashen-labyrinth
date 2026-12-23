@@ -1,9 +1,11 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.9.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.9.1/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
-> **2026-12-23（v1.9.0）5 怪物 / 手电筒 / 物品丢弃 / 致盲更新：** 对局固定 5 只怪物——3 台示警机器人 + 1 只希盲 + 1 只希夷，开局在全图可通行格随机刷新且远离出生/复活点。新增的希盲（蒙眼、约 80 m 圆形听觉、8 m/s 循声 A* 寻路、0.5 秒静默脱离）与希夷（近地悬浮、无视墙门、26 m 核心 / 攻击索敌、接触致盲减速、光照 2 秒驱散 / 5 秒随机重生）均为本项目本地 Blender 自制模型（`game/assets/models/monsters/`、`tools/monster-assets/`、`docs/game/monster_assets_preview/`）。示警机器人新增 2 秒视野记忆。新宝箱道具手电筒（累计 20 秒电量，鼠标左键 / R 开关）与余烬核心都进入行囊；快捷栏 G 丢弃、背包拖拽 / 右键丢弃、丢弃发声并可重新拾取。宝箱仍每箱只出一件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（约 40% / 40% / 20%）。详见 [QA 报告](../docs/game/QA_REPORT_MonstersItems_v1.md)。
+> **2026-12-23（v1.9.1）希夷半透明幽灵材质修订：** 希夷长袍 / 兜帽改为 RGBA 贴图驱动的 alpha BLEND 半透明幽灵布（alpha 约 0.50–0.69），同一纹理作自发光（factor 0.30）；加入暗色不透明兜帽内衬与眼窝材质，保留面具 / 眼缝对比。材质 5 个、primitive 5 个、透明材质 2 个；几何 9,600 tris / 17 骨与 4 个动画不变。详见 [Xiyi 幽灵材质 QA](../docs/game/QA_REPORT_XiyiGhost_v1.md)。
+>
+> **此前更新（2026-12-23，v1.9.0）5 怪物 / 手电筒 / 物品丢弃 / 致盲更新：** 对局固定 5 只怪物——3 台示警机器人 + 1 只希盲 + 1 只希夷，开局在全图可通行格随机刷新且远离出生/复活点。新增的希盲（蒙眼、约 80 m 圆形听觉、8 m/s 循声 A* 寻路、0.5 秒静默脱离）与希夷（近地悬浮、无视墙门、26 m 核心 / 攻击索敌、接触致盲减速、光照 2 秒驱散 / 5 秒随机重生）均为本项目本地 Blender 自制模型（`game/assets/models/monsters/`、`tools/monster-assets/`、`docs/game/monster_assets_preview/`）。示警机器人新增 2 秒视野记忆。新宝箱道具手电筒（累计 20 秒电量，鼠标左键 / R 开关）与余烬核心都进入行囊；快捷栏 G 丢弃、背包拖拽 / 右键丢弃、丢弃发声并可重新拾取。宝箱仍每箱只出一件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（约 40% / 40% / 20%）。详见 [QA 报告](../docs/game/QA_REPORT_MonstersItems_v1.md)。
 >
 > **此前更新（2026-12-23，v1.8.1）正脸嘴型对称修复：** 以双眼中心为中线重新绘制两角色正面嘴型（菲八为对称小张口、糯糯为单弧微笑），并同步平滑旧嘴区域的 NormalGL / ORM，去除残留的旧嘴线阴影。保留 23 骨、单一材质与 Idle/Walk/Run，最终 GLB、4K 贴图与静态头像更新已通过 glTF Validator 与角色预览/浏览器 QA。详见 [嘴型修复 QA](../docs/game/QA_REPORT_CharacterMouthFix_v1.md) 与 [前后对照](../docs/game/character_mouthfix_final/)。
 >
@@ -18,16 +20,22 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.9.0，含 5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃与致盲更新；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.9.1，含 5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲与希夷半透明幽灵长袍；根链接自动跳转到 `/game/`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-23 怪物扩容、手电筒、物品丢弃与致盲（v1.9.0，最新）
+## 2026-12-23 希夷半透明幽灵材质修订（v1.9.1，最新）
+
+- **半透明长袍**：`MAT_xiyi_robe` 改为 alpha BLEND、双面，使用 `textures/xiyi_robe.png` 的 RGBA alpha（0.50–0.69）；同一贴图作为 `emissiveTexture`，符文与布面在暗处微亮，斑驳透光处可以看到里层袖片、雾尾与背景。
+- **暗部保持**：新增不透明 `MAT_xiyi_void` 用于兜帽内衬与眼窝；骨面具、发光眼缝、断环与雾尾不变，暗部对比保留。
+- **技术数据**：9,600 tris / 17 骨 / 3 内嵌 PNG（robe、mist 为 RGBA）/ 5 材质 / 5 primitives；GLB 2,571,160 B，透明材质 2 个。glTF Validator 0 errors、Three.js 15/15、怪物档案 17/17、怪物 AI 42/42。详见 [Xiyi 幽灵材质 QA](../docs/game/QA_REPORT_XiyiGhost_v1.md)。
+
+## 2026-12-23 怪物扩容、手电筒、物品丢弃与致盲（v1.9.0，上一版）
 
 - **5 只随机怪物**：每局开始时由 `game/play/monsters.js` 在 32×32 导航格中随机挑选可站立、可通行且彼此相隔的出生点（远离玩家出生 / 复活点 30 m 以上），配置 3 台示警机器人 + 1 只希盲 + 1 只希夷。机器人沿随机导航点游荡，仍使用 14 m / 70° 扇形视野与 2 秒视野记忆；地面怪物使用 32×32 网格 A* 寻路，并在每帧按门开关过滤阻断边。
 - **希盲（Ximang）**：无视觉、双眼完全被绷带蒙住的瘦长怪物；半径约 80 m 的圆形听觉接收奔跑、开箱、攻击、拾取 / 使用 / 丢弃、开关门与手电筒声音；听见后以约 8 m/s 沿 A* 路径绕开墙与关闭的门追击，最后一声后静默 0.5 秒失去锁定。自制约 15,336 tris / 26 骨，动作 Idle / Walk / Run / Attack。
-- **希夷（Xiyi）**：近地悬浮的古老灵魂，直接穿过所有墙与门；常态速度 2.6 m/s（等于玩家步行），索敌时约 1.7 m/s。普通状态下被动；被攻击后约 8 秒激怒，或玩家携带余烬核心进入 26 m 圆形感知范围时索敌。接触不造成伤害，而是令玩家视野收缩、移速 ×0.5 并显示致盲遮罩；丢下全部核心解除核心索敌。手电筒持续照满 2 秒可驱散，5 秒后在可通行随机位置重生。自制约 9,600 tris / 17 骨 / Float / Drift / Loom / Dispel。
+- **希夷（Xiyi）**：近地悬浮的古老灵魂，直接穿过所有墙与门；常态速度 2.6 m/s（等于玩家步行），索敌时约 1.7 m/s。普通状态下被动；被攻击后约 8 秒激怒，或玩家携带余烬核心进入 26 m 圆形感知范围时索敌。接触不造成伤害，而是令玩家视野收缩、移速 ×0.5 并显示致盲遮罩；丢下全部核心解除核心索敌。手电筒持续照满 2 秒可驱散，5 秒后在可通行随机位置重生。自制约 9,600 tris / 17 骨 / 5 材质（半透明长袍 + 雾带）/ Float / Drift / Loom / Dispel。
 - **手电筒**：宝箱专属道具，`stackLimit=1`，每件独立保存 20 秒电量；开启时耗电、关闭时不耗电，耗尽自动关闭；选中后鼠标左键或 R 开关，切换到其它快捷栏自动关闭。光照采用 SpotLight + 加色光锥，并对怪物系统暴露光锥信息用于希夷驱散。
 - **物品丢弃**：快捷栏选中的道具按 G 丢 1 个；背包内把道具拖到丢弃区丢整叠，或右键菜单丢弃 1 个 / 全部。非核心物品生成可经 E / 左键拾取的场景掉落物；余烬核心丢弃后还原为场景中原来的核心对象并相应扣减 `state.shardCount`。所有丢弃都会触发 `drop` 声音事件；延迟到暂停恢复后的背包丢弃也会被希盲听到（隐匿时除外）。
 - **宝箱**：仍为 `weighted_pick` 每箱单件；`loot_tables.json` 已升至 version 3，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（实际约 40% / 40% / 20%），仅保留槽位 4 为预留。
@@ -58,8 +66,8 @@
 - **管理范围**：`game/`、`tools/`、`vendor/`、`updater/`。默认**只清理 `game/`、`updater/`** 中不在最新清单里的旧运行文件；`tools/`、`vendor/` 中不属于线上版本的额外源码/第三方文件始终保留，不再提供严格 tools 清理。所有 `*.md`/README、`docs/`、QA 文件、根目录其他文件、`*.log`、隐藏文件和 `updater/manifest.json` 不参与删除或更新。更新至少包含 `.js/.css/.html/.json` 文本与二进制资产；清单不包含文档和 QA 工具。
 - **浏览器要求**：Microsoft Edge / Google Chrome（支持 `showDirectoryPicker` 与 OPFS/File System Access API），必须通过 HTTPS 或 localhost 打开并联网；首次选择文件夹会请求读写权限。Firefox / Safari 不支持。从本机已有 `updater/` 打开时，页面会从官方站点的 `/updater/manifest.json` 读取最新清单（GitHub Pages 允许跨域读取）。
 - **防呆与安全**：只接受清单声明范围内的相对路径，拒绝 `..`、绝对路径、重复路径和不在格式内的哈希；路径文本全部用 `textContent` 渲染。下载失败或哈希校验失败会中止，已成功的写入不回滚，重新扫描即可继续；只有当前选中的文件夹可被读写，本地数据不上传。
-- **部署后验证**：`updater_live_qa_log.txt` 记录线上 `/updater/` 清单载入、本机 `127.0.0.1:8123/updater/` 通过 CORS 读取官方最新清单、线上 `/game/` 第 06 项等；安全修订后的线上清单为 64 文件（排除 README/markdown），v1.7 源码包复核为 0 变化。
-- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/安全范围/忽略日志与缓存目录）及部署清单生成；12 项通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 64 文件清单载入、合成清单下默认 2 新增/2 更新/1 删除计划、无严格 tools 开关、下载 4 个变化文件并写入（SHA-256 校验）、删除 1 个游戏废弃文件、保留 logs/tools 额外源码/vendor 额外文件/README/game README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- **部署后验证**：`updater_live_qa_log.txt` 记录线上 `/updater/` 清单载入、本机 `127.0.0.1:8123/updater/` 通过 CORS 读取官方最新清单、线上 `/game/` 第 06 项等；当前 v1.9.1 线上清单为 74 文件（排除 README/markdown），v1.7 源码包复核为 0 变化。
+- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/安全范围/忽略日志与缓存目录）及部署清单生成；12 项通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 74 文件清单载入、合成清单下默认 2 新增/2 更新/1 删除计划、无严格 tools 开关、下载 4 个变化文件并写入（SHA-256 校验）、删除 1 个游戏废弃文件、保留 logs/tools 额外源码/vendor 额外文件/README/game README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
 
 ## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（历史）
 
@@ -167,6 +175,7 @@
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
 - 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始菜单、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
+- v1.9.1 希夷半透明幽灵材质 QA：`tools/monster-assets/qa/three_glb_qa.mjs` 15/15（含 alpha robe 检查）、官方 glTF Validator 0 errors、`v19_monster_archive_qa.mjs` 17/17、`v19_monster_ai_qa.mjs` 42/42；详见 [QA_REPORT_XiyiGhost_v1.md](../docs/game/QA_REPORT_XiyiGhost_v1.md)、日志 `docs/game/v19_*_qa_log.txt` 与 `tools/monster-assets/qa/`。
 - v1.9.0 怪物 / 道具 QA：`monster_qa.mjs`（45 项：5 怪物加载与类型组成、随机出生、2 秒视野记忆、三选一权重、水泡、复活甲、怪物档案与旧 QA 隔离；**FINAL_ISSUES []**）、`v19_monster_ai_qa.mjs`（42 项：随机出生、导航墙 / 门过滤、希盲约 80 m 听觉 / 0.5 秒静默 / A* 寻路、希夷 26 m 索敌 / 致盲 / 光照 2 秒驱散 / 5 秒随机重生）、`v19_item_ui_qa.mjs`（28 项：左键手电筒、20 秒电量、G / 右键 / 拖拽丢弃、核心回场景、拾取与声音）、`v19_monster_archive_qa.mjs`（17 项：三类型、模型、动作、感知文案与页签切换）；报告 [QA_REPORT_MonstersItems_v1.md](../docs/game/QA_REPORT_MonstersItems_v1.md)，日志 `docs/game/monster_qa_log.txt`、`docs/game/v19_*_qa_log.txt`，截图 `docs/game/v19_qa_*.png`、`archive_qa_*.png`。
 - 测试截图：`docs/game/game_qa_*.png`（含 `game_qa_11_backpack.png`、`game_qa_15_whiteeye.png`、`game_qa_16_aim_prompt.png`、`game_qa_17_sealed_armory.png`、`game_qa_18_chest_closed.png`、`game_qa_19_chest_open.png`）、`docs/game/map_qa_01_spawn.png`、`map_qa_02_core2.png`、`map_qa_03_torch.png`、`map_qa_04_chest_closed.png`、`map_qa_05_chest_open.png`、`docs/game/chest_qa_*.png`、`docs/game/characters_qa_*.png`、`docs/game/controls_headed_qa_*.png`；模型对比：[DaniaTripo_v4_before_after_head.jpg](../docs/dania-tripo/DaniaTripo_v4_before_after_head.jpg)；动作对比：[v41_run_side_sheet.jpg](../docs/dania-tripo/v4_1_refine/renders/v41_run_side_sheet.jpg)。
 

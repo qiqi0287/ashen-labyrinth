@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T11:32:40.733Z",
-  "label": "v1.9.0",
+  "generatedAt": "2026-12-23T12:39:37.237Z",
+  "label": "v1.9.1",
   "managed": [
     "game/",
     "tools/",
@@ -128,8 +128,8 @@
     },
     {
       "path": "game/assets/models/monsters/xiyi.glb",
-      "size": 2428900,
-      "sha256": "d9bbb03f334fa7c0cc639a236b8934ff1c597e8aadf973f4ebcf8a38eb73d991"
+      "size": 2571160,
+      "sha256": "e399ddc2a415454786d3a4e06d233f886633df492a85b421d027a4450bbcf2b2"
     },
     {
       "path": "game/assets/models/RobotExpressive.glb",
@@ -397,6 +397,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 187912963,
+  "totalBytes": 188055223,
   "fileCount": 74
 }
