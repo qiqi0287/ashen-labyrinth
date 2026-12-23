@@ -1,9 +1,11 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.9.1/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.10.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
-> **2026-12-23（v1.9.1）希夷半透明幽灵材质修订：** 希夷长袍 / 兜帽改为 RGBA 贴图驱动的 alpha BLEND 半透明幽灵布（alpha 约 0.50–0.69），同一纹理作自发光（factor 0.30）；加入暗色不透明兜帽内衬与眼窝材质，保留面具 / 眼缝对比。材质 5 个、primitive 5 个、透明材质 2 个；几何 9,600 tris / 17 骨与 4 个动画不变。详见 [Xiyi 幽灵材质 QA](../docs/game/QA_REPORT_XiyiGhost_v1.md)。
+> **2026-12-23（v1.10.0）全局氛围音乐《灰幕回廊 · 余烬长夜》：** 新增 60 秒无缝循环原创暗黑氛围曲（d小调 / 60 BPM / 3/4，垫音 + 低音 drone + 玻璃八音盒 + 远钟 + 气声 + 大厅混响），音频为 32 kHz 立体声 WAV、7,680,044 B。四个游戏页面都通过 `game/ambient.js` 接入：首次点击 / 按键后启动，Web Audio 无缝循环，会话内跨页续播；追猎音乐出现时自动压低（0.36→0.11）；`M` 切换静音 / 开启（localStorage 持久化）。音乐是项目原创合成，抖音 / 汽水音乐只用于找参考，未使用第三方录音。详见 [氛围音乐 QA](../docs/game/QA_REPORT_AmbientMusic_v1.md)。
+>
+> **此前更新（2026-12-23，v1.9.1）希夷半透明幽灵材质修订：** 希夷长袍 / 兜帽改为 RGBA 贴图驱动的 alpha BLEND 半透明幽灵布（alpha 约 0.50–0.69），同一纹理作自发光（factor 0.30）；加入暗色不透明兜帽内衬与眼窝材质，保留面具 / 眼缝对比。材质 5 个、primitive 5 个、透明材质 2 个；几何 9,600 tris / 17 骨与 4 个动画不变。详见 [Xiyi 幽灵材质 QA](../docs/game/QA_REPORT_XiyiGhost_v1.md)。
 >
 > **此前更新（2026-12-23，v1.9.0）5 怪物 / 手电筒 / 物品丢弃 / 致盲更新：** 对局固定 5 只怪物——3 台示警机器人 + 1 只希盲 + 1 只希夷，开局在全图可通行格随机刷新且远离出生/复活点。新增的希盲（蒙眼、约 80 m 圆形听觉、8 m/s 循声 A* 寻路、0.5 秒静默脱离）与希夷（近地悬浮、无视墙门、26 m 核心 / 攻击索敌、接触致盲减速、光照 2 秒驱散 / 5 秒随机重生）均为本项目本地 Blender 自制模型（`game/assets/models/monsters/`、`tools/monster-assets/`、`docs/game/monster_assets_preview/`）。示警机器人新增 2 秒视野记忆。新宝箱道具手电筒（累计 20 秒电量，鼠标左键 / R 开关）与余烬核心都进入行囊；快捷栏 G 丢弃、背包拖拽 / 右键丢弃、丢弃发声并可重新拾取。宝箱仍每箱只出一件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（约 40% / 40% / 20%）。详见 [QA 报告](../docs/game/QA_REPORT_MonstersItems_v1.md)。
 >
@@ -20,12 +22,20 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.9.1，含 5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲与希夷半透明幽灵长袍；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.10.0，含 5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲、希夷半透明幽灵长袍与全局氛围音乐；根链接自动跳转到 `/game/`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-23 希夷半透明幽灵材质修订（v1.9.1，最新）
+## 2026-12-23 全局氛围音乐《灰幕回廊 · 余烬长夜》（v1.10.0，最新）
+
+- **音乐文件**：`game/assets/audio/ambient_grey_veil.wav`，60.000 秒无缝循环，32 kHz 立体声 16-bit，7,680,044 B；作曲参数（D 小调、60 BPM、3/4、四段和声、52 个八音盒音符）保存在 `tools/qa-tools/generate_ambient_music.py` 与 `ambient_music_report.json`。
+- **全站接入**：`game/ambient.js` 作为一个 classic script 同时加载到开始界面、游戏本体、角色预览与怪物档案。首次 `pointerdown` / `keydown` 后启动；Web Audio 循环、会话内以 `sessionStorage` 保持播放位置，切换页面后继续。
+- **联动 / 控制**：追猎音乐通过 `GameAudio.setChaseMusic()` 通知氛围音乐自动压低（0.36 → 0.11），追猎结束恢复；`M` 键静音 / 开启并写入 `localStorage`，重新刷新生效；开始界面开发者说明和游戏内“操作”页都列出 M。
+- **原创与版权**：均为项目内 NumPy 程序化合成；抖音 / 汽水音乐检索到的恐怖悬疑、扭曲华尔兹曲目只作气质参考，未下载、未采样、未使用其旋律或录音。
+- 详见 [氛围音乐 QA](../docs/game/QA_REPORT_AmbientMusic_v1.md)。
+
+## 2026-12-23 希夷半透明幽灵材质修订（v1.9.1，上一版）
 
 - **半透明长袍**：`MAT_xiyi_robe` 改为 alpha BLEND、双面，使用 `textures/xiyi_robe.png` 的 RGBA alpha（0.50–0.69）；同一贴图作为 `emissiveTexture`，符文与布面在暗处微亮，斑驳透光处可以看到里层袖片、雾尾与背景。
 - **暗部保持**：新增不透明 `MAT_xiyi_void` 用于兜帽内衬与眼窝；骨面具、发光眼缝、断环与雾尾不变，暗部对比保留。
@@ -138,6 +148,7 @@
 | 鼠标移动（锁定后） | 转动视角；第三人称滚轮缩放 |
 | 按住 Alt | 临时显示鼠标光标，松开后重新锁定 |
 | Z | 第一 / 第三人称切换 |
+| M | 全局氛围音乐静音 / 开启（状态保存在 localStorage） |
 | 鼠标左键 | 准星交互 / 拾取；对准目标显示按键提示；选中手电筒时开关手电筒 |
 | E | 交互最近的门 / 宝箱 / 撤离门 / 核心 / 掉落物 |
 | B 或右下角行囊图标 | 打开 / 关闭 3×4 背包；可把道具拖到丢弃区或右键丢弃 1 个 / 全部 |
@@ -175,6 +186,7 @@
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
 - 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始菜单、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
+- v1.10.0 全局氛围音乐 QA：`ambient_music_qa.mjs` **19/19**（开始界面 / 角色预览 / 怪物档案 / 游戏本体四页首次手势启动、60 秒无缝循环、跨页位置续播、M 静音持久化、追猎自动压低 0.36→0.11；ISSUES []）；报告 [QA_REPORT_AmbientMusic_v1.md](../docs/game/QA_REPORT_AmbientMusic_v1.md)，日志 `docs/game/ambient_music_qa_log.txt`、`docs/game/ambient_music_qa_report.json`；音乐报告 `tools/qa-tools/ambient_music_report.json`。
 - v1.9.1 希夷半透明幽灵材质 QA：`tools/monster-assets/qa/three_glb_qa.mjs` 15/15（含 alpha robe 检查）、官方 glTF Validator 0 errors、`v19_monster_archive_qa.mjs` 17/17、`v19_monster_ai_qa.mjs` 42/42；详见 [QA_REPORT_XiyiGhost_v1.md](../docs/game/QA_REPORT_XiyiGhost_v1.md)、日志 `docs/game/v19_*_qa_log.txt` 与 `tools/monster-assets/qa/`。
 - v1.9.0 怪物 / 道具 QA：`monster_qa.mjs`（45 项：5 怪物加载与类型组成、随机出生、2 秒视野记忆、三选一权重、水泡、复活甲、怪物档案与旧 QA 隔离；**FINAL_ISSUES []**）、`v19_monster_ai_qa.mjs`（42 项：随机出生、导航墙 / 门过滤、希盲约 80 m 听觉 / 0.5 秒静默 / A* 寻路、希夷 26 m 索敌 / 致盲 / 光照 2 秒驱散 / 5 秒随机重生）、`v19_item_ui_qa.mjs`（28 项：左键手电筒、20 秒电量、G / 右键 / 拖拽丢弃、核心回场景、拾取与声音）、`v19_monster_archive_qa.mjs`（17 项：三类型、模型、动作、感知文案与页签切换）；报告 [QA_REPORT_MonstersItems_v1.md](../docs/game/QA_REPORT_MonstersItems_v1.md)，日志 `docs/game/monster_qa_log.txt`、`docs/game/v19_*_qa_log.txt`，截图 `docs/game/v19_qa_*.png`、`archive_qa_*.png`。
 - 测试截图：`docs/game/game_qa_*.png`（含 `game_qa_11_backpack.png`、`game_qa_15_whiteeye.png`、`game_qa_16_aim_prompt.png`、`game_qa_17_sealed_armory.png`、`game_qa_18_chest_closed.png`、`game_qa_19_chest_open.png`）、`docs/game/map_qa_01_spawn.png`、`map_qa_02_core2.png`、`map_qa_03_torch.png`、`map_qa_04_chest_closed.png`、`map_qa_05_chest_open.png`、`docs/game/chest_qa_*.png`、`docs/game/characters_qa_*.png`、`docs/game/controls_headed_qa_*.png`；模型对比：[DaniaTripo_v4_before_after_head.jpg](../docs/dania-tripo/DaniaTripo_v4_before_after_head.jpg)；动作对比：[v41_run_side_sheet.jpg](../docs/dania-tripo/v4_1_refine/renders/v41_run_side_sheet.jpg)。
@@ -182,7 +194,7 @@
 ## 已知限制
 
 - 增量更新器仅管理运行目录（game/tools/vendor/updater），不会同步 README、docs、源码包的 QA 工具或根目录其他文件；需要 Edge/Chrome、HTTPS/localhost 与联网，浏览器目录选择弹窗需用户手动确认。GitHub Pages 上的旧下载包若缺少第 06 项，仍需先手动打开 `/updater/`。
-- 当前音频包含 13 个程序化 WAV（锁定、追击、水泡、复活甲、脚步、开箱、拾取、使用、丢弃、开关门、手电筒），尚未加入全局音量 / 静音设置、环境音与角色语音；宝箱产出白眼 / 复活甲 / 手电筒三选一（权重 50 / 50 / 25，实际约 40% / 40% / 20%），`loot_tables.json` 的槽位 4 用于后续道具。
+- 当前音频包含 13 个程序化短音效 WAV 与 1 条 60 秒全局氛围音乐（`ambient_grey_veil.wav`）；M 可静音 / 恢复音乐，尚未加入音量滑杆、环境音分轨与角色语音；宝箱产出白眼 / 复活甲 / 手电筒三选一（权重 50 / 50 / 25，实际约 40% / 40% / 20%），`loot_tables.json` 的槽位 4 用于后续道具。
 - 对局中有 3 种 / 5 只怪物：3 台示警机器人与各 1 只希盲、希夷；没有联机，复活甲对“其他玩家的尸体仅复活”的分支只完成了数据与接口预留，正常单机对局不会触发。
 - 地面怪物使用 32×32 导航格 A* 寻路，不处理上下楼 / 垂直空间；希夷按设计无视墙门与楼层直飞。希盲的听觉圈、希夷的感知圈和驱散进度不在局内场景中绘制（档案页与提示文本中有说明）。
 - 地图扩域通过运行时缩放完成，门洞和地标同步放大；源 `DaniaMaze_v2.glb` / `maze_layout_v2.json` 未改。专属 `/maze/` 预览仍是 v2 原比例。
@@ -200,4 +212,4 @@
 - Three.js r187（MIT，本地 vendored）。
 - Dania Tripo v4 HQ（LOD0 级几何 + 5 部位拆分；课程非商业同人）。
 - RobotExpressive：Tomás Laulhé / Don McCurdy，CC0 1.0（详见 `game/assets/models/RobotExpressive-README.md`）。
-- 项目迷宫、界面、运行时环境细节、怪物名册/逻辑、复活甲与程序化音频（`game/assets/audio/`，由 `tools/qa-tools/generate_audio_assets.py` 合成）为本工程自制/程序化生成。
+- 项目迷宫、界面、运行时环境细节、怪物名册/逻辑、复活甲与程序化音频（`game/assets/audio/`，短音效由 `tools/qa-tools/generate_audio_assets.py` 合成；氛围音乐《余烬长夜》由 `tools/qa-tools/generate_ambient_music.py` 原创合成，不使用第三方录音或采样）为本工程自制/程序化生成。

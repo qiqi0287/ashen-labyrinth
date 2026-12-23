@@ -137,6 +137,7 @@ function stopChaseSource() {
 
 export function setChaseMusic(active) {
   wantedChase = !!active;
+  try { window.AshenAmbient?.setDuck?.(wantedChase); } catch {}
   if (!ready) return;
   if (wantedChase) startChaseSource();
   else stopChaseSource();
@@ -188,6 +189,7 @@ export function playItemDropDetached(volume = 0.85) {
 
 export function stopAllGameAudio() {
   wantedChase = false;
+  try { window.AshenAmbient?.setDuck?.(false); } catch {}
   stopChaseSource();
   if (ctx && ready) {
     try {
