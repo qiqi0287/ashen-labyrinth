@@ -27,7 +27,7 @@
 
     <section class="panel" aria-labelledby="latest-heading">
       <div class="panel-title"><span class="step-number">00</span><h2 id="latest-heading">最新完整游戏</h2></div>
-      <p class="panel-note">更新范围：<span id="managed-scope">game/、tools/、vendor/、updater/</span>。README、docs、根目录其他文件和你的个人文件不会被改动。</p>
+      <p class="panel-note">更新范围：<span id="managed-scope">game/、tools/、vendor/、updater/</span>。只清理 <code>game/</code>、<code>updater/</code> 中废弃的运行文件；README、docs、<code>tools/</code> 与 <code>vendor/</code> 的额外源码/第三方文件及你的个人文件都不会被删除或改动。</p>
       <div class="facts">
         <div><span>文件</span><strong id="fact-count">读取中…</strong></div>
         <div><span>总体积</span><strong id="fact-size">—</strong></div>
@@ -52,8 +52,9 @@
       <div class="panel-title"><span class="step-number">02</span><h2 id="check-heading">检查差异</h2></div>
       <div id="plan-summary" class="plan-summary"></div>
       <div class="options">
-        <label><input type="checkbox" id="option-cleanup" checked> 清理已废弃文件：删除 <code>game/</code>、<code>vendor/</code>、<code>updater/</code> 中不存在于最新版的旧文件。</label>
-        <label><input type="checkbox" id="option-strict"> 严格镜像 <code>tools/</code>：同时删除其中不存在于最新版的额外文件（可能清理源码包或个人工具）。</label>
+        <label><input type="checkbox" id="option-cleanup" checked> 清理已废弃文件：只删除 <code>game/</code>、<code>updater/</code> 中不存在于最新版的旧文件。</label>
+        <!-- Kept hidden for older cached updater.js clients; strict tools deletion is no longer offered. -->
+        <input type="checkbox" id="option-strict" hidden>
       </div>
       <div id="plan-lists" class="plan-lists"></div>
       <div class="update-actions">

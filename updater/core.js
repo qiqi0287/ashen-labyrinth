@@ -7,6 +7,7 @@ export const DEFAULT_IGNORE_PATTERNS = [
   '*.log',
   '*.tmp',
   '*.bak',
+  '*.md',
   '*.pyc',
   'node_modules',
   '__pycache__',

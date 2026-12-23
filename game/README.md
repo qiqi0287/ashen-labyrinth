@@ -1,9 +1,11 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.8/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
-> **2026-12-22 增量更新器：** 开始界面新增 **06 检查更新**，选择本地游戏根目录即可与线上最新清单比较，只新增/更新/清理变化的运行文件，无需重下整包；也可直接访问 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。更新范围是 `game/`、`tools/`、`vendor/`、`updater/`，不会改动 README、docs 与根目录其他文件。详见 [增量更新器 QA](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+> **2026-12-22/23 菲八 / 糯糯四视图优化：** 按正面发夹/帽带等证据推理补齐菲八缺失的 **right**、镜像补齐糯糯缺失的 **left** 视图；菲八 H3.5 结果因正面/背面中央竖缝弃用，改用 H3.1 四视图，糯糯采用 H3.5 四视图。最终 GLB 保留 23 骨基础骨架与 Idle/Walk/Run，4K 贴图与头像同步更新，角色预览/游戏内 QA 通过。详见 [角色优化 QA](../docs/game/QA_REPORT_CharacterOpt_v1.md) 与 [前后对照图](../docs/game/character_opt_final/)。
+
+> **2026-12-22 增量更新器（含安全修订）：** 开始界面新增 **06 检查更新**，选择本地游戏根目录即可与线上最新清单比较，只新增/更新/清理变化的运行文件，无需重下整包；也可直接访问 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。只清理 `game/`、`updater/` 中废弃的运行文件；`tools/`、`vendor/` 的额外源码/第三方文件与 README/docs 不会被删除或更新。详见 [增量更新器 QA](../docs/game/QA_REPORT_IncrementalUpdater_v1.md) 与 [误报修复记录](../docs/game/updater_hotfix_qa_log.txt)。
 >
 > **2026-12-22 夜云、角色灯光、宝箱掉率与镜头修复更新：** 移除跟随角色的随身点光（人物不再自带光晕）；夜空重构为 4 层射线平面云 + 连续薄雾，云层更浓密、近月侧有银色边缘光，云影会随机遮挡月光并按透光率调制月光强度；宝箱改为每次只抽 1 件，白眼与复活甲各 50%；并修复在补给舱等小道具旁旋转第三人称镜头时的突然放大。详见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
 >
@@ -12,19 +14,28 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为增量更新器版；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.8，含菲八 / 糯糯四视图优化与增量更新器安全修订；根链接自动跳转到 `/game/`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-22 增量更新器（最新）
+## 2026-12-22/23 菲八 / 糯糯四视图优化（最新）
+
+- **参考补齐**：用户给出的侧面图约定为菲八朝画面左 = left、糯糯朝画面右 = right；因此分别推理补齐缺失的 **right**（菲八）与 **left**（糯糯）。菲八的蓝色十字发夹只在角色自身左侧，right 由镜像后去除发夹的暗色连通块并做扩散式 inpaint；糯糯左右对称镜像。推理脚本 `tools/dania-tripo/prepare_chibi_refs_inferred.py`，分析与 4 视图面板见 [CHARACTER_OPT_REFERENCE_V2.md](../docs/game/CHARACTER_OPT_REFERENCE_V2.md) 与 [角色优化 QA](../docs/game/QA_REPORT_CharacterOpt_v1.md)。
+- **生成与选型**：H3.5 四视图 detailed 生成两角色（65 credits/个），菲八结果因正面/背面中央黑色竖缝弃用，糯糯采用；菲八回退 H3.1 四视图 detailed（60 credits）并采用。本轮共 190 credits，余额 605 → 475 → 415。
+- **最终资产**：`game/assets/models/characters/blonde.glb`（26,269,580 B / 299,088 tris / 159,482 verts / 4K）与 `mint.glb`（24,344,268 B / 289,178 tris / 156,072 verts / 4K）。两者保留 `ARM_AshenBase` 23 骨、单一材质与 3 个动作 `AN_Base_Idle / Walk / Run`，游戏内 ID 与 URL 不变；头像 `game/assets/characters/{blonde,mint}_avatar.png` 同步替换。前版 GLB/头像备份在 `tools/character-base/pre_opt_assets/`，最终 blend 为 `tools/character-base/chibi_{blonde,mint}_opt_final.blend`。
+- **网格与权重**：以最近顶点迁移旧 Tripo 权重，零权重顶点为 0；菲八额外把 41 个头发岛（62,725 顶点）整体绑定 `head`。run 动作下裙摆/发梢的拉伸与破面仍是既有局限，本次没有重做权重或基础动作。
+- **QA**：`node tools/qa-tools/character_opt_new_characters_qa.mjs` 与 `character_opt_turnaround_qa.mjs` 均 exit 0、`ISSUES []`；两个最终 GLB glTF Validator 均为 0 errors / 1 个已知非根蒙皮网格 warning。日志 `docs/game/character_opt_new_characters_qa_log.txt`、`docs/game/character_opt_turnaround_qa_log.txt`，截图与四向浏览器图见 `docs/game/character_opt_final/`。
+
+## 2026-12-22 增量更新器（含安全修订）
 
 - **入口**：开始界面第 06 项“检查更新”会打开 `/updater/`；也可直接访问线上的 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。此前下载的旧版本没有该按钮，直接从网页入口打开更新器即可；第一次更新后，本地的 `updater/` 与第 06 项也会同步到位。
 - **增量流程**：部署时由 `tools/deploy/game_update_manifest.mjs` 生成 `updater/manifest.json`，登记受管目录中每个文件的相对路径、字节数和 SHA-256。浏览器选定本地游戏根目录后扫描本地文件、按大小与 SHA-256 分类为新增/更新/未变/废弃，再只下载发生变化或缺失的文件；下载得到的字节数与哈希必须匹配清单，写入完成后才删除废弃文件。扫描与写入使用 File System Access API，界面会先列出全部计划变更并要求确认。
-- **管理范围**：`game/`、`tools/`、`vendor/`、`updater/`。默认清理 `game/`、`vendor/`、`updater/` 中不在最新清单里的旧文件；`tools/` 中不属于线上版本的额外文件默认保留，勾选“严格镜像 tools/”才会删除。`README.md`、`docs/`、根目录其他文件、`*.log`、隐藏文件和 `updater/manifest.json` 不参与删除或更新。更新至少包含 `.js/.css/.html/.json` 文本与二进制资产；清单不包含文档和 QA 工具。
+- **管理范围**：`game/`、`tools/`、`vendor/`、`updater/`。默认**只清理 `game/`、`updater/`** 中不在最新清单里的旧运行文件；`tools/`、`vendor/` 中不属于线上版本的额外源码/第三方文件始终保留，不再提供严格 tools 清理。所有 `*.md`/README、`docs/`、QA 文件、根目录其他文件、`*.log`、隐藏文件和 `updater/manifest.json` 不参与删除或更新。更新至少包含 `.js/.css/.html/.json` 文本与二进制资产；清单不包含文档和 QA 工具。
 - **浏览器要求**：Microsoft Edge / Google Chrome（支持 `showDirectoryPicker` 与 OPFS/File System Access API），必须通过 HTTPS 或 localhost 打开并联网；首次选择文件夹会请求读写权限。Firefox / Safari 不支持。从本机已有 `updater/` 打开时，页面会从官方站点的 `/updater/manifest.json` 读取最新清单（GitHub Pages 允许跨域读取）。
 - **防呆与安全**：只接受清单声明范围内的相对路径，拒绝 `..`、绝对路径、重复路径和不在格式内的哈希；路径文本全部用 `textContent` 渲染。下载失败或哈希校验失败会中止，已成功的写入不回滚，重新扫描即可继续；只有当前选中的文件夹可被读写，本地数据不上传。
-- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/严格镜像/忽略日志与缓存目录）及部署清单生成；12 项检查通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 67 文件清单载入、合成清单下的 2 新增/2 更新/2 删除计划、严格模式计划、下载 4 个变化文件并写入（SHA-256 校验）、删除 2 个废弃文件、保留日志/额外源码/README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**CHECKS 0 failed / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- **部署后验证**：`updater_live_qa_log.txt` 记录线上 `/updater/` 清单载入、本机 `127.0.0.1:8123/updater/` 通过 CORS 读取官方最新清单、线上 `/game/` 第 06 项等；安全修订后的线上清单为 64 文件（排除 README/markdown），v1.7 源码包复核为 0 变化。
+- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/安全范围/忽略日志与缓存目录）及部署清单生成；12 项通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 64 文件清单载入、合成清单下默认 2 新增/2 更新/1 删除计划、无严格 tools 开关、下载 4 个变化文件并写入（SHA-256 校验）、删除 1 个游戏废弃文件、保留 logs/tools 额外源码/vendor 额外文件/README/game README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
 
 ## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（历史）
 
@@ -118,8 +129,9 @@
 
 ## 自动 QA
 
-- 增量更新器核心/清单 QA：`node tools/qa-tools/updater_core_qa.mjs`——验证 `planUpdate` 的新增/更新/未变/删除分类、相同大小但哈希不同、省略清理范围、严格镜像、忽略日志/隐藏文件/依赖缓存、路径与清单校验，以及 `buildSiteManifest` 的文件筛选和 SHA-256；**12 项检查通过**。日志 `docs/game/updater_core_qa_log.txt`。
-- 增量更新器浏览器 QA：`node tools/qa-tools/updater_page_qa.mjs`——无头 Edge 实际载入 staging 站点的 `/updater/` 与真实清单，再用合成清单与 OPFS 文件夹走完“扫描 → 差异面板 → 严格镜像切换 → 下载/哈希校验/写入 → 删除 → 重扫 → 更新后的严格模式计划”的完整 UI 流程，同时验证开始菜单第 06 项、1366×768 适配与控制台无异常；**CHECKS 0 failed / ISSUES []**。日志 `docs/game/updater_page_qa_log.txt`，截图 `updater_page_qa_01_real_manifest.png`、`updater_page_qa_02_plan.png`、`updater_page_qa_03_after_sync.png`、`updater_page_qa_04_start_menu.png`。报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- 增量更新器核心/清单 QA：`node tools/qa-tools/updater_core_qa.mjs`——验证 `planUpdate` 的新增/更新/未变/删除分类、相同大小但哈希不同、省略清理范围、安全清理范围（仅 game/updater）、忽略日志/隐藏文件/依赖缓存/markdown、路径与清单校验，以及 `buildSiteManifest` 的文件筛选和 SHA-256；**12 项通过**。日志 `docs/game/updater_core_qa_log.txt`。
+- 增量更新器浏览器 QA：`node tools/qa-tools/updater_page_qa.mjs`——无头 Edge 实际载入 staging 站点的 `/updater/` 与真实清单，再用合成清单与 OPFS 文件夹走完“扫描 → 差异面板 → 下载/哈希校验/写入 → 删除 → 重扫”的完整 UI 流程，验证 vendors/tools 额外文件与 markdown 保留、开始菜单第 06 项、1366×768 适配与控制台无异常；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_page_qa_log.txt`，截图 `updater_page_qa_01_real_manifest.png`、`updater_page_qa_02_plan.png`、`updater_page_qa_03_after_sync.png`、`updater_page_qa_04_start_menu.png`。报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- 菲八 / 糯糯二次优化 QA：`node tools/qa-tools/character_opt_new_characters_qa.mjs`（预览与游戏内加载、动作、角色选择、开始菜单入口；exit 0 / `ISSUES []`）与 `node tools/qa-tools/character_opt_turnaround_qa.mjs`（浏览器四向预览；exit 0 / `ISSUES []`）。日志 `docs/game/character_opt_*_qa_log.txt`，截图 `docs/game/character_opt_*`，报告 [QA_REPORT_CharacterOpt_v1.md](../docs/game/QA_REPORT_CharacterOpt_v1.md)。
 - 第三人称镜头 QA：`node tools/qa-tools/camera_zoom_qa.mjs`（日志 `docs/game/camera_zoom_qa_log.txt`，截图 `camera_zoom_qa_01_after.png`；修复前复现截图 `camera_zoom_qa_before.png`）——验证补给舱旁不再被拉近，结构遮挡仍然保留。
 - 夜空云雾与角色灯光 QA：`node tools/qa-tools/sky_cloud_qa.mjs`（日志 `docs/game/sky_cloud_qa_log.txt`，截图 `sky_cloud_qa_*.png`）——扫描 10 分钟夜空并校验 `cloudLayers=4`、云纹理/CPU 采样可用、月光透过率与月光直射同步变化，同时检查角色随身点光为 `null`；**CHECKS 0 failed / ISSUES []**。见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
 - 网页游戏：`node tools/qa-tools/game_cdp_qa.mjs`（Edge CDP，QA 模式 `?qa` 跳过指针锁定以测试旧交互；`?qa` 默认停用怪物，因此旧回归不受怪物影响）。日志：`docs/game/game_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_WebGame_v1.md`。覆盖加载、门碰撞/E、核心、撤离、暂停四个页签、法术、真实鼠标拾取、分数、倒计时失败、重试、Z 视角、7 个宝箱、3×4 背包、无限堆叠、白眼/30 秒透视、附近 E 提示、第一人称 360°、门封区域、固定 60 火炬与灯光参数、角色档案；**0 console errors/warnings、`FINAL_ISSUES []`**。

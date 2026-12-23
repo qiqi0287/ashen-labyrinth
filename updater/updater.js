@@ -88,7 +88,6 @@ function syncControls() {
   el.rescanFolder.hidden = !state.rootHandle;
   el.rescanFolder.disabled = !state.rootHandle || state.busy;
   el.optionCleanup.disabled = !state.scanned || !state.localFiles || state.busy;
-  el.optionStrict.disabled = !state.scanned || !state.localFiles || state.busy || !el.optionCleanup.checked;
   const changes = state.plan ? state.plan.counts.add + state.plan.counts.update + state.plan.counts.delete : 0;
   el.startUpdate.disabled = !changes || !state.localFiles || state.busy;
 }
@@ -188,8 +187,7 @@ function refreshPlan() {
     return;
   }
   const cleanup = el.optionCleanup.checked;
-  const strict = cleanup && el.optionStrict.checked;
-  state.plan = planUpdate(state.manifest, state.localFiles, { cleanup, strict });
+  state.plan = planUpdate(state.manifest, state.localFiles, { cleanup });
   renderPlan();
   syncControls();
 }
@@ -248,13 +246,7 @@ function renderPlan() {
   }
   if (counts.add) el.planLists.appendChild(renderFileGroup('新增', plan.adds, { showSize: true, open: true }));
   if (counts.update) el.planLists.appendChild(renderFileGroup('更新', plan.updates, { showSize: true, open: true }));
-  if (counts.delete) {
-    const label = el.optionCleanup.checked && el.optionStrict.checked ? '删除（包括 tools/ 严格清理）' : '删除（旧版废弃文件）';
-    el.planLists.appendChild(renderFileGroup(label, plan.deletes, { showSize: false, open: true }));
-  }
-  if (el.optionCleanup.checked && !el.optionStrict.checked) {
-    el.planLists.appendChild(makeNode('p', 'hint', 'tools/ 中的额外文件默认保留。若要把 tools/ 也镜像为线上版本，请勾选“严格镜像”。'));
-  }
+  if (counts.delete) el.planLists.appendChild(renderFileGroup('删除（旧版废弃运行文件）', plan.deletes, { showSize: false, open: true }));
   const ready = [];
   if (counts.add) ready.push('新增 ' + counts.add);
   if (counts.update) ready.push('更新 ' + counts.update);
@@ -276,15 +268,12 @@ async function startUpdate() {
   if (state.busy || !state.plan || !state.rootHandle) return;
   const plan = state.plan;
   const writes = [...plan.adds, ...plan.updates];
-  const cleanup = el.optionCleanup.checked;
-  const strict = cleanup && el.optionStrict.checked;
   if (!writes.length && !plan.deletes.length) return;
   const confirmLines = [
     '即将更新所选的本地游戏文件夹：',
     '写入 / 更新：' + writes.length + ' 个文件（' + fmtBytes(plan.downloadBytes) + '）',
     '删除旧文件：' + plan.deletes.length + ' 个',
   ];
-  if (strict && plan.deletes.some((entry) => entry.path.startsWith('tools/'))) confirmLines.push('严格镜像会清理 tools/ 中的额外文件。');
   confirmLines.push('', '更新过程中请不要关闭窗口。继续吗？');
   if (!window.confirm(confirmLines.join('\n'))) return;
   state.busy = true;
@@ -341,7 +330,6 @@ function setup() {
   el.planSummary = byId('plan-summary');
   el.planLists = byId('plan-lists');
   el.optionCleanup = byId('option-cleanup');
-  el.optionStrict = byId('option-strict');
   el.startUpdate = byId('start-update');
   el.progress = byId('update-progress');
   el.updateStatus = byId('update-status');
@@ -365,7 +353,6 @@ function setup() {
     refreshPlan();
   };
   el.optionCleanup.addEventListener('change', onOptionChange);
-  el.optionStrict.addEventListener('change', onOptionChange);
 
   if (new URLSearchParams(location.search).has('qa')) {
     // Browser QA hook: lets a test supply an OPFS directory handle without driving the native picker.

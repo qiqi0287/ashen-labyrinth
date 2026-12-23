@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T15:36:53.116Z",
-  "label": "",
+  "generatedAt": "2026-12-23T07:22:16.917Z",
+  "label": "v1.8",
   "managed": [
     "game/",
     "tools/",
@@ -17,13 +17,13 @@
     "*.log",
     "*.tmp",
     "*.bak",
+    "*.md",
     "*.pyc",
     "node_modules",
     "__pycache__",
     "Thumbs.db",
     "desktop.ini",
-    "updater/manifest.json",
-    "*.md"
+    "updater/manifest.json"
   ],
   "files": [
     {
@@ -53,13 +53,13 @@
     },
     {
       "path": "game/assets/characters/blonde_avatar.png",
-      "size": 165312,
-      "sha256": "95a1bc679911588d808b77d6a322e05e36d740ee69ff2ed3253e7dbf082cdea6"
+      "size": 167091,
+      "sha256": "f964112b196e92a6c7a1feb54798e1b446480823731d42c860e970715802be8c"
     },
     {
       "path": "game/assets/characters/mint_avatar.png",
-      "size": 155491,
-      "sha256": "cdb863e3a61fbc5ec8d65ad075946feba7e8bb08e5d47ae854460dfa33a3a403"
+      "size": 163908,
+      "sha256": "3627de76221569f8c0bbcae850d49bc307e412a6d27fd583c43b54ddcbed12d1"
     },
     {
       "path": "game/assets/characters/ram_avatar.png",
@@ -68,13 +68,13 @@
     },
     {
       "path": "game/assets/models/characters/blonde.glb",
-      "size": 36072604,
-      "sha256": "ed74c634c9953157e0d9bfa17cddf9cfe652f9ca07c2803651430658b9c48770"
+      "size": 26269580,
+      "sha256": "40b8ccb371d8c0e8969587ae0611218889f5efd8218dde00de2cfd9d770da37d"
     },
     {
       "path": "game/assets/models/characters/mint.glb",
-      "size": 18308552,
-      "sha256": "58854701421b6454bb9845990b89528e86992722dbf8e7ab11146fe17b20730c"
+      "size": 24344268,
+      "sha256": "98eb3ca9fc4df32fdb74362046773f6fb6258889a44975ddd34ce3a5ac44cca7"
     },
     {
       "path": "game/assets/models/characters/ram.glb",
@@ -143,8 +143,8 @@
     },
     {
       "path": "game/index.html",
-      "size": 17058,
-      "sha256": "3ddc3afc204187e4d40e70086eb4342f0743c75ab60866ab7a606e7587cac322"
+      "size": 17133,
+      "sha256": "7cdb4472d3c11a0d10b0435e1d93826888ff885f1d5f38b14e91d9581a1a0d04"
     },
     {
       "path": "game/launch_start.bat",
@@ -293,8 +293,8 @@
     },
     {
       "path": "updater/core.js",
-      "size": 7067,
-      "sha256": "78ad683f2917a0b2a7d9421ffe663a16d463b568be49467dbb9c9dbf92f6c980"
+      "size": 7077,
+      "sha256": "2a07ce4b580758d7135f8c82c8d4b9a383eb33e1b3ca5ab4023f81da16b3edbe"
     },
     {
       "path": "updater/fs.js",
@@ -303,8 +303,8 @@
     },
     {
       "path": "updater/index.html",
-      "size": 4632,
-      "sha256": "ab5695931568384b4ea7d0f4479a5976460a2b8f43da8b9b6b22ad76da7c142f"
+      "size": 4726,
+      "sha256": "4d6ff48b434d2f18d313cfb8c53d1cc45378ddf61e3610968774d209021d24e8"
     },
     {
       "path": "updater/updater.css",
@@ -313,8 +313,8 @@
     },
     {
       "path": "updater/updater.js",
-      "size": 16318,
-      "sha256": "ae3accd4552694ca99aaca26067e45eab124b89a8165d7e73f98bb9bc296ccdb"
+      "size": 15431,
+      "sha256": "d5b5347a70ce4f57c32b915b681398ce2a3f093acbcd6f1e8b5b532431280108"
     },
     {
       "path": "vendor/three/build/three.core.js",
@@ -347,6 +347,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 186943760,
+  "totalBytes": 183185940,
   "fileCount": 64
 }
