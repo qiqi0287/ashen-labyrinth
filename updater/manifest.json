@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T13:14:00.210Z",
-  "label": "v1.10.0",
+  "generatedAt": "2026-12-23T14:02:38.611Z",
+  "label": "v1.11.0",
   "managed": [
     "game/",
     "tools/",
@@ -203,8 +203,8 @@
     },
     {
       "path": "game/index.html",
-      "size": 19693,
-      "sha256": "11fa18d44524497222cb4f1e54e404f9c00a5062f6e14c08ed40164197d50f38"
+      "size": 20467,
+      "sha256": "23587f90b27f0ab83f0e9a6edc8bb7a8f0993bf627a2de2185e84a44c468536d"
     },
     {
       "path": "game/launch_start.bat",
@@ -307,6 +307,21 @@
       "sha256": "43907d170dd14bfe31dda4b6a6a2ab5bb78b680f22d96fc9ec4058599ef0a89d"
     },
     {
+      "path": "game/tutorial/index.html",
+      "size": 4585,
+      "sha256": "b89f3c2cab4b845b178873b215c17ccaeca4c790ab582d82cd28c38f790d2e1b"
+    },
+    {
+      "path": "game/tutorial/tutorial.css",
+      "size": 22678,
+      "sha256": "730c3f1efc96a547a19e3978570c18bb021e344e37343b8663b6b5a9bb0bdb36"
+    },
+    {
+      "path": "game/tutorial/tutorial.js",
+      "size": 66820,
+      "sha256": "c928d754a78c06561e50f88f68275b1d7418a3bf235e21aecbfe3fdd97197d12"
+    },
+    {
       "path": "tools/character-base/AshenCharacterBase_v1_manifest.json",
       "size": 1682,
       "sha256": "77c53c4d8ba9719ae3bf63b0159aa508695dd859ad6c907b12c24c8097acc080"
@@ -407,6 +422,6 @@
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
     }
   ],
-  "totalBytes": 195744338,
-  "fileCount": 76
+  "totalBytes": 195839195,
+  "fileCount": 79
 }

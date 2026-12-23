@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="灰幕回廊教程关：整体通关流程、基础操作、宝箱与道具，以及示警机器人、希盲与希夷的攻击行为三维演示。">
+  <title>教程关 · 灰幕回廊</title>
+  <link rel="stylesheet" href="./tutorial.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="tut-app">
+    <header class="tut-top">
+      <a class="tut-back" href="../">← 返回开始界面</a>
+      <div class="tut-title"><span>教程关</span><small>TUTORIAL · 灰幕入门</small></div>
+      <div class="tut-progress" aria-live="polite">
+        <div class="tut-progress-head"><span>教程进度</span><strong id="tut-progress-count">0 / 6</strong></div>
+        <div class="tut-progress-track"><span id="tut-progress-fill"></span></div>
+      </div>
+    </header>
+
+    <main class="tut-main">
+      <aside class="tut-menu" aria-label="教程菜单">
+        <div class="tut-menu-head">
+          <p class="eyebrow">TUTORIAL MENU</p>
+          <h2>教程菜单</h2>
+          <p>先看整体流程和操作，再逐个查看三种敌人的攻击演示。</p>
+        </div>
+        <nav id="tut-chapters" class="tut-chapters" aria-label="教程章节"></nav>
+        <a class="btn primary tut-start" href="../play/">进入正式关卡 →</a>
+        <p class="tut-menu-note">正式对局有 10:00 倒计时；左上角目标卡会提示下一枚余烬核心。教程可随时回到开始界面重新查看。</p>
+      </aside>
+
+      <section class="tut-content" aria-labelledby="lesson-title">
+        <header class="tut-content-head">
+          <p id="lesson-kicker" class="eyebrow">GAME FLOW</p>
+          <h1 id="lesson-title">教程关</h1>
+          <p id="lesson-lead" class="tut-lead"></p>
+        </header>
+
+        <div class="tut-body">
+          <article id="lesson-copy" class="tut-copy" aria-live="polite"></article>
+          <aside id="lesson-visual" class="tut-visual" aria-label="教程演示">
+            <div id="tut-info-visual" class="tut-info-visual" hidden></div>
+            <div id="tut-demo-wrap" class="tut-demo-wrap" hidden>
+              <div id="tut-demo-stage" class="tut-demo-stage">
+                <canvas id="tut-demo-canvas" aria-label="敌人攻击行为三维演示"></canvas>
+                <div id="tut-demo-badge" class="tut-demo-badge">3D ATTACK DEMO</div>
+                <div id="tut-demo-corner" class="tut-demo-corner">LIVE GLB</div>
+                <div id="tut-demo-blind" class="tut-demo-blind" aria-hidden="true"></div>
+                <div id="tut-demo-hit" class="tut-demo-hit" aria-hidden="true"></div>
+                <div id="tut-demo-loading" class="tut-demo-loading" hidden><span class="spinner" aria-hidden="true"></span><span id="tut-demo-loading-text">正在读取演示模型…</span></div>
+                <div id="tut-demo-error" class="tut-demo-error" hidden></div>
+                <div class="tut-demo-caption">
+                  <span id="tut-demo-step" class="tut-demo-step">演示步骤</span>
+                  <strong id="tut-demo-phase-title"></strong>
+                  <p id="tut-demo-phase-copy"></p>
+                </div>
+              </div>
+              <div id="tut-demo-steps" class="tut-demo-steps" aria-label="攻击演示步骤"></div>
+              <div class="tut-demo-actions">
+                <button id="tut-demo-replay" class="btn small" type="button">↻ 重播攻击演示</button>
+                <span class="tut-demo-loop">自动循环</span>
+                <a class="tut-demo-archive-link" href="../monsters/">深入查看怪物档案 ↗</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="tut-pager">
+          <button id="tut-prev" class="btn ghost" type="button">← 上一节</button>
+          <span id="tut-page" class="tut-page">01 / 06</span>
+          <button id="tut-next" class="btn primary" type="button">下一节 →</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <noscript><p class="tut-noscript">教程关需要启用 JavaScript 才能加载章节和 3D 演示。</p></noscript>
+  <script src="../ambient.js"></script>
+  <script type="module" src="./tutorial.js"></script>
+</body>
+</html>

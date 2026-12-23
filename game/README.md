@@ -1,9 +1,11 @@
 # 灰幕回廊 · 余烬试炼（网页 3D 小游戏 · 扩域版 + v4.1）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.10.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.11.0/DaniaAshenLabyrinth_Game_Source_v1.zip>  
 达妮娅 Tripo v4.1 HQ 精修角色与《灰幕回廊》v2 迷宫扩展后的浏览器 3D 小游戏（课程选题 2：3D 小游戏）。
 
-> **2026-12-23（v1.10.0）全局氛围音乐《灰幕回廊 · 余烬长夜》：** 新增 60 秒无缝循环原创暗黑氛围曲（d小调 / 60 BPM / 3/4，垫音 + 低音 drone + 玻璃八音盒 + 远钟 + 气声 + 大厅混响），音频为 32 kHz 立体声 WAV、7,680,044 B。四个游戏页面都通过 `game/ambient.js` 接入：首次点击 / 按键后启动，Web Audio 无缝循环，会话内跨页续播；追猎音乐出现时自动压低（0.36→0.11）；`M` 切换静音 / 开启（localStorage 持久化）。音乐是项目原创合成，抖音 / 汽水音乐只用于找参考，未使用第三方录音。详见 [氛围音乐 QA](../docs/game/QA_REPORT_AmbientMusic_v1.md)。
+> **2026-12-23（v1.11.0）教程关：** 开始界面的新手教学入口。主菜单现为七项（开始游戏 / **教程关** / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新）；“02 教程关”进入独立互动教学页 `game/tutorial/`。左侧菜单分“游戏流程 / 敌人攻击行为演示”两组：整体流程（选角、进入回廊、7 个宝箱、三枚核心、5 只怪物、10:00 撤离与失败条件）、操作与视角（17 个可真实按下的键帽练习；F 水泡仅达妮娅可用）、宝箱与道具（白眼 / 复活甲 / 手电筒、快捷栏与背包）；三种敌人用项目现有 GLB 与 `game/data/monsters.json` 数据演示攻击行为：示警机器人扇形视野 → 追击 → Punch 抓捕，希盲 80 m 听觉 → 8 m/s 循声 → Attack 抓击，希夷核心/攻击感知 → 接触致盲 → 手电筒 2 s 驱散 / 5 s 随机重生。演示带视野扇、声纹环、感知环、手电光束、致盲遮罩、步骤条、自动循环与重播；访问进度保存在 localStorage。详见 [教程关 QA](../docs/game/QA_REPORT_Tutorial_v1.md)。
+>
+> **此前更新（2026-12-23，v1.10.0）全局氛围音乐《灰幕回廊 · 余烬长夜》：** 新增 60 秒无缝循环原创暗黑氛围曲（d小调 / 60 BPM / 3/4，垫音 + 低音 drone + 玻璃八音盒 + 远钟 + 气声 + 大厅混响），音频为 32 kHz 立体声 WAV、7,680,044 B。四个游戏页面都通过 `game/ambient.js` 接入：首次点击 / 按键后启动，Web Audio 无缝循环，会话内跨页续播；追猎音乐出现时自动压低（0.36→0.11）；`M` 切换静音 / 开启（localStorage 持久化）。音乐是项目原创合成，抖音 / 汽水音乐只用于找参考，未使用第三方录音。详见 [氛围音乐 QA](../docs/game/QA_REPORT_AmbientMusic_v1.md)。
 >
 > **此前更新（2026-12-23，v1.9.1）希夷半透明幽灵材质修订：** 希夷长袍 / 兜帽改为 RGBA 贴图驱动的 alpha BLEND 半透明幽灵布（alpha 约 0.50–0.69），同一纹理作自发光（factor 0.30）；加入暗色不透明兜帽内衬与眼窝材质，保留面具 / 眼缝对比。材质 5 个、primitive 5 个、透明材质 2 个；几何 9,600 tris / 17 骨与 4 个动画不变。详见 [Xiyi 幽灵材质 QA](../docs/game/QA_REPORT_XiyiGhost_v1.md)。
 >
@@ -22,12 +24,22 @@
 > **2026-12-22 怪物系统升级：** 3 台示例机器人怪物、朝向扇形视野、锁定音效与追击音乐、达妮娅水泡浮空禁锢、宝箱复活甲、怪物档案页、程序化音频。当次 QA 见 [QA_REPORT_MonsterSystem_v1.md](../docs/game/QA_REPORT_MonsterSystem_v1.md)。
 >
 > **2026-12-22 夜景 / 核心塔 / 新角色升级：** 10 分钟循环夜空（云、星、月亮、冷蓝月光与随剩余时间收拢的雾）、无文字的白眼轮廓透视、世界空间灰烬 + 火炬沿光向余烬、可进入的多层核心塔（顶层第二枚核心）、长按/切换奔跑设置，以及菲八、糯糯、牛马三名基础骨骼新角色。当次 QA 见 [QA_REPORT_Upgrade_v1.md](../docs/game/QA_REPORT_Upgrade_v1.md)。后文较早的 300 秒/南侧大道等条目为历史记录。  
-**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.10.0，含 5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲、希夷半透明幽灵长袍与全局氛围音乐；根链接自动跳转到 `/game/`）。  
+**公网 URL**：<https://qiqi0287.github.io/ashen-labyrinth/>（当前为 v1.11.0，含教程关、5 怪物随机分布、希盲 / 希夷、手电筒、物品丢弃、致盲、希夷半透明幽灵长袍与全局氛围音乐；根链接自动跳转到 `/game/`）。
+**部署**：提交 `785419992200c0b3383d2d54e604ad2a6cbf6a27`（Pages build=built；线上清单 76 文件 / 195,744,338 B / label v1.10.0，站点 84 文件 / 195,825,446 B）；全局音乐文件 `game/ambient.js` 与 `ambient_grey_veil.wav` 已上线。
+**Release v1.10.0**：<https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.10.0>（release id 494620508）；源码包 `DaniaAshenLabyrinth_Game_Source_v1.zip` 为 676,295,966 B（asset id 928159490，SHA-256 `fb466baa0a96525eaa4684114a700be657392429affc141d70aa69fa7fcf250f`）。  
 **在线增量更新器**：<https://qiqi0287.github.io/ashen-labyrinth/updater/>  
 **GitHub 仓库**：<https://github.com/qiqi0287/ashen-labyrinth>  
 本地入口：`http://127.0.0.1:8123/game/` → 开始界面；启动：项目根目录运行 `node tools/serve.mjs`。
 
-## 2026-12-23 全局氛围音乐《灰幕回廊 · 余烬长夜》（v1.10.0，最新）
+## 2026-12-23 教程关（v1.11.0，最新）
+
+- **入口**：开始界面“02 教程关”（`game/tutorial/`）；旧菜单项顺延为 03 角色预览 / 04 怪物档案 / 05 设置 / 06 开发者说明 / 07 检查更新。
+- **教程菜单**：`game/tutorial/` 分两组章节——整体流程、操作与视角、宝箱与道具；示警机器人、希盲、希夷。每个章节可自由切换，上方显示已查看进度（`localStorage` 的 `ashen.tutorial.seen`）。
+- **页面内容**：7 个宝箱与三件道具；核心 / 撤离 / 失败条件；17 个可真实按下的键帽练习；三种敌人的行为数据与攻击动作演示。所有演示取自 `game/data/monsters.json`，复用现有 `RobotExpressive.glb`、`ximang.glb`、`xiyi.glb`，未新增第三方资产。
+- **3D 演示**：WebGL 舞台包含目标木桩与三种敌人的自动循环攻击演示：机器人扇形视野 → 追击 → Punch；希盲听觉声纹 → 8 m/s 冲来 → Attack；希夷感知环 → Loom → 接触致盲 → 手电筒 Dispel。演示有步骤条、阶段说明、重播按钮与三组 GLB 的实际动画剪辑。
+- **QA**：`tools/qa-tools/tutorial_qa.mjs` 45/45（详见 [教程关 QA](../docs/game/QA_REPORT_Tutorial_v1.md)）；主菜单布局兼容 1600×1000 / 1366×768，更新器页 QA 49/49、氛围音乐 QA 19/19 回归通过。
+
+## 2026-12-23 全局氛围音乐《灰幕回廊 · 余烬长夜》（v1.10.0，上一版）
 
 - **音乐文件**：`game/assets/audio/ambient_grey_veil.wav`，60.000 秒无缝循环，32 kHz 立体声 16-bit，7,680,044 B；作曲参数（D 小调、60 BPM、3/4、四段和声、52 个八音盒音符）保存在 `tools/qa-tools/generate_ambient_music.py` 与 `ambient_music_report.json`。
 - **全站接入**：`game/ambient.js` 作为一个 classic script 同时加载到开始界面、游戏本体、角色预览与怪物档案。首次 `pointerdown` / `keydown` 后启动；Web Audio 循环、会话内以 `sessionStorage` 保持播放位置，切换页面后继续。
@@ -71,13 +83,13 @@
 
 ## 2026-12-22 增量更新器（含安全修订）
 
-- **入口**：开始界面第 06 项“检查更新”会打开 `/updater/`；也可直接访问线上的 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。此前下载的旧版本没有该按钮，直接从网页入口打开更新器即可；第一次更新后，本地的 `updater/` 与第 06 项也会同步到位。
+- **入口**：开始界面第 07 项“检查更新”会打开 `/updater/`；也可直接访问线上的 <https://qiqi0287.github.io/ashen-labyrinth/updater/>。此前下载的旧版本没有该按钮，直接从网页入口打开更新器即可；第一次更新后，本地的 `updater/` 与第 07 项也会同步到位。
 - **增量流程**：部署时由 `tools/deploy/game_update_manifest.mjs` 生成 `updater/manifest.json`，登记受管目录中每个文件的相对路径、字节数和 SHA-256。浏览器选定本地游戏根目录后扫描本地文件、按大小与 SHA-256 分类为新增/更新/未变/废弃，再只下载发生变化或缺失的文件；下载得到的字节数与哈希必须匹配清单，写入完成后才删除废弃文件。扫描与写入使用 File System Access API，界面会先列出全部计划变更并要求确认。
 - **管理范围**：`game/`、`tools/`、`vendor/`、`updater/`。默认**只清理 `game/`、`updater/`** 中不在最新清单里的旧运行文件；`tools/`、`vendor/` 中不属于线上版本的额外源码/第三方文件始终保留，不再提供严格 tools 清理。所有 `*.md`/README、`docs/`、QA 文件、根目录其他文件、`*.log`、隐藏文件和 `updater/manifest.json` 不参与删除或更新。更新至少包含 `.js/.css/.html/.json` 文本与二进制资产；清单不包含文档和 QA 工具。
 - **浏览器要求**：Microsoft Edge / Google Chrome（支持 `showDirectoryPicker` 与 OPFS/File System Access API），必须通过 HTTPS 或 localhost 打开并联网；首次选择文件夹会请求读写权限。Firefox / Safari 不支持。从本机已有 `updater/` 打开时，页面会从官方站点的 `/updater/manifest.json` 读取最新清单（GitHub Pages 允许跨域读取）。
 - **防呆与安全**：只接受清单声明范围内的相对路径，拒绝 `..`、绝对路径、重复路径和不在格式内的哈希；路径文本全部用 `textContent` 渲染。下载失败或哈希校验失败会中止，已成功的写入不回滚，重新扫描即可继续；只有当前选中的文件夹可被读写，本地数据不上传。
-- **部署后验证**：`updater_live_qa_log.txt` 记录线上 `/updater/` 清单载入、本机 `127.0.0.1:8123/updater/` 通过 CORS 读取官方最新清单、线上 `/game/` 第 06 项等；当前 v1.9.1 线上清单为 74 文件（排除 README/markdown），v1.7 源码包复核为 0 变化。
-- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/安全范围/忽略日志与缓存目录）及部署清单生成；12 项通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 74 文件清单载入、合成清单下默认 2 新增/2 更新/1 删除计划、无严格 tools 开关、下载 4 个变化文件并写入（SHA-256 校验）、删除 1 个游戏废弃文件、保留 logs/tools 额外源码/vendor 额外文件/README/game README、重扫后 0 变更、开始菜单第 06 项与 1366×768 适配；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- **部署后验证**：`updater_live_qa_log.txt` 记录线上 `/updater/` 清单载入、本机 `127.0.0.1:8123/updater/` 通过 CORS 读取官方最新清单、线上 `/game/` 第 07 项等；当前 v1.11.0 线上清单为 79 文件（排除 README/markdown），v1.7 源码包复核为 0 变化。
+- **QA**：`node tools/qa-tools/updater_core_qa.mjs` 验证差异规划（新增/大小变化/同大小哈希变化/默认清理/安全范围/忽略日志与缓存目录）及部署清单生成；12 项通过。`node tools/qa-tools/updater_page_qa.mjs` 使用无头 Edge + OPFS 运行更新器页面：真实 79 文件清单载入、合成清单下默认 2 新增/2 更新/1 删除计划、无严格 tools 开关、下载 4 个变化文件并写入（SHA-256 校验）、删除 1 个游戏废弃文件、保留 logs/tools 额外源码/vendor 额外文件/README/game README、重扫后 0 变更、开始菜单第 07 项与 1366×768 适配；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_core_qa_log.txt`、`docs/game/updater_page_qa_log.txt`，报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
 
 ## 2026-12-22 夜空云雾 / 角色灯光 / 宝箱掉率 / 镜头修复（历史）
 
@@ -134,7 +146,8 @@
 - **距离 HUD**：左上目标卡改为“下一枚余烬核心 / 撤离门 · 直线 xx m”，不再显示方向箭头和罗盘。
 - **宝箱与道具**：7 个可交互宝箱（含高台与两个带铁闸门的封闭军械室），当前每箱只抽 1 件，白眼 / 复活甲 / 手电筒权重 50 / 50 / 25（归一化约 40% / 40% / 20%）；宝箱数据见 `game/data/loot_tables.json`。快捷栏 / 背包、堆叠规则、丢弃与手电筒道具见 v1.9.0 章节；左下武器框在达妮娅时为烬光法杖，示例机器人时隐藏。
 - **环境**：运行时程序化的不规则 Voronoi 石材贴图；1152 片曲面藤蔓叶片 + 藤茎；60 盏固定壁挂火炬（视觉火焰/光晕/体积光锥；12 盏就近点光源池；无碰撞/不可拾取）和高台火盆。夜景下月光（可被云层遮挡）、火炬局部光、环境光与距离雾衰减共同决定能见度。**全部环境细节在浏览器内生成，不修改源 GLB。**
-- **开始界面**：左侧标题 + 六键菜单：开始游戏 / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
+- **开始界面**：左侧标题 + 七键菜单：开始游戏 / 教程关 / 角色预览 / 怪物档案 / 设置 / 开发者说明 / 检查更新。设置包含默认视角、鼠标灵敏度、画质和窗口模式（窗口化/全屏）；写入 localStorage，下局生效。开发者说明包含操作、技术点、素材/许可和已知限制。
+- **教程关**：`game/tutorial/` 是独立互动教学页：左侧菜单包括游戏整体流程、操作与视角、宝箱与道具，以及示警机器人 / 希盲 / 希夷的 3D 攻击行为演示。对手行为从 `game/data/monsters.json` 读取；演示加载项目现有 GLB 并播放 Punch / Attack / Loom / Dispel 等真实动画。页面中的按键练习区可响应真实键盘输入，查看过的章节保存在 localStorage。教程不会修改对局进度；对局流程的数值仍由游戏本体的数据文件决定。
 - **角色预览**：`game/characters/`。单击头像切换、双击进入角色界面；左键涂抹、右键旋转、滚轮缩放；编辑界面右下**保存**、底部**恢复原预设**与返回；列表右下**选择确定**。保存至 IndexedDB 并替换旧预设，未保存退出会还原；列表、缩略图与 3D 预览优先加载保存涂装。Dania 用真实 UV，RobotExpressive 生成球面 UV；都不会写回 GLB。
 - **角色 v4.1 HQ 精修与分区涂装**：Dania 拆成 **头发 / 面部五官 / 身体 / 衣服 / 法杖** 5 个独立 mesh（140,002 tris，双面材质）；预览按圆心命中部件隔离，外圈不串色；橡皮擦、撤回/恢复（掉头箭头，Ctrl+Z/Ctrl+Y）、圆形笔刷预览（6–120 px）保留。v4.1 更新 Run/StaffAttack 与预设保存；详见 [v4 角色 README](../../tools/dania-tripo/README_v4.md)、[模型 v4 QA](../../docs/dania-tripo/QA_REPORT_v4_Refine.md) 与 [v4.1 动画 QA](../../docs/dania-tripo/QA_REPORT_v4_1_Animation.md)。
 - **新增资产/文件**：`game/assets/models/RobotExpressive.glb`、`game/play/environment.js`、`game/play/sealedRooms.js`、`game/data/{items,loot_tables,torch_placements}.json`、`game/characters/`（含 `presetStore.js`）、`tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb`、`tools/qa-tools/{game_cdp_qa,characters_cdp_qa,controls_cdp_qa,chest_access_cdp_qa,chest_deep_qa,door_gate_check,maze_expanded_nav_check,torch_placement_check}.mjs`、`tools/character-base/`。
@@ -174,7 +187,7 @@
 ## 自动 QA
 
 - 增量更新器核心/清单 QA：`node tools/qa-tools/updater_core_qa.mjs`——验证 `planUpdate` 的新增/更新/未变/删除分类、相同大小但哈希不同、省略清理范围、安全清理范围（仅 game/updater）、忽略日志/隐藏文件/依赖缓存/markdown、路径与清单校验，以及 `buildSiteManifest` 的文件筛选和 SHA-256；**12 项通过**。日志 `docs/game/updater_core_qa_log.txt`。
-- 增量更新器浏览器 QA：`node tools/qa-tools/updater_page_qa.mjs`——无头 Edge 实际载入 staging 站点的 `/updater/` 与真实清单，再用合成清单与 OPFS 文件夹走完“扫描 → 差异面板 → 下载/哈希校验/写入 → 删除 → 重扫”的完整 UI 流程，验证 vendors/tools 额外文件与 markdown 保留、开始菜单第 06 项、1366×768 适配与控制台无异常；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_page_qa_log.txt`，截图 `updater_page_qa_01_real_manifest.png`、`updater_page_qa_02_plan.png`、`updater_page_qa_03_after_sync.png`、`updater_page_qa_04_start_menu.png`。报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
+- 增量更新器浏览器 QA：`node tools/qa-tools/updater_page_qa.mjs`——无头 Edge 实际载入 staging 站点的 `/updater/` 与真实清单，再用合成清单与 OPFS 文件夹走完“扫描 → 差异面板 → 下载/哈希校验/写入 → 删除 → 重扫”的完整 UI 流程，验证 vendors/tools 额外文件与 markdown 保留、开始菜单第 07 项、1366×768 适配与控制台无异常；**49 项通过 / 0 失败 / ISSUES []**。日志 `docs/game/updater_page_qa_log.txt`，截图 `updater_page_qa_01_real_manifest.png`、`updater_page_qa_02_plan.png`、`updater_page_qa_03_after_sync.png`、`updater_page_qa_04_start_menu.png`。报告 [QA_REPORT_IncrementalUpdater_v1.md](../docs/game/QA_REPORT_IncrementalUpdater_v1.md)。
 - 菲八 / 糯糯二次优化 QA：`node tools/qa-tools/character_opt_new_characters_qa.mjs`（预览与游戏内加载、动作、角色选择、开始菜单入口；exit 0 / `ISSUES []`）与 `node tools/qa-tools/character_opt_turnaround_qa.mjs`（浏览器四向预览；exit 0 / `ISSUES []`）。日志 `docs/game/character_opt_*_qa_log.txt`，截图 `docs/game/character_opt_*`，报告 [QA_REPORT_CharacterOpt_v1.md](../docs/game/QA_REPORT_CharacterOpt_v1.md)。
 - 第三人称镜头 QA：`node tools/qa-tools/camera_zoom_qa.mjs`（日志 `docs/game/camera_zoom_qa_log.txt`，截图 `camera_zoom_qa_01_after.png`；修复前复现截图 `camera_zoom_qa_before.png`）——验证补给舱旁不再被拉近，结构遮挡仍然保留。
 - 夜空云雾与角色灯光 QA：`node tools/qa-tools/sky_cloud_qa.mjs`（日志 `docs/game/sky_cloud_qa_log.txt`，截图 `sky_cloud_qa_*.png`）——扫描 10 分钟夜空并校验 `cloudLayers=4`、云纹理/CPU 采样可用、月光透过率与月光直射同步变化，同时检查角色随身点光为 `null`；**CHECKS 0 failed / ISSUES []**。见 [QA_REPORT_NightCloud_Loot_v1.md](../docs/game/QA_REPORT_NightCloud_Loot_v1.md)。
@@ -186,6 +199,7 @@
 - 火炬与内容可达性：`torch_placement_check.mjs`（结果 `docs/game/torch_placement_check.json`）——60/60 火炬挂点都是墙、法线合法、非门洞/封墙且覆盖所有主区域；`map_content_access_audit.mjs` 验证三枚核心与七处宝箱在开门后均可走到可交互距离；`maze_expanded_nav_check.mjs` 结果见 `docs/game/maze_expanded_nav_check.json`。
 - 角色预览/预设/游戏角色：`node tools/qa-tools/characters_cdp_qa.mjs`。日志：`docs/game/characters_cdp_qa_log.txt`；报告：`docs/game/QA_REPORT_CharacterPreview_v1.md`。覆盖 Dania v4.1 五部位、圆心隔离、橡皮擦/撤回恢复/圆形笔刷、保存预设、未保存还原、选择确定、刷新后加载保存涂装、机器人与 Dania 进入游戏并叠加保存涂装、开始菜单、设置（含窗口模式）与开发者说明；**0 issues**。
 - 指针锁定/Alt/暂停菜单：`node tools/qa-tools/controls_cdp_qa.mjs`（无头）与 `node tools/qa-tools/controls_headed_cdp_qa.mjs`（有头，页面需在前台）；有头实测点击锁定鼠标、移动鼠标转视角、按住/松开 Alt、Esc 暂停/恢复；日志 `docs/game/controls_headed_cdp_qa_log.txt`，**0 issues**。
+- v1.11.0 教程关 QA：`tutorial_qa.mjs` **45/45**（主菜单 7 项与 1600×1000 / 1366×768 适配、教程菜单 6 章、按键练习、三种敌人模型/动作与 VFX、进度持久化、教程页氛围音乐；ISSUES []）；报告 [QA_REPORT_Tutorial_v1.md](../docs/game/QA_REPORT_Tutorial_v1.md)，日志 `docs/game/tutorial_qa_log.txt`、`docs/game/tutorial_qa_report.json`，截图 `docs/game/tutorial_qa_*.png`。
 - v1.10.0 全局氛围音乐 QA：`ambient_music_qa.mjs` **19/19**（开始界面 / 角色预览 / 怪物档案 / 游戏本体四页首次手势启动、60 秒无缝循环、跨页位置续播、M 静音持久化、追猎自动压低 0.36→0.11；ISSUES []）；报告 [QA_REPORT_AmbientMusic_v1.md](../docs/game/QA_REPORT_AmbientMusic_v1.md)，日志 `docs/game/ambient_music_qa_log.txt`、`docs/game/ambient_music_qa_report.json`；音乐报告 `tools/qa-tools/ambient_music_report.json`。
 - v1.9.1 希夷半透明幽灵材质 QA：`tools/monster-assets/qa/three_glb_qa.mjs` 15/15（含 alpha robe 检查）、官方 glTF Validator 0 errors、`v19_monster_archive_qa.mjs` 17/17、`v19_monster_ai_qa.mjs` 42/42；详见 [QA_REPORT_XiyiGhost_v1.md](../docs/game/QA_REPORT_XiyiGhost_v1.md)、日志 `docs/game/v19_*_qa_log.txt` 与 `tools/monster-assets/qa/`。
 - v1.9.0 怪物 / 道具 QA：`monster_qa.mjs`（45 项：5 怪物加载与类型组成、随机出生、2 秒视野记忆、三选一权重、水泡、复活甲、怪物档案与旧 QA 隔离；**FINAL_ISSUES []**）、`v19_monster_ai_qa.mjs`（42 项：随机出生、导航墙 / 门过滤、希盲约 80 m 听觉 / 0.5 秒静默 / A* 寻路、希夷 26 m 索敌 / 致盲 / 光照 2 秒驱散 / 5 秒随机重生）、`v19_item_ui_qa.mjs`（28 项：左键手电筒、20 秒电量、G / 右键 / 拖拽丢弃、核心回场景、拾取与声音）、`v19_monster_archive_qa.mjs`（17 项：三类型、模型、动作、感知文案与页签切换）；报告 [QA_REPORT_MonstersItems_v1.md](../docs/game/QA_REPORT_MonstersItems_v1.md)，日志 `docs/game/monster_qa_log.txt`、`docs/game/v19_*_qa_log.txt`，截图 `docs/game/v19_qa_*.png`、`archive_qa_*.png`。
@@ -193,7 +207,8 @@
 
 ## 已知限制
 
-- 增量更新器仅管理运行目录（game/tools/vendor/updater），不会同步 README、docs、源码包的 QA 工具或根目录其他文件；需要 Edge/Chrome、HTTPS/localhost 与联网，浏览器目录选择弹窗需用户手动确认。GitHub Pages 上的旧下载包若缺少第 06 项，仍需先手动打开 `/updater/`。
+- 增量更新器仅管理运行目录（game/tools/vendor/updater），不会同步 README、docs、源码包的 QA 工具或根目录其他文件；需要 Edge/Chrome、HTTPS/localhost 与联网，浏览器目录选择弹窗需用户手动确认。GitHub Pages 上的旧下载包若缺少第 07 项，仍需先手动打开 `/updater/`。
+- 教程关是菜单式互动教学页（整体流程、按键练习、三种敌人的 3D 攻击行为演示），不是一张可自由行走的独立关卡；3D 演示中的模型比例、范围与动作按讲解需要缩放/剪辑，实际碰撞、AI 判定与数值以游戏本体的 `game/play/` 和 `game/data/monsters.json` 为准。
 - 当前音频包含 13 个程序化短音效 WAV 与 1 条 60 秒全局氛围音乐（`ambient_grey_veil.wav`）；M 可静音 / 恢复音乐，尚未加入音量滑杆、环境音分轨与角色语音；宝箱产出白眼 / 复活甲 / 手电筒三选一（权重 50 / 50 / 25，实际约 40% / 40% / 20%），`loot_tables.json` 的槽位 4 用于后续道具。
 - 对局中有 3 种 / 5 只怪物：3 台示警机器人与各 1 只希盲、希夷；没有联机，复活甲对“其他玩家的尸体仅复活”的分支只完成了数据与接口预留，正常单机对局不会触发。
 - 地面怪物使用 32×32 导航格 A* 寻路，不处理上下楼 / 垂直空间；希夷按设计无视墙门与楼层直飞。希盲的听觉圈、希夷的感知圈和驱散进度不在局内场景中绘制（档案页与提示文本中有说明）。

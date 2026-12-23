@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、角色预览、怪物档案、设置与开发者说明。">
+  <meta name="description" content="灰幕回廊 · 余烬试炼：开始游戏、教程关、角色预览、怪物档案、设置与开发者说明。">
   <title>灰幕回廊 · 开始</title>
   <link rel="stylesheet" href="start.css">
 </head>
@@ -16,11 +16,12 @@
       <p class="start-subtitle">余烬试炼 · 扩域版</p>
       <nav class="start-menu" aria-label="主菜单">
         <button id="start-button" class="menu-item menu-primary" type="button"><span class="menu-index">01</span><span class="menu-label">开始游戏</span><span class="menu-arrow">→</span></button>
-        <button id="preview-button" class="menu-item" type="button"><span class="menu-index">02</span><span class="menu-label">角色预览</span><span class="menu-arrow">→</span></button>
-        <button id="monsters-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">怪物档案</span><span class="menu-arrow">→</span></button>
-        <button id="settings-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
-        <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">05</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
-        <a id="update-button" class="menu-item" href="../updater/" target="_blank" rel="noreferrer" title="打开增量更新器：选择本地游戏文件夹，只同步发生变化的文件"><span class="menu-index">06</span><span class="menu-label">检查更新</span><span class="menu-arrow">↗</span></a>
+        <a id="tutorial-button" class="menu-item" href="./tutorial/" title="进入教程关：整体流程、操作教学与三种敌人的攻击行为演示"><span class="menu-index">02</span><span class="menu-label">教程关</span><span class="menu-arrow">→</span></a>
+        <button id="preview-button" class="menu-item" type="button"><span class="menu-index">03</span><span class="menu-label">角色预览</span><span class="menu-arrow">→</span></button>
+        <button id="monsters-button" class="menu-item" type="button"><span class="menu-index">04</span><span class="menu-label">怪物档案</span><span class="menu-arrow">→</span></button>
+        <button id="settings-button" class="menu-item" type="button"><span class="menu-index">05</span><span class="menu-label">设置</span><span class="menu-arrow">→</span></button>
+        <button id="devnotes-button" class="menu-item" type="button"><span class="menu-index">06</span><span class="menu-label">开发者说明</span><span class="menu-arrow">→</span></button>
+        <a id="update-button" class="menu-item" href="../updater/" target="_blank" rel="noreferrer" title="打开增量更新器：选择本地游戏文件夹，只同步发生变化的文件"><span class="menu-index">07</span><span class="menu-label">检查更新</span><span class="menu-arrow">↗</span></a>
       </nav>
       <p class="start-foot">在灰幕合拢之前，找到三枚余烬核心并撤离。</p>
     </section>
@@ -87,6 +88,7 @@
         <p><strong>项目：</strong>灰幕回廊 · 余烬试炼（扩域版）——浏览器 WebGL 3D 小游戏。可选角色包括 Dania v4.1 HQ、示例机器人，以及依据三张参考图新增的菲八、糯糯、牛马三名 Q 版角色。三名新角色沿用项目的通用基础骨骼 <strong>Ashen Base Rig</strong> 与 Idle / Walk / Run 动作，在角色预览页可查看、选中并带入游戏。</p>
         <h3>操作</h3>
         <ul>
+          <li><strong>教程关：</strong>开始界面的 <strong>02 教程关</strong> 是新开的互动教学页：左侧菜单包含整体流程、操作与视角、宝箱与道具，以及示警机器人 / 希盲 / 希夷的三段 3D 攻击行为演示；按键盘可在操作章节试按按键。主菜单同时展示 7 个项目。</li>
           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 奔跑；点击画面锁定鼠标后，移动鼠标即可转动视角，无需按住左键；按住 <kbd>Alt</kbd> 显示光标。</li>
           <li><kbd>Z</kbd> 第一 / 第三人称切换；<kbd>Esc</kbd> 打开暂停菜单（设置 / 操作 / 画面 / 玩法介绍）。</li>
           <li>准星对准门、核心或宝箱会显示按键提示；<kbd>E</kbd> 交互，<kbd>F</kbd> 让达妮娅发射水泡，<kbd>R</kbd> 使用选中的快捷道具，<kbd>G</kbd> 丢弃选中的快捷栏道具 1 个；选中手电筒后按鼠标左键也可开关。</li>
@@ -105,11 +107,11 @@
         <h3>怪物、手电筒与余烬核心</h3>
         <ul>
           <li><strong>怪物系统：</strong>对局中一共有 5 只怪物，开局时在整张地图的可通行格随机刷新（不会靠近玩家出生/复活点）；3 台示警机器人继续使用 RobotExpressive 示例模型，另有 1 只希盲与 1 只希夷。示警机器人有 14 m / 70° 朝向扇形视野（被墙体、关闭的门与高大障碍遮挡，地面扇形高亮显示），离开视野后仍保留 2 秒视野记忆，隐匿或被水泡困住时立即脱离；贴近后蓄力捕获。希盲的眼睛被绷带完全蒙住、没有视觉，只有约 80 m 的圆形听觉：奔跑、开箱、攻击、拾取 / 使用 / 丢弃道具、开关门与手电筒等都会发声，听见后以约 8 m/s 沿 A* 路径绕过墙体与关闭的门追击；玩家最后一声后静默 0.5 秒才脱离。希夷是近地悬浮的古老灵魂，无视墙体与门；常态速度等于玩家步行，索敌时更慢；通常被动，只有被攻击（约 8 秒激怒）或携带余烬核心进入 26 m 圆形感知范围时才索敌；接触不会造成伤害，而是让视野收缩、移速减半并显示致盲遮罩；丢下全部核心解除核心索敌；手电筒照满 2 秒可驱散，5 秒后在随机位置重生。</li>
-          <li><strong>怪物档案：</strong>开始界面“03 怪物档案”读取 <code>game/data/monsters.json</code>，可切换示警机器人 / 希盲 / 希夷三种类型，查看自制 3D 形象与各自动作，并分别展示扇形视野、圆形听觉或核心 / 攻击感知示意、能力特点、重量等级与应对建议。</li>
+          <li><strong>怪物档案：</strong>开始界面“04 怪物档案”读取 <code>game/data/monsters.json</code>，可切换示警机器人 / 希盲 / 希夷三种类型，查看自制 3D 形象与各自动作，并分别展示扇形视野、圆形听觉或核心 / 攻击感知示意、能力特点、重量等级与应对建议。</li>
           <li><strong>达妮娅水泡：</strong><kbd>F</kbd> 向前发射特殊水泡（保留 Ch11 的浅弧贝塞尔轨迹），命中怪物会把它包裹浮空；重量等级越高禁锢时间越短（1 / 2 / 3 级约为 2.0 / 1.7 / 1.4 秒）。</li>
           <li><strong>复活甲：</strong>被动道具，自动抵挡一次死亡并进入 5 秒隐匿，怪物无法主动锁定；触发时消耗 1 件。数据与调用接口中预留了“多人模式中场上存在其他玩家时，对准倒地队友尸体使用，仅复活、不附带隐匿”的分支；当前版本是单机，没有其他玩家，因此该分支不会被触发。</li>
           <li><strong>音频：</strong>锁定、追击、水泡、复活甲、脚步、开箱、拾取、使用、丢弃、开关门与手电筒共 13 个 WAV 音效，加上 1 条 60 秒循环的全局氛围音乐《灰幕回廊 · 余烬长夜》（<code>ambient_grey_veil.wav</code>），均由项目内 Python/NumPy 程序化生成（<code>game/assets/audio/</code>）；音效由 Web Audio API / HTMLAudioElement 播放，氛围音乐经全局 <code>game/ambient.js</code> 管理，采用 Web Audio 循环、跨页续播与追猎音乐自动压低；暂停和背包界面会暂停主音效。</li>
-          <li><strong>数据与 QA：</strong>怪物类型、感知参数、重量、动画与随机刷新规则在 <code>game/data/monsters.json</code>；场景导航图在 <code>game/play/monsters.js</code> 中根据碰撞与门状态生成。专项 QA：<code>monster_qa.mjs</code>（综合回归）、<code>v19_monster_ai_qa.mjs</code>、<code>v19_monster_archive_qa.mjs</code>、<code>v19_item_ui_qa.mjs</code>、<code>ambient_music_qa.mjs</code>（全站音乐：首次手势启动 / 续播 / 静音 / 追猎压低）；为保证既有回归测试稳定，<code>?qa</code> 模式下怪物默认停用，怪物 QA 使用 <code>?qa&amp;monsters=1</code>；视野显示可用 <code>?novision</code> 或调试接口隐藏。</li>
+          <li><strong>数据与 QA：</strong>怪物类型、感知参数、重量、动画与随机刷新规则在 <code>game/data/monsters.json</code>；场景导航图在 <code>game/play/monsters.js</code> 中根据碰撞与门状态生成。专项 QA：<code>monster_qa.mjs</code>（综合回归）、<code>v19_monster_ai_qa.mjs</code>、<code>v19_monster_archive_qa.mjs</code>、<code>v19_item_ui_qa.mjs</code>、<code>ambient_music_qa.mjs</code>（全站音乐：首次手势启动 / 续播 / 静音 / 追猎压低）、<code>tutorial_qa.mjs</code>（教程关：主菜单入口、菜单切换、按键练习、三种敌人的 3D 攻击演示与进度保存）；为保证既有回归测试稳定，<code>?qa</code> 模式下怪物默认停用，怪物 QA 使用 <code>?qa&amp;monsters=1</code>；视野显示可用 <code>?novision</code> 或调试接口隐藏。</li>
         </ul>
         <h3>图形学实现</h3>
         <ul>
@@ -120,7 +122,7 @@
         </ul>
         <h3>增量更新</h3>
         <ul>
-          <li><strong>检查更新：</strong>开始菜单第 06 项“检查更新”会打开增量更新器。已下载过完整游戏或仓库副本时，在更新器里选择本地游戏根目录（包含 <code>game/</code>、<code>tools/</code>、<code>vendor/</code>），无需重新下载整包：它读取线上最新清单并逐文件比较，只下载、校验并写入新增或有变化的文件；默认只清理 <code>game/</code>、<code>updater/</code> 中不再存在的旧运行文件；<code>tools/</code>、<code>vendor/</code> 中的额外源码/第三方文件始终保留。</li>
+          <li><strong>检查更新：</strong>开始菜单第 07 项“检查更新”会打开增量更新器。已下载过完整游戏或仓库副本时，在更新器里选择本地游戏根目录（包含 <code>game/</code>、<code>tools/</code>、<code>vendor/</code>），无需重新下载整包：它读取线上最新清单并逐文件比较，只下载、校验并写入新增或有变化的文件；默认只清理 <code>game/</code>、<code>updater/</code> 中不再存在的旧运行文件；<code>tools/</code>、<code>vendor/</code> 中的额外源码/第三方文件始终保留。</li>
           <li><strong>范围与限制：</strong>只管理 <code>game/</code>、<code>tools/</code>、<code>vendor/</code>、<code>updater/</code> 四个目录，但不会修改或删除 README、docs、QA 文件、根目录其他文件、<code>tools/</code> 与 <code>vendor/</code> 的额外文件或你的个人文件；忽略 <code>*.log</code>、<code>*.md</code>、隐藏文件与依赖缓存。需用 Microsoft Edge / Google Chrome（支持 File System Access API）并授予文件夹读写权限。旧的下载包没有该入口时，可直接访问 <code>https://qiqi0287.github.io/ashen-labyrinth/updater/</code>。更新完成后请刷新游戏页面。</li>
         </ul>
         <h3>素材与许可</h3>

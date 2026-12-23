@@ -1,6 +1,6 @@
 # 灰幕回廊 · 余烬试炼（扩域版）
 
-**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.10.0/DaniaAshenLabyrinth_Game_Source_v1.zip>
+**⬇ 直接下载完整游戏与源码包（ZIP）：** <https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.11.0/DaniaAshenLabyrinth_Game_Source_v1.zip>
 
 **直接在线游玩：** <https://qiqi0287.github.io/ashen-labyrinth/>
 
@@ -10,8 +10,13 @@
 
 **怪物档案：** <https://qiqi0287.github.io/ashen-labyrinth/game/monsters/>
 
-Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。最新更新（2026-12-23，v1.10.0）：
+**教程关：** <https://qiqi0287.github.io/ashen-labyrinth/game/tutorial/>
 
+Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）。最新更新（2026-12-23，v1.11.0）：
+
+- **教程关**：开始界面新增第 02 项“教程关”，进入独立互动教学页（game/tutorial/）。左侧菜单含游戏整体流程、操作与视角、宝箱与道具，以及示警机器人 / 希盲 / 希夷的 3D 攻击行为演示。敌人演示读取 game/data/monsters.json，加载项目现有 GLB 并播放 Punch / Attack / Loom / Dispel 等真实动画；带视野扇、声纹环、感知环、手电光束、致盲遮罩、步骤条、自动循环与重播。章节进度保存在 localStorage；教程页同样加载全站氛围音乐。
+
+此前更新（2026-12-23，v1.10.0）：
 - **全局氛围音乐《灰幕回廊 · 余烬长夜》**：60 秒无缝循环原创暗黑氛围曲，32 kHz 立体声 WAV、7,680,044 B。首次点击 / 按键后启动；覆盖开始界面、游戏本体、角色预览与怪物档案；Web Audio 循环、跨页续播；追猎音乐响起时自动压低（0.36 → 0.11）并在结束后恢复；M 键静音 / 开启，状态持久化。
 - **找歌说明**：在抖音 / 汽水音乐检索到恐怖悬疑 / 扭曲华尔兹曲目（如猫七小闪电《疯宴：扭曲华尔兹》《血色迷雾：禁断仪式》），仅作气质参考；因为它们有版权，没有下载或使用；最终曲目为项目内 NumPy 原创合成（tools/qa-tools/generate_ambient_music.py）。
 
@@ -22,7 +27,7 @@ Dania v4.1 HQ + Ashen Labyrinth v2 的浏览器 3D 小游戏（课程选题 2）
 此前历史更新：v1.8.1 正脸嘴型修复、v1.8 四视图优化与更新器安全修订、夜云与镜头、角色修复、怪物系统、可进入核心塔、7 个宝箱、Dania v4.1 等。
 
 - 公网入口会跳转到 `/game/`；`/updater/manifest.json` 在每次部署时由 `tools/deploy/game_update_manifest.mjs` 自动生成（描述 game/tools/vendor/updater 中每个文件的路径、大小与 SHA-256）；源码包包含游戏源码、运行时资产、最终角色 GLB、希盲 / 希夷源文件与预览、QA 证据与课程 README。
-- 2026-12-23 最新 QA：`docs/game/QA_REPORT_AmbientMusic_v1.md`（全局氛围音乐；ambient_music_qa 19/19、ISSUES []）、`docs/game/QA_REPORT_XiyiGhost_v1.md`（希夷半透明幽灵材质：glTF Validator 0 errors、Three.js 15/15、怪物档案 17/17、怪物 AI 42/42）、`docs/game/QA_REPORT_MonstersItems_v1.md`（5 怪物、手电筒、物品丢弃、致盲）、`docs/game/QA_REPORT_IncrementalUpdater_v1.md`（更新器）。
+- 2026-12-23 最新 QA：`docs/game/QA_REPORT_Tutorial_v1.md`（教程关；tutorial_qa 45/45、ISSUES []）、`docs/game/QA_REPORT_AmbientMusic_v1.md`（全局氛围音乐；ambient_music_qa 19/19、ISSUES []）、`docs/game/QA_REPORT_XiyiGhost_v1.md`（希夷半透明幽灵材质：glTF Validator 0 errors、Three.js 15/15、怪物档案 17/17、怪物 AI 42/42）、`docs/game/QA_REPORT_MonstersItems_v1.md`（5 怪物、手电筒、物品丢弃、致盲）、`docs/game/QA_REPORT_IncrementalUpdater_v1.md`（更新器）。
 - 角色：菲八 / 糯糯 / 牛马（内部 ID blonde / mint / ram）；怪物：3 台示警机器人（RobotExpressive，CC0）与项目自制希盲 / 希夷（Blender 源文件在 `tools/monster-assets/`，预览在 `docs/game/monster_assets_preview/`）。
 - 第三方：Three.js（MIT）；RobotExpressive（Tomás Laulhé / Don McCurdy，CC0 1.0，用作示警机器人模型）；Dania 为课程非商业同人模型；三名新角色由用户提供参考图经 Tripo 生成并在本地适配基础骨骼，仅课程非商业使用；音频为项目内程序化合成；希盲 / 希夷为本地 Blender 自制项目资产。
 - 限制：当前为单机，没有其他玩家；“复活甲对准倒地队友尸体仅复活”仅预留数据 / 接口；地面怪物寻路使用 32×32 导航格，不处理楼层 / 垂直空间；希夷按设计无视墙体与门；希盲 / 希夷的局内感知范围不绘制，档案页与提示文本中有说明。
