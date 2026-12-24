@@ -1,0 +1,15 @@
+BlenderMCP addon registered
+MINT_MASK_COUNTS {'hair': 65084, 'skin': 8257, 'white': 112040, 'red': 30800, 'dark': 9, 'total': 159328}
+GROUPS hair count 65084 [('head', 25361.4), ('R_upperarm', 8639.7), ('L_upperarm', 6478.9), ('chest', 6016.4), ('spine_02', 4683.1), ('R_clavicle', 3328.4), ('hips', 2024.0), ('R_lowerarm', 1856.2)] arm 0.34 zminmax 0.29 1.71
+GROUPS skin count 8257 [('head', 2880.5), ('hips', 760.5), ('spine_02', 691.4), ('spine_01', 493.1), ('R_upperarm', 420.4), ('R_foot', 389.4), ('R_lowerarm', 364.6), ('chest', 364.4)] arm 0.22 zminmax 0.01 1.52
+GROUPS white count 112040 [('head', 58503.8), ('R_upperarm', 10710.3), ('chest', 7515.8), ('L_upperarm', 7421.4), ('spine_02', 6319.8), ('R_clavicle', 4842.2), ('hips', 2915.6), ('R_lowerarm', 2890.4)] arm 0.27 zminmax 0.07 1.8
+GROUPS red count 30800 [('head', 4410.9), ('spine_02', 3584.1), ('R_upperarm', 3510.0), ('hips', 2962.2), ('spine_01', 2602.7), ('L_lowerarm', 2543.4), ('R_lowerarm', 2006.6), ('L_upperarm', 1945.6)] arm 0.43 zminmax 0.0 1.49
+MINT_HAIR_COMPS 2
+HC_COUNT 499
+MCOMP (1130, 0.98, 0.07, 0.0, 1.0, 0.0, 0.88, [0.45, 0.03, 0.95], [0.62, 0.25, 1.22], 144)
+MCOMP (265, 1.0, 0.09, 0.0, 1.0, 0.0, 0.26, [-0.45, 0.27, 0.77], [-0.36, 0.34, 0.93], 304)
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_v2_oriented.blend"
+
+Blender quit

@@ -1,0 +1,11 @@
+LIGHTING {"info":{"background":"#04070d","fog":"FogExp2","fogDensity":0.01500387318821485,"hemiIntensity":0.34,"sunIntensity":0.98,"fillIntensity":0.12,"playerLight":{"intensity":18,"distance":22,"decay":1.6},"torchCount":60,"torchLightCount":12,"torchExample":{"baseIntensity":20,"distance":18,"decay":1.8,"currentIntensity":19.976563948893517},"torchPlacementCount":60,"torchEmberCount":720,"environmentIntensity":0.1,"moonLightIntensity":0.98,"moonLightColor":"#b4c8ff","moonDirection":{"x":0.4906,"y":0.6579,"z":-0.5714},"skyPhase":0.0015,"nightProgress":0.0015},"torches":60,"stats":{"calls":537,"triangles":729546,"points":6400,"lines":0,"elapsed":0.9036999999999992,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":599.0963,"pickables":379,"viewMode":"third","chestsOpened":0,"solids":112,"inventory":{},"hotbar":[null,null,null,null],"bagUsed":0,"selected":0,"xrayActive":false,"torches":60,"ivyLeaves":1152,"wallTextures":13,"monstersEnabled":false,"monsters":3,"stealthRemaining":0,"armorCount":0},"doors":["S01","S02","S03","S04","S05"]}
+SHOT map_qa_01_spawn.png 2959688
+CORE2_VIEW {"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}],"target":{"position":{"x":69,"y":0,"z":-63},"height":0,"label":"下一枚核心 · 39 m","title":"匠坊院"},"prompt":"E · 靠近后拾取余烬核心","view":"first"}
+SHOT map_qa_02_core2_tower_top.png 1714840
+TORCH_PICK {"x":27,"z":-90.53999999999999,"nx":0,"nz":-1}
+SHOT map_qa_03_torch.png 3762388
+CHEST_PROMPT {"prompt":"E · 开启宝箱","hidden":false}
+SHOT map_qa_04_chest_closed.png 2558068
+NEARBY_PROMPT {"prompt":"附近 · E 开启宝箱","hidden":false,"text":"附近 · E 开启宝箱"}
+SHOT map_qa_05_chest_open.png 2756980
+ISSUES []

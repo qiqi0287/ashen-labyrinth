@@ -1,0 +1,61 @@
+OPT_START 2026-12-22T23:13:56
+BALANCE_BEFORE {"balance": 605.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "42.35", "frozen_amount": "0.00"}
+upload front.png 200 0 
+upload left.png 200 0 
+upload back.png 200 0 
+upload right.png 200 0 
+CREATE blonde 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"c0f7a333-f96c-4f49-ae7d-a0393cb90b4e"}}
+TASK blonde c0f7a333-f96c-4f49-ae7d-a0393cb90b4e
+upload front.png 200 0 
+upload left.png 200 0 
+upload back.png 200 0 
+upload right.png 200 0 
+CREATE mint 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"bd3768d1-14aa-4350-b8e1-a17e97513b7b"}}
+TASK mint bd3768d1-14aa-4350-b8e1-a17e97513b7b
+STATUS blonde running 7
+STATUS mint running 1
+STATUS blonde running 13
+STATUS mint running 7
+STATUS blonde running 17
+STATUS mint running 13
+STATUS blonde running 23
+STATUS mint running 17
+STATUS blonde running 29
+STATUS mint running 23
+STATUS blonde running 33
+STATUS mint running 28
+STATUS blonde running 39
+STATUS mint running 33
+STATUS blonde running 44
+STATUS mint running 39
+STATUS blonde running 49
+STATUS mint running 44
+STATUS blonde running 54
+STATUS mint running 49
+STATUS blonde running 60
+STATUS mint running 54
+STATUS blonde running 65
+STATUS mint running 60
+STATUS blonde running 70
+STATUS mint running 65
+STATUS blonde running 76
+STATUS mint running 70
+STATUS blonde running 81
+STATUS mint running 75
+STATUS blonde running 86
+STATUS mint running 81
+STATUS blonde running 91
+STATUS mint running 85
+STATUS blonde running 97
+STATUS mint running 92
+STATUS blonde running 99
+STATUS mint running 98
+STATUS mint running 99
+STATUS mint success 100
+OUTPUT mint ['model_url', 'rendered_image_url'] credits 65.0
+DOWNLOADED mint D:\软件工程设计\3D-Game-TermProject\tools\dania-tripo\chibi\mint\raw_v3\mint_tripo_v3.glb 19165252
+STATUS blonde success 100
+OUTPUT blonde ['model_url', 'rendered_image_url'] credits 65.0
+DOWNLOADED blonde D:\软件工程设计\3D-Game-TermProject\tools\dania-tripo\chibi\blonde\raw_v2\blonde_tripo_v2.glb 20329592
+BALANCE_AFTER {"balance": 475.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "33.25", "frozen_amount": "0.00"}
+DONE {'mint': 19165252, 'blonde': 20329592} missing []

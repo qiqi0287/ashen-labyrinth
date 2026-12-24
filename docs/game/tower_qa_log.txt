@@ -1,0 +1,38 @@
+TOWER_INFO {"info":{"center":{"x":96,"z":-96},"outerHalf":9.6,"wallHeight":15,"midY":4.2,"topY":8.4,"floors":[{"y":4.2,"rects":[[-7.25,8.95,-8.95,8.95],[-8.95,-7.25,-8.95,-1],[-8.95,-7.25,8,8.95]]},{"y":8.4,"rects":[[-8.95,7.25,-8.95,8.95],[7.25,8.95,-8.95,-8],[7.25,8.95,1,8.95]]}],"stairs":[{"id":"stairs_west","xMin":-8.95,"xMax":-7.25,"zMin":-1,"zMax":8,"baseY":0,"topY":4.2},{"id":"stairs_east","xMin":7.25,"xMax":8.95,"zMin":-8,"zMax":1,"baseY":4.2,"topY":8.4}],"lights":3,"oldMeshesHidden":7,"pickMeshes":8,"solids":13},"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}],"colliders":{"room":4,"landmark":4,"loot":75,"ruin":3,"debris":6,"chest":7,"tower":13},"xray":{"active":false,"remaining":0,"visible":false,"markers":{"core":3,"door":14,"evac":4,"building":9,"total":30,"outlines":182,"style":"outline","labels":false},"style":"outline","labels":false,"overlayCount":182,"depthTestOff":true},"stats":{"calls":537,"triangles":729546,"points":6400,"lines":0,"elapsed":0.8111999999999993,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":599.1888,"pickables":379,"viewMode":"third","chestsOpened":0,"solids":112,"inventory":{},"hotbar":[null,null,null,null],"bagUsed":0,"selected":0,"xrayActive":false,"torches":60,"ivyLeaves":1152,"wallTextures":13,"monstersEnabled":false,"monsters":3,"stealthRemaining":0,"armorCount":0}}
+SAMPLES {"groundInside":0,"midFloorLayer":4.2,"topFloorLayer":8.4,"stairALow":0.4666666666666667,"stairBHigh":4.2}
+SHOT tower_qa_01_east_approach.png 2242884
+WALK_E 0 {"x":107.5962000000001,"y":0,"z":-96}
+WALK_E 1 {"x":106.38252000000018,"y":0,"z":-96}
+WALK_E 2 {"x":105.16936000000027,"y":0,"z":-96}
+WALK_E 3 {"x":103.94632000000041,"y":0,"z":-96}
+WALK_E 4 {"x":102.75240000000052,"y":0,"z":-96}
+WALK_E 5 {"x":101.50986000000064,"y":0,"z":-96}
+WALK_E 6 {"x":100.31594000000074,"y":0,"z":-96}
+SHOT tower_qa_02_ground_inside.png 2345624
+STAIR_A 0 {"x":87.5,"y":0.5706306666665872,"z":-89.22277999999983}
+STAIR_A 1 {"x":87.5,"y":1.1412613333331942,"z":-90.4455599999997}
+STAIR_A 2 {"x":87.5,"y":1.6985453333331229,"z":-91.63973999999955}
+STAIR_A 3 {"x":87.5,"y":2.251339999999745,"z":-92.82429999999945}
+STAIR_A 4 {"x":87.5,"y":2.8174813333330264,"z":-94.03745999999934}
+STAIR_A 5 {"x":87.5,"y":3.3566866666663526,"z":-95.19289999999933}
+STAIR_A 6 {"x":87.5,"y":3.9366599999996805,"z":-96.43569999999931}
+STAIR_A 7 {"x":87.5,"y":4.2,"z":-97.63897999999922}
+STAIR_B 0 {"x":104.1,"y":4.2,"z":-94.63239999999996}
+STAIR_B 1 {"x":104.1,"y":4.585858666666636,"z":-95.82683999999993}
+STAIR_B 2 {"x":104.1,"y":5.1657106666666115,"z":-97.06937999999988}
+STAIR_B 3 {"x":104.1,"y":5.745198666666585,"z":-98.31113999999982}
+STAIR_B 4 {"x":104.1,"y":6.297993333333207,"z":-99.49569999999973}
+STAIR_B 5 {"x":104.1,"y":6.850666666666511,"z":-100.67999999999967}
+STAIR_B 6 {"x":104.1,"y":7.4306399999998325,"z":-101.92279999999964}
+STAIR_B 7 {"x":104.1,"y":7.992170666666462,"z":-103.12607999999956}
+STAIR_B 8 {"x":104.1,"y":8.4,"z":-104.32025999999952}
+ON_TOP {"player":{"x":104.1,"y":8.4,"z":-104.34911999999952},"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}]}
+CORE_VIEW {"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}],"prompt":"E · 靠近后拾取余烬核心","target":{"position":{"x":69,"y":0,"z":-63},"height":0,"label":"下一枚核心 · 39 m","title":"匠坊院"}}
+SHOT tower_qa_03_top_core_view.png 1709240
+AFTER_AUTOPICK {"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":true,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}],"stats":{"calls":463,"triangles":448872,"points":6400,"lines":0,"elapsed":16.73880000000005,"shards":1,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":100,"timeLeft":583.2611999999999,"pickables":379,"viewMode":"first","chestsOpened":0,"solids":112,"inventory":{},"hotbar":[null,null,null,null],"bagUsed":0,"selected":0,"xrayActive":false,"torches":60,"ivyLeaves":1152,"wallTextures":13,"monstersEnabled":false,"monsters":3,"stealthRemaining":0,"armorCount":0}}
+SHOT tower_qa_04_ground_interior.png 1910080
+SHOT tower_qa_05_mid_interior.png 1518056
+SHOT tower_qa_06_top_interior.png 1876684
+SHOT tower_qa_07_overview_south.png 2104156
+SHOT tower_qa_08_overview_se.png 2079080
+ISSUES []

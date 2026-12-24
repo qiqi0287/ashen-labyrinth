@@ -1,0 +1,384 @@
+{
+  "checkedAt": "2026-12-23T19:21:31.021Z",
+  "baseUrl": "http://127.0.0.1:8125",
+  "summary": {
+    "total": 34,
+    "failed": 0,
+    "passed": 34
+  },
+  "assets": {
+    "webp": 833424,
+    "jpg": 1073180,
+    "sourcePng": 5764417
+  },
+  "checks": [
+    {
+      "name": "desktop_1920x1080 background image present and decoded",
+      "ok": true,
+      "detail": {
+        "width": 2560,
+        "height": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 uses WebP key art",
+      "ok": true,
+      "detail": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+    },
+    {
+      "name": "desktop_1920x1080 artwork is 2560x1440",
+      "ok": true,
+      "detail": [
+        2560,
+        1440
+      ]
+    },
+    {
+      "name": "desktop_1920x1080 backdrop covers viewport",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "name": "desktop_1920x1080 backdrop does not capture pointer events",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "desktop_1920x1080 cover crop is active",
+      "ok": true,
+      "detail": "cover"
+    },
+    {
+      "name": "desktop_1920x1080 main menu button is hittable",
+      "ok": true,
+      "detail": {
+        "buttonClickable": true,
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "desktop_1920x1080 no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 1920,
+        "bodyHeight": 1080,
+        "docWidth": 1920,
+        "docHeight": 1080
+      }
+    },
+    {
+      "name": "desktop_1920x1080 settings modal starts hidden",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "desktop_1920x1080 menu interaction still opens settings",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "desktop_1920x1080 settings modal closes",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "laptop_1366x768 background image present and decoded",
+      "ok": true,
+      "detail": {
+        "width": 2560,
+        "height": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+      }
+    },
+    {
+      "name": "laptop_1366x768 uses WebP key art",
+      "ok": true,
+      "detail": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+    },
+    {
+      "name": "laptop_1366x768 artwork is 2560x1440",
+      "ok": true,
+      "detail": [
+        2560,
+        1440
+      ]
+    },
+    {
+      "name": "laptop_1366x768 backdrop covers viewport",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 768
+      }
+    },
+    {
+      "name": "laptop_1366x768 backdrop does not capture pointer events",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "laptop_1366x768 cover crop is active",
+      "ok": true,
+      "detail": "cover"
+    },
+    {
+      "name": "laptop_1366x768 main menu button is hittable",
+      "ok": true,
+      "detail": {
+        "buttonClickable": true,
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "laptop_1366x768 no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 1366,
+        "bodyHeight": 768,
+        "docWidth": 1366,
+        "docHeight": 768
+      }
+    },
+    {
+      "name": "laptop_1366x768 settings modal starts hidden",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "laptop_1366x768 menu interaction still opens settings",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "laptop_1366x768 settings modal closes",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "mobile_390x844 background image present and decoded",
+      "ok": true,
+      "detail": {
+        "width": 2560,
+        "height": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+      }
+    },
+    {
+      "name": "mobile_390x844 uses WebP key art",
+      "ok": true,
+      "detail": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp"
+    },
+    {
+      "name": "mobile_390x844 artwork is 2560x1440",
+      "ok": true,
+      "detail": [
+        2560,
+        1440
+      ]
+    },
+    {
+      "name": "mobile_390x844 backdrop covers viewport",
+      "ok": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "mobile_390x844 backdrop does not capture pointer events",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "mobile_390x844 cover crop is active",
+      "ok": true,
+      "detail": "cover"
+    },
+    {
+      "name": "mobile_390x844 main menu button is hittable",
+      "ok": true,
+      "detail": {
+        "buttonClickable": true,
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "mobile_390x844 no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 390,
+        "bodyHeight": 844,
+        "docWidth": 390,
+        "docHeight": 844
+      }
+    },
+    {
+      "name": "mobile_390x844 settings modal starts hidden",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "mobile_390x844 menu interaction still opens settings",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "mobile_390x844 settings modal closes",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "no page exceptions or console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "results": [
+    {
+      "viewport": {
+        "name": "desktop_1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "shot": "docs\\game\\start_bg_qa_desktop_1920x1080.png",
+      "state": {
+        "imageFound": true,
+        "imageComplete": true,
+        "imageWidth": 2560,
+        "imageHeight": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp",
+        "srcAttr": "assets/ui/start-bg.jpg",
+        "objectFit": "cover",
+        "animationName": "scene-breathe",
+        "sceneDisplay": "block",
+        "scenePointerEvents": "none",
+        "sceneRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "buttonClickable": true,
+        "buttonDisabled": false,
+        "panel": {
+          "x": 120,
+          "y": 165.265625,
+          "width": 512,
+          "height": 749.46875
+        },
+        "modalHiddenBefore": true,
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scroll": {
+          "bodyWidth": 1920,
+          "bodyHeight": 1080,
+          "docWidth": 1920,
+          "docHeight": 1080
+        }
+      }
+    },
+    {
+      "viewport": {
+        "name": "laptop_1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      "shot": "docs\\game\\start_bg_qa_laptop_1366x768.png",
+      "state": {
+        "imageFound": true,
+        "imageComplete": true,
+        "imageWidth": 2560,
+        "imageHeight": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp",
+        "srcAttr": "assets/ui/start-bg.jpg",
+        "objectFit": "cover",
+        "animationName": "scene-breathe",
+        "sceneDisplay": "block",
+        "scenePointerEvents": "none",
+        "sceneRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768
+        },
+        "buttonClickable": true,
+        "buttonDisabled": false,
+        "panel": {
+          "x": 95.609375,
+          "y": 50.375,
+          "width": 512,
+          "height": 667.234375
+        },
+        "modalHiddenBefore": true,
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "scroll": {
+          "bodyWidth": 1366,
+          "bodyHeight": 768,
+          "docWidth": 1366,
+          "docHeight": 768
+        }
+      }
+    },
+    {
+      "viewport": {
+        "name": "mobile_390x844",
+        "width": 390,
+        "height": 844
+      },
+      "shot": "docs\\game\\start_bg_qa_mobile_390x844.png",
+      "state": {
+        "imageFound": true,
+        "imageComplete": true,
+        "imageWidth": 2560,
+        "imageHeight": 1440,
+        "currentSrc": "http://127.0.0.1:8125/game/assets/ui/start-bg.webp",
+        "srcAttr": "assets/ui/start-bg.jpg",
+        "objectFit": "cover",
+        "animationName": "scene-breathe",
+        "sceneDisplay": "block",
+        "scenePointerEvents": "none",
+        "sceneRect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "buttonClickable": true,
+        "buttonDisabled": false,
+        "panel": {
+          "x": 22.390625,
+          "y": 131.671875,
+          "width": 345.21875,
+          "height": 580.640625
+        },
+        "modalHiddenBefore": true,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scroll": {
+          "bodyWidth": 390,
+          "bodyHeight": 844,
+          "docWidth": 390,
+          "docHeight": 844
+        }
+      }
+    }
+  ],
+  "consoleMessages": []
+}

@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-22T07:59:04.798Z",
+  "resolution_m": 0.5,
+  "sealedEdges": [
+    "v:9:23",
+    "v:11:24",
+    "h:9:25",
+    "h:10:25",
+    "v:20:6",
+    "v:22:6",
+    "h:20:6",
+    "h:21:6",
+    "v:10:21",
+    "h:7:19",
+    "v:13:9",
+    "v:26:20",
+    "v:25:5",
+    "v:22:15",
+    "v:27:15",
+    "v:22:16",
+    "v:27:16",
+    "h:23:13",
+    "h:24:13",
+    "h:25:13",
+    "h:26:13"
+  ],
+  "results": {
+    "spawn": {
+      "target": [
+        9,
+        9
+      ],
+      "nearestFree": [
+        9.25,
+        9.25
+      ],
+      "reachable": true,
+      "pathCells": 0
+    },
+    "core1": {
+      "target": [
+        34.5,
+        31.5
+      ],
+      "nearestFree": [
+        34.75,
+        31.75
+      ],
+      "reachable": true,
+      "pathCells": 102
+    },
+    "core2": {
+      "target": [
+        49.5,
+        34.5
+      ],
+      "nearestFree": [
+        49.75,
+        34.75
+      ],
+      "reachable": true,
+      "pathCells": 144
+    },
+    "core3": {
+      "target": [
+        49.5,
+        10.5
+      ],
+      "nearestFree": [
+        49.75,
+        10.75
+      ],
+      "reachable": true,
+      "pathCells": 100
+    },
+    "evac": {
+      "target": [
+        48,
+        2.3
+      ],
+      "nearestFree": [
+        48.25,
+        2.25
+      ],
+      "reachable": true,
+      "pathCells": 92
+    },
+    "chest_bell": {
+      "target": [
+        21,
+        67.4
+      ],
+      "nearestFree": [
+        20.75,
+        66.75
+      ],
+      "reachable": true,
+      "pathCells": 176
+    },
+    "chest_workshop": {
+      "target": [
+        35.8,
+        29.2
+      ],
+      "nearestFree": [
+        35.25,
+        29.25
+      ],
+      "reachable": true,
+      "pathCells": 104
+    },
+    "chest_quench": {
+      "target": [
+        76.4,
+        58.8
+      ],
+      "nearestFree": [
+        76.25,
+        58.25
+      ],
+      "reachable": true,
+      "pathCells": 244
+    },
+    "chest_muster": {
+      "target": [
+        71,
+        18
+      ],
+      "nearestFree": [
+        70.75,
+        17.25
+      ],
+      "reachable": true,
+      "pathCells": 229
+    },
+    "chest_armory_nw": {
+      "target": [
+        30,
+        71.2
+      ],
+      "nearestFree": [
+        29.75,
+        71.75
+      ],
+      "reachable": true,
+      "pathCells": 208
+    },
+    "chest_armory_se": {
+      "target": [
+        63,
+        20.8
+      ],
+      "nearestFree": [
+        62.75,
+        20.25
+      ],
+      "reachable": true,
+      "pathCells": 151
+    },
+    "high_stairs_base": {
+      "target": [
+        66.6,
+        18.45
+      ],
+      "nearestFree": [
+        66.75,
+        18.25
+      ],
+      "reachable": true,
+      "pathCells": 231
+    }
+  }
+}

@@ -1,0 +1,30 @@
+H31_OPT_START 2026-12-22T23:21:47
+BALANCE_BEFORE {"balance": 475.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "33.25", "frozen_amount": "0.00"}
+upload front.png 200 0
+upload left.png 200 0
+upload back.png 200 0
+upload right.png 200 0
+CREATE 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"3eeb875a-e458-433b-be72-ba24b42681b0"}}
+TASK 3eeb875a-e458-433b-be72-ba24b42681b0
+STATUS running 2
+STATUS running 8
+STATUS running 14
+STATUS running 21
+STATUS running 27
+STATUS running 34
+STATUS running 41
+STATUS running 47
+STATUS running 53
+STATUS running 59
+STATUS running 66
+STATUS running 72
+STATUS running 78
+STATUS running 85
+STATUS running 91
+STATUS running 97
+STATUS running 99
+STATUS success 100
+OUTPUT ['model_url', 'rendered_image_url'] credits 60.0
+DOWNLOADED D:\����������\3D-Game-TermProject\tools\dania-tripo\chibi\blonde\raw_v2_h31\blonde_tripo_v2_h31.glb 20981448
+BALANCE_AFTER {"balance": 415.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "29.05", "frozen_amount": "0.00"}
+H31_OPT_DONE

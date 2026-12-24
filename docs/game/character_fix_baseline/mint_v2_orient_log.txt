@@ -1,0 +1,9 @@
+BlenderMCP addon registered
+FINAL_ROT_BBOX 1.318 1.17 1.8
+Info: Saved as "chibi_mint_v2_oriented.blend"
+FINAL_SAVED D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_v2_oriented.blend
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_v2_weights.blend"
+
+Blender quit

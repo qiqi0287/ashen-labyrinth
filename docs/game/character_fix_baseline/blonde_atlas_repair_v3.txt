@@ -1,0 +1,12 @@
+BlenderMCP addon registered
+SELECTED_FACES 61426 diff 0.1 srcmax 0.9 maxdist 0.2
+LUMA_BANDS [((0.1, 0.9), 5178), ((0.2, 0.9), 4536), ((0.1, 0.7), 4221), ((0.1, 0.6), 3974), ((0.0, 0.9), 3490), ((0.7, 0.9), 3172), ((0.8, 0.9), 2635), ((0.3, 0.9), 2562)]
+PAINTED_PIXELS 1725039 skipped 12 seconds 8.9
+COLOR_IMAGE D:\软件工程设计\3D-Game-TermProject\tools\character-base\textures\blonde_basecolor_fixed_v3.png
+Info: Saved as "chibi_blonde_final_v7_colorfix.blend"
+SAVED D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_final_v7_colorfix.blend
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_final_v3.blend"
+
+Blender quit

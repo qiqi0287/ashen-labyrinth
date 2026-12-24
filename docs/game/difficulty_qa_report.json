@@ -1,0 +1,286 @@
+{
+  "checkedAt": "2026-12-23T19:21:51.318Z",
+  "baseUrl": "http://127.0.0.1:8125",
+  "summary": {
+    "total": 13,
+    "failed": 0,
+    "passed": 13
+  },
+  "checks": [
+    {
+      "name": "start menu: difficulty modal starts hidden",
+      "ok": true,
+      "detail": {
+        "hidden": true,
+        "options": [
+          {
+            "id": "normal",
+            "text": "NORMAL 普通模式 10:00 完整的一夜：10 分钟探索与撤离。"
+          },
+          {
+            "id": "hard",
+            "text": "HARD 困难模式 05:00 同样的内容，只把倒计时压缩到 5 分钟。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "start menu: clicking Start Game opens Normal / Hard choices",
+      "ok": true,
+      "detail": {
+        "hidden": false,
+        "options": [
+          {
+            "id": "normal",
+            "text": "NORMAL 普通模式 10:00 完整的一夜：10 分钟探索与撤离。"
+          },
+          {
+            "id": "hard",
+            "text": "HARD 困难模式 05:00 同样的内容，只把倒计时压缩到 5 分钟。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard: URL carries difficulty=hard",
+      "ok": true,
+      "detail": "http://127.0.0.1:8125/game/play/?difficulty=hard"
+    },
+    {
+      "name": "hard: difficulty info and clock are five minutes",
+      "ok": true,
+      "detail": {
+        "difficulty": {
+          "id": "hard",
+          "name": "困难",
+          "timeLimitSeconds": 300,
+          "hard": true
+        },
+        "timeLeft": 299.5834,
+        "timer": "04:59",
+        "badge": "困难",
+        "hardClass": true,
+        "chests": 7,
+        "shards": 3,
+        "doors": 18,
+        "monsters": 5,
+        "lootRule": "weight:weighted_pick",
+        "skyCycleSeconds": 300,
+        "skyPhase": 0.0014
+      }
+    },
+    {
+      "name": "hard: HUD page still shows all core content counts",
+      "ok": true,
+      "detail": {
+        "difficulty": {
+          "id": "hard",
+          "name": "困难",
+          "timeLimitSeconds": 300,
+          "hard": true
+        },
+        "timeLeft": 299.5834,
+        "timer": "04:59",
+        "badge": "困难",
+        "hardClass": true,
+        "chests": 7,
+        "shards": 3,
+        "doors": 18,
+        "monsters": 5,
+        "lootRule": "weight:weighted_pick",
+        "skyCycleSeconds": 300,
+        "skyPhase": 0.0014
+      }
+    },
+    {
+      "name": "tutorial CTA path: ?choose=1 opens the difficulty modal automatically",
+      "ok": true,
+      "detail": "http://127.0.0.1:8125/game/?choose=1"
+    },
+    {
+      "name": "normal: ten-minute clock and normal badge",
+      "ok": true,
+      "detail": {
+        "difficulty": {
+          "id": "normal",
+          "name": "普通",
+          "timeLimitSeconds": 600,
+          "hard": false
+        },
+        "timeLeft": 599.5584,
+        "timer": "09:59",
+        "badge": "普通",
+        "hardClass": false,
+        "chests": 7,
+        "shards": 3,
+        "doors": 18,
+        "monsters": 5,
+        "lootRule": "weight:weighted_pick",
+        "skyCycleSeconds": 600,
+        "skyPhase": 0.0007
+      }
+    },
+    {
+      "name": "normal and hard differ only in timing; content counts remain equal",
+      "ok": true,
+      "detail": {
+        "normal": {
+          "difficulty": {
+            "id": "normal",
+            "name": "普通",
+            "timeLimitSeconds": 600,
+            "hard": false
+          },
+          "timeLeft": 599.5584,
+          "timer": "09:59",
+          "badge": "普通",
+          "hardClass": false,
+          "chests": 7,
+          "shards": 3,
+          "doors": 18,
+          "monsters": 5,
+          "lootRule": "weight:weighted_pick",
+          "skyCycleSeconds": 600,
+          "skyPhase": 0.0007
+        },
+        "hard": {
+          "difficulty": {
+            "id": "hard",
+            "name": "困难",
+            "timeLimitSeconds": 300,
+            "hard": true
+          },
+          "timeLeft": 299.5834,
+          "timer": "04:59",
+          "badge": "困难",
+          "hardClass": true,
+          "chests": 7,
+          "shards": 3,
+          "doors": 18,
+          "monsters": 5,
+          "lootRule": "weight:weighted_pick",
+          "skyCycleSeconds": 300,
+          "skyPhase": 0.0014
+        }
+      }
+    },
+    {
+      "name": "hard QA: time limit is 300s before any simulation",
+      "ok": true,
+      "detail": {
+        "difficulty": {
+          "id": "hard",
+          "name": "困难",
+          "timeLimitSeconds": 300,
+          "hard": true
+        },
+        "timeLeft": 299.95,
+        "timer": "04:59",
+        "badge": "困难",
+        "hardClass": true,
+        "chests": 7,
+        "shards": 3,
+        "doors": 18,
+        "monsters": 5,
+        "lootRule": "weight:weighted_pick",
+        "skyCycleSeconds": 300,
+        "skyPhase": 0.0002
+      }
+    },
+    {
+      "name": "hard: blood-moon timer threshold still uses the last two minutes",
+      "ok": true,
+      "detail": {
+        "before": false,
+        "after": {
+          "started": true,
+          "reason": "timer",
+          "elapsed": 0.51
+        }
+      }
+    },
+    {
+      "name": "hard: hitting the hard time limit ends the round with the lose overlay",
+      "ok": true,
+      "detail": {
+        "mode": "lost",
+        "timeLeft": 0,
+        "loseHidden": false,
+        "loseShards": "0 / 3",
+        "difficulty": {
+          "id": "hard",
+          "name": "困难",
+          "timeLimitSeconds": 300,
+          "hard": true
+        }
+      }
+    },
+    {
+      "name": "default /game/play/?qa remains normal mode (600s)",
+      "ok": true,
+      "detail": {
+        "difficulty": {
+          "id": "normal",
+          "name": "普通",
+          "timeLimitSeconds": 600,
+          "hard": false
+        },
+        "timeLeft": 599.95,
+        "timer": "09:59",
+        "badge": "普通",
+        "hardClass": false,
+        "chests": 7,
+        "shards": 3,
+        "doors": 18,
+        "monsters": 5,
+        "lootRule": "weight:weighted_pick",
+        "skyCycleSeconds": 600,
+        "skyPhase": 0.0001
+      }
+    },
+    {
+      "name": "no page exceptions or console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "normal": {
+    "difficulty": {
+      "id": "normal",
+      "name": "普通",
+      "timeLimitSeconds": 600,
+      "hard": false
+    },
+    "timeLeft": 599.5584,
+    "timer": "09:59",
+    "badge": "普通",
+    "hardClass": false,
+    "chests": 7,
+    "shards": 3,
+    "doors": 18,
+    "monsters": 5,
+    "lootRule": "weight:weighted_pick",
+    "skyCycleSeconds": 600,
+    "skyPhase": 0.0007
+  },
+  "hard": {
+    "difficulty": {
+      "id": "hard",
+      "name": "困难",
+      "timeLimitSeconds": 300,
+      "hard": true
+    },
+    "timeLeft": 299.5834,
+    "timer": "04:59",
+    "badge": "困难",
+    "hardClass": true,
+    "chests": 7,
+    "shards": 3,
+    "doors": 18,
+    "monsters": 5,
+    "lootRule": "weight:weighted_pick",
+    "skyCycleSeconds": 300,
+    "skyPhase": 0.0014
+  },
+  "consoleMessages": []
+}

@@ -1,0 +1,12 @@
+ASHEN_LABYRINTH v1.12.0 PAGES DEPLOY
+generatedAt=2026-12-23T15:40:01.141Z
+commit=39081bbb646c6792231487517d19a1c23cdbe98d
+pagesStatus=built
+site=https://qiqi0287.github.io/ashen-labyrinth/
+siteFiles=88
+siteBytes=197153059
+manifestLabel=v1.12.0
+manifestFiles=80
+manifestBytes=197060629
+manifestGeneratedAt=2026-12-23T15:35:08.324Z
+liveManifestVerified=v1.12.0|80|197060629

@@ -1,0 +1,10 @@
+node.exe : Vercel CLI 69.6.1
+所在位置 行:1 字符: 129
++ ... ew($false); & 'C:\Users\qiqi\.dsh\dsh-runtimes\dsh-primary-runtime\de ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Vercel CLI 69.6.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+> Temporary deployments aren't available for this attempt. Log in to continue.
+Error: No existing credentials found. Please run `vercel login` or pass "--token"
+Learn More: https://err.sh/vercel/no-credentials-found

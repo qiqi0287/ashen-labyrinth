@@ -1,0 +1,692 @@
+{
+  "errors": [],
+  "models": {
+    "ximang": {
+      "clips": [
+        {
+          "name": "Attack",
+          "duration": 1.6,
+          "tracks": 78
+        },
+        {
+          "name": "Idle",
+          "duration": 3,
+          "tracks": 78
+        },
+        {
+          "name": "Run",
+          "duration": 0.6667,
+          "tracks": 78
+        },
+        {
+          "name": "Walk",
+          "duration": 1.0667,
+          "tracks": 78
+        }
+      ],
+      "clipChecks": {
+        "Idle": {
+          "ok": true,
+          "duration": 3,
+          "tracks": 78,
+          "skinnedMeshes": 4
+        },
+        "Walk": {
+          "ok": true,
+          "duration": 1.0666667222976685,
+          "tracks": 78,
+          "skinnedMeshes": 4
+        },
+        "Run": {
+          "ok": true,
+          "duration": 0.6666666865348816,
+          "tracks": 78,
+          "skinnedMeshes": 4
+        },
+        "Attack": {
+          "ok": true,
+          "duration": 1.600000023841858,
+          "tracks": 78,
+          "skinnedMeshes": 4
+        }
+      },
+      "missing": [],
+      "bbox": {
+        "min": [
+          -1.4037,
+          0,
+          -0.4844
+        ],
+        "max": [
+          -0.5017,
+          2.05,
+          0.444
+        ],
+        "size": [
+          0.9021,
+          2.05,
+          0.9285
+        ],
+        "center": [
+          -0.9527,
+          1.025,
+          -0.0202
+        ]
+      },
+      "materials": [
+        {
+          "name": "MAT_ximang_bandage",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": true,
+          "emissive": null,
+          "emissiveTexture": false
+        },
+        {
+          "name": "MAT_ximang_skin",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": true,
+          "emissive": null,
+          "emissiveTexture": false
+        },
+        {
+          "name": "MAT_ximang_cloth",
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "baseColorTexture": true,
+          "emissive": null,
+          "emissiveTexture": false
+        },
+        {
+          "name": "MAT_ximang_bone",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": true,
+          "emissive": null,
+          "emissiveTexture": false
+        }
+      ],
+      "meshes": [
+        {
+          "name": "SM_Ximang_Mesh",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 10252,
+          "materials": [
+            {
+              "name": "MAT_ximang_bandage",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_1",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1792,
+          "materials": [
+            {
+              "name": "MAT_ximang_skin",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_2",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1516,
+          "materials": [
+            {
+              "name": "MAT_ximang_cloth",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 2,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_3",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1776,
+          "materials": [
+            {
+              "name": "MAT_ximang_bone",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        }
+      ],
+      "runtimeMeshes": [
+        {
+          "name": "SM_Ximang_Mesh",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 10252,
+          "materials": [
+            {
+              "name": "MAT_ximang_bandage",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_1",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1792,
+          "materials": [
+            {
+              "name": "MAT_ximang_skin",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_2",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1516,
+          "materials": [
+            {
+              "name": "MAT_ximang_cloth",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 2,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Ximang_Mesh_3",
+          "skinned": true,
+          "bones": 26,
+          "triangles": 1776,
+          "materials": [
+            {
+              "name": "MAT_ximang_bone",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        }
+      ]
+    },
+    "xiyi": {
+      "blendDrawOrder": [
+        0,
+        0
+      ],
+      "clips": [
+        {
+          "name": "Dispel",
+          "duration": 2,
+          "tracks": 51
+        },
+        {
+          "name": "Drift",
+          "duration": 2.6667,
+          "tracks": 51
+        },
+        {
+          "name": "Float",
+          "duration": 3.2,
+          "tracks": 51
+        },
+        {
+          "name": "Loom",
+          "duration": 1.6,
+          "tracks": 51
+        }
+      ],
+      "clipChecks": {
+        "Float": {
+          "ok": true,
+          "duration": 3.200000047683716,
+          "tracks": 51,
+          "skinnedMeshes": 5
+        },
+        "Drift": {
+          "ok": true,
+          "duration": 2.6666667461395264,
+          "tracks": 51,
+          "skinnedMeshes": 5
+        },
+        "Loom": {
+          "ok": true,
+          "duration": 1.600000023841858,
+          "tracks": 51,
+          "skinnedMeshes": 5
+        },
+        "Dispel": {
+          "ok": true,
+          "duration": 2,
+          "tracks": 51,
+          "skinnedMeshes": 5
+        }
+      },
+      "missing": [],
+      "bbox": {
+        "min": [
+          0.4233,
+          0,
+          -0.2467
+        ],
+        "max": [
+          1.4697,
+          1.85,
+          0.3464
+        ],
+        "size": [
+          1.0463,
+          1.85,
+          0.5931
+        ],
+        "center": [
+          0.9465,
+          0.925,
+          0.0498
+        ]
+      },
+      "materials": [
+        {
+          "name": "MAT_xiyi_robe",
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "baseColorTexture": true,
+          "emissive": [
+            0.30000001192092896,
+            0.30000001192092896,
+            0.30000001192092896
+          ],
+          "emissiveTexture": true
+        },
+        {
+          "name": "MAT_xiyi_spirit",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": false,
+          "emissive": [
+            0.06645930968373825,
+            0.6083394698069924,
+            0.7761338600659045
+          ],
+          "emissiveTexture": false
+        },
+        {
+          "name": "MAT_xiyi_mask",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": true,
+          "emissive": [
+            0.050904419939172385,
+            0.092088844378587,
+            0.10490378710292703
+          ],
+          "emissiveTexture": false
+        },
+        {
+          "name": "MAT_xiyi_mist",
+          "alphaMode": "BLEND",
+          "doubleSided": false,
+          "baseColorTexture": true,
+          "emissive": [
+            0.8500000238418579,
+            0.8500000238418579,
+            0.8500000238418579
+          ],
+          "emissiveTexture": true
+        },
+        {
+          "name": "MAT_xiyi_void",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "baseColorTexture": false,
+          "emissive": null,
+          "emissiveTexture": false
+        }
+      ],
+      "meshes": [
+        {
+          "name": "SM_Xiyi_Mesh",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 4424,
+          "materials": [
+            {
+              "name": "MAT_xiyi_robe",
+              "type": "MeshStandardMaterial",
+              "transparent": true,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": false,
+              "side": 2,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "959595",
+              "emissiveIntensity": 1,
+              "emissiveMap": true,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_1",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1948,
+          "materials": [
+            {
+              "name": "MAT_xiyi_spirit",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": false,
+              "mapHasAlpha": false,
+              "emissive": "49cde4",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_2",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1140,
+          "materials": [
+            {
+              "name": "MAT_xiyi_mask",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "40565b",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_3",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1632,
+          "materials": [
+            {
+              "name": "MAT_xiyi_mist",
+              "type": "MeshStandardMaterial",
+              "transparent": true,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": false,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "ededed",
+              "emissiveIntensity": 1,
+              "emissiveMap": true,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_4",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 456,
+          "materials": [
+            {
+              "name": "MAT_xiyi_void",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": false,
+              "mapHasAlpha": false,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        }
+      ],
+      "runtimeMeshes": [
+        {
+          "name": "SM_Xiyi_Mesh",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 4424,
+          "materials": [
+            {
+              "name": "MAT_xiyi_robe",
+              "type": "MeshStandardMaterial",
+              "transparent": true,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": false,
+              "side": 2,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "959595",
+              "emissiveIntensity": 1,
+              "emissiveMap": true,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_1",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1948,
+          "materials": [
+            {
+              "name": "MAT_xiyi_spirit",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": false,
+              "mapHasAlpha": false,
+              "emissive": "49cde4",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_2",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1140,
+          "materials": [
+            {
+              "name": "MAT_xiyi_mask",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "40565b",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_3",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 1632,
+          "materials": [
+            {
+              "name": "MAT_xiyi_mist",
+              "type": "MeshStandardMaterial",
+              "transparent": true,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": false,
+              "side": 0,
+              "hasMap": true,
+              "mapHasAlpha": true,
+              "emissive": "ededed",
+              "emissiveIntensity": 1,
+              "emissiveMap": true,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        },
+        {
+          "name": "SM_Xiyi_Mesh_4",
+          "skinned": true,
+          "bones": 17,
+          "triangles": 456,
+          "materials": [
+            {
+              "name": "MAT_xiyi_void",
+              "type": "MeshStandardMaterial",
+              "transparent": false,
+              "opacity": 1,
+              "alphaTest": 0,
+              "depthWrite": true,
+              "side": 0,
+              "hasMap": false,
+              "mapHasAlpha": false,
+              "emissive": "000000",
+              "emissiveIntensity": 1,
+              "emissiveMap": false,
+              "vertexColors": false,
+              "fog": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "webgl": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002820) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "checks": []
+}

@@ -1,0 +1,95 @@
+﻿
+=== start_bg_qa.mjs EXIT 0 ===
+ASSETS {"webp":833424,"jpg":1073180,"sourcePng":5764417}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\start_bg_qa_desktop_1920x1080.png 3046068
+PASS desktop_1920x1080 background image present and decoded :: {"width":2560,"height":1440,"currentSrc":"http://127.0.0.1:8125/game/assets/ui/start-bg.webp"}
+PASS desktop_1920x1080 uses WebP key art :: http://127.0.0.1:8125/game/assets/ui/start-bg.webp
+PASS desktop_1920x1080 artwork is 2560x1440 :: [2560,1440]
+PASS desktop_1920x1080 backdrop covers viewport :: {"x":0,"y":0,"width":1920,"height":1080}
+PASS desktop_1920x1080 backdrop does not capture pointer events :: none
+PASS desktop_1920x1080 cover crop is active :: cover
+PASS desktop_1920x1080 main menu button is hittable :: {"buttonClickable":true,"buttonDisabled":false}
+PASS desktop_1920x1080 no document overflow :: {"bodyWidth":1920,"bodyHeight":1080,"docWidth":1920,"docHeight":1080}
+PASS desktop_1920x1080 settings modal starts hidden :: true
+PASS desktop_1920x1080 menu interaction still opens settings :: true
+PASS desktop_1920x1080 settings modal closes :: true
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\start_bg_qa_laptop_1366x768.png 1643360
+PASS laptop_1366x768 background image present and decoded :: {"width":2560,"height":1440,"currentSrc":"http://127.0.0.1:8125/game/assets/ui/start-bg.webp"}
+PASS laptop_1366x768 uses WebP key art :: http://127.0.0.1:8125/game/assets/ui/start-bg.webp
+PASS laptop_1366x768 artwork is 2560x1440 :: [2560,1440]
+PASS laptop_1366x768 backdrop covers viewport :: {"x":0,"y":0,"width":1366,"height":768}
+PASS laptop_1366x768 backdrop does not capture pointer events :: none
+PASS laptop_1366x768 cover crop is active :: cover
+PASS laptop_1366x768 main menu button is hittable :: {"buttonClickable":true,"buttonDisabled":false}
+PASS laptop_1366x768 no document overflow :: {"bodyWidth":1366,"bodyHeight":768,"docWidth":1366,"docHeight":768}
+PASS laptop_1366x768 settings modal starts hidden :: true
+PASS laptop_1366x768 menu interaction still opens settings :: true
+PASS laptop_1366x768 settings modal closes :: true
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\start_bg_qa_mobile_390x844.png 276044
+PASS mobile_390x844 background image present and decoded :: {"width":2560,"height":1440,"currentSrc":"http://127.0.0.1:8125/game/assets/ui/start-bg.webp"}
+PASS mobile_390x844 uses WebP key art :: http://127.0.0.1:8125/game/assets/ui/start-bg.webp
+PASS mobile_390x844 artwork is 2560x1440 :: [2560,1440]
+PASS mobile_390x844 backdrop covers viewport :: {"x":0,"y":0,"width":390,"height":844}
+PASS mobile_390x844 backdrop does not capture pointer events :: none
+PASS mobile_390x844 cover crop is active :: cover
+PASS mobile_390x844 main menu button is hittable :: {"buttonClickable":true,"buttonDisabled":false}
+PASS mobile_390x844 no document overflow :: {"bodyWidth":390,"bodyHeight":844,"docWidth":390,"docHeight":844}
+PASS mobile_390x844 settings modal starts hidden :: true
+PASS mobile_390x844 menu interaction still opens settings :: true
+PASS mobile_390x844 settings modal closes :: true
+PASS no page exceptions or console errors :: []
+START_BG_QA PASS 34/34
+
+=== difficulty_qa.mjs EXIT 0 ===
+PASS start menu: difficulty modal starts hidden :: {"hidden":true,"options":[{"id":"normal","text":"NORMAL 普通模式 10:00 完整的一夜：10 分钟探索与撤离。"},{"id":"hard","text":"HARD 困难模式 05:00 同样的内容，只把倒计时压缩到 5 分钟。"}]}
+PASS start menu: clicking Start Game opens Normal / Hard choices :: {"hidden":false,"options":[{"id":"normal","text":"NORMAL 普通模式 10:00 完整的一夜：10 分钟探索与撤离。"},{"id":"hard","text":"HARD 困难模式 05:00 同样的内容，只把倒计时压缩到 5 分钟。"}]}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\difficulty_qa_modal.png 308556
+PASS hard: URL carries difficulty=hard :: http://127.0.0.1:8125/game/play/?difficulty=hard
+PASS hard: difficulty info and clock are five minutes :: {"difficulty":{"id":"hard","name":"困难","timeLimitSeconds":300,"hard":true},"timeLeft":299.5834,"timer":"04:59","badge":"困难","hardClass":true,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":300,"skyPhase":0.0014}
+PASS hard: HUD page still shows all core content counts :: {"difficulty":{"id":"hard","name":"困难","timeLimitSeconds":300,"hard":true},"timeLeft":299.5834,"timer":"04:59","badge":"困难","hardClass":true,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":300,"skyPhase":0.0014}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\difficulty_qa_hard_hud.png 2584148
+PASS tutorial CTA path: ?choose=1 opens the difficulty modal automatically :: http://127.0.0.1:8125/game/?choose=1
+PASS normal: ten-minute clock and normal badge :: {"difficulty":{"id":"normal","name":"普通","timeLimitSeconds":600,"hard":false},"timeLeft":599.5584,"timer":"09:59","badge":"普通","hardClass":false,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":600,"skyPhase":0.0007}
+PASS normal and hard differ only in timing; content counts remain equal :: {"normal":{"difficulty":{"id":"normal","name":"普通","timeLimitSeconds":600,"hard":false},"timeLeft":599.5584,"timer":"09:59","badge":"普通","hardClass":false,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":600,"skyPhase":0.0007},"hard":{"difficulty":{"id":"hard","name":"困难","timeLimitSeconds":300,"hard":true},"timeLeft":299.5834,"timer":"04:59","badge":"困难","hardClass":true,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":300,"skyPhase":0.0014}}
+PASS hard QA: time limit is 300s before any simulation :: {"difficulty":{"id":"hard","name":"困难","timeLimitSeconds":300,"hard":true},"timeLeft":299.95,"timer":"04:59","badge":"困难","hardClass":true,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":300,"skyPhase":0.0002}
+PASS hard: blood-moon timer threshold still uses the last two minutes :: {"before":false,"after":{"started":true,"reason":"timer","elapsed":0.51}}
+PASS hard: hitting the hard time limit ends the round with the lose overlay :: {"mode":"lost","timeLeft":0,"loseHidden":false,"loseShards":"0 / 3","difficulty":{"id":"hard","name":"困难","timeLimitSeconds":300,"hard":true}}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\difficulty_qa_hard_lost.png 703160
+PASS default /game/play/?qa remains normal mode (600s) :: {"difficulty":{"id":"normal","name":"普通","timeLimitSeconds":600,"hard":false},"timeLeft":599.95,"timer":"09:59","badge":"普通","hardClass":false,"chests":7,"shards":3,"doors":18,"monsters":5,"lootRule":"weight:weighted_pick","skyCycleSeconds":600,"skyPhase":0.0001}
+PASS no page exceptions or console errors :: []
+DIFFICULTY_QA PASS 13/13
+
+=== bloodmoon_qa.mjs EXIT 0 ===
+ASSETS {"sky/blood_face.webp":33024,"sky/blood_moon.png":217843,"audio/blood_moon_bgm.mp3":525208}
+PASS sky: blood moon is in the same moon layer before the cloud layers :: {"normalMoonIndex":7181,"bloodMoonIndex":7841,"cloudIndex":11337}
+PASS base: event does not start at 10:00 :: {"active":false,"started":false,"reason":"","elapsed":0,"progress":{"blood":0,"bloodFlow":0,"bloodMoonOpacity":0,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0},"whiteMoonDir":{"x":0,"y":1,"z":0},"bloodMoonDir":{"x":0,"y":1,"z":0},"faceDir":{"x":0,"y":1,"z":0},"lightDir":{"x":0,"y":1,"z":0},"bloodMoonRadius":0.1296,"faceSize":[0.58,0.238],"buffSummary":null,"ranges":{"robotVisionM":14,"ximangHearingM":80,"xiyiDetectionM":17.33},"audio":{"requested":false,"playing":false,"ambientSuppressed":false},"skyTextures":{"cloud":true,"moon":true,"face":true,"bloodMoon":true}}
+PASS base: chest weights are one third each :: [{"slot":1,"item":"white_eye","chance":1,"min":1,"max":1},{"slot":2,"item":"revive_armor","chance":1,"min":1,"max":1},{"slot":3,"item":"flashlight","chance":1,"min":1,"max":1}]
+PASS base: event HUD banner starts hidden :: {"bannerFound":true,"hidden":true,"hint":"按 Z 切换第一人称，抬头看天"}
+PASS timer: event does not fire before the last two minutes :: {"elapsed":121.69989999992549}
+PASS timer: event fires when two minutes remain :: {"reason":"timer","elapsed":1.31}
+PASS timer: event banner becomes visible :: {"bannerFound":true,"hidden":false,"hint":"按 Z 切换第一人称，抬头看天"}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_timer_trigger.png 2334376
+PASS cores: two collected cores occupy one stack :: {"counts":{"ember_core":2},"hotbarCoreSlots":[{"id":"ember_core","count":2}],"bagCoreSlots":[],"hotbarOccupied":1,"bagUsed":0,"drops":0,"dropDetails":[],"shards":2,"bloodmoon":{"active":false,"started":false,"reason":"","elapsed":0,"progress":{"blood":0,"bloodFlow":0,"bloodMoonOpacity":0,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0},"whiteMoonDir":{"x":0,"y":1,"z":0},"bloodMoonDir":{"x":0,"y":1,"z":0},"faceDir":{"x":0,"y":1,"z":0},"lightDir":{"x":0,"y":1,"z":0},"bloodMoonRadius":0.1296,"faceSize":[0.58,0.238],"buffSummary":null,"ranges":{"robotVisionM":14,"ximangHearingM":80,"xiyiDetectionM":17.33},"audio":{"requested":false,"playing":false,"ambientSuppressed":false},"skyTextures":{"cloud":true,"moon":true,"face":true,"bloodMoon":true}}}
+PASS cores: three collected cores stack in one slot and trigger the blood moon :: {"counts":{"ember_core":3},"hotbarCoreSlots":[{"id":"ember_core","count":3}],"bagCoreSlots":[],"hotbarOccupied":1,"bagUsed":0,"drops":0,"dropDetails":[],"shards":3,"bloodmoon":{"active":true,"started":true,"reason":"cores","elapsed":0.25,"progress":{"blood":0.0015,"bloodFlow":0,"bloodMoonOpacity":0.0303,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0},"whiteMoonDir":{"x":0.4865,"y":0.6564,"z":-0.5766},"bloodMoonDir":{"x":0.7029,"y":-0.3324,"z":-0.6288},"faceDir":{"x":0.453,"y":0.7446,"z":-0.4902},"lightDir":{"x":0.7331,"y":0.18,"z":-0.6559},"bloodMoonRadius":0.1296,"faceSize":[0.58,0.238],"buffSummary":{"robotVisionM":28,"robotChaseSpeedMps":3.834,"ximangHearingM":140,"ximangChaseSpeedMps":8.64,"xiyiDetectionM":26,"xiyiAggroSpeedMps":1.836},"ranges":{"robotVisionM":28,"ximangHearingM":140,"xiyiDetectionM":26},"audio":{"requested":true,"playing":true,"ambientSuppressed":true},"skyTextures":{"cloud":true,"moon":true,"face":true,"bloodMoon":true}}}
+PASS cores: dropping a stack restores exactly one core to the world :: {"counts":{"ember_core":2},"hotbarCoreSlots":[{"id":"ember_core","count":2}],"bagCoreSlots":[],"hotbarOccupied":1,"bagUsed":0,"drops":0,"dropDetails":[],"shards":2,"bloodmoon":{"active":true,"started":true,"reason":"cores","elapsed":0.28,"progress":{"blood":0.002,"bloodFlow":0,"bloodMoonOpacity":0.0385,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0},"whiteMoonDir":{"x":0.4866,"y":0.6562,"z":-0.5768},"bloodMoonDir":{"x":0.703,"y":-0.3321,"z":-0.6289},"faceDir":{"x":0.453,"y":0.7446,"z":-0.4902},"lightDir":{"x":0.7331,"y":0.18,"z":-0.6559},"bloodMoonRadius":0.1296,"faceSize":[0.58,0.238],"buffSummary":{"robotVisionM":28,"robotChaseSpeedMps":3.834,"ximangHearingM":140,"ximangChaseSpeedMps":8.64,"xiyiDetectionM":26,"xiyiAggroSpeedMps":1.836},"ranges":{"robotVisionM":28,"ximangHearingM":140,"xiyiDetectionM":26},"audio":{"requested":true,"playing":true,"ambientSuppressed":true},"skyTextures":{"cloud":true,"moon":true,"face":true,"bloodMoon":true}}}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_cores.png 2496752
+PASS event: forced event starts from all-cores/QA path :: {"reason":"qa","progress":{"blood":0.011,"bloodFlow":0,"bloodMoonOpacity":0.1949,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0}}
+PASS event: sky face and blood moon textures are loaded :: {"cloud":true,"moon":true,"face":true,"bloodMoon":true}
+PASS event: blood-moon BGM replaces chase/ambient :: {"ready":true,"failed":false,"requested":true,"playing":true,"loaded":["lock","chase","bloodMoon","bubbleCast","bubbleTrap","revive","footstep","chest","pickup","itemUse","itemDrop","doorOpen","doorClose","flashlightClick"],"ambientSuppressed":true}
+PASS event: all monsters receive larger senses :: {"robot":28,"ximang":140,"xiyi":26}
+PASS event: monster movement speed is slightly increased :: {"robotVisionM":28,"robotChaseSpeedMps":3.834,"ximangHearingM":140,"ximangChaseSpeedMps":8.64,"xiyiDetectionM":26,"xiyiAggroSpeedMps":1.836}
+PASS event: banner is visible and gives the sky-view hint :: {"bannerFound":true,"hidden":false,"hint":"按 Z 切换第一人称，抬头看天"}
+PASS sky: white moon starts at current moon and event begins uncolored :: {"blood":0,"bloodFlow":0,"bloodMoonOpacity":0,"whiteMoonOpacity":1,"faceReveal":0,"cloudReveal":0}
+PASS sky: white moon descends while blood moon rises :: {"white0":0.657,"white12":-0.2413,"blood0":-0.3335,"blood12":0.8188,"progress":{"blood":1,"bloodFlow":0.9077,"bloodMoonOpacity":1,"whiteMoonOpacity":0.8898,"faceReveal":0,"cloudReveal":0}}
+PASS sky: blood moon is at the top before the face reveal :: {"progress":{"blood":1,"bloodFlow":1,"bloodMoonOpacity":1,"whiteMoonOpacity":0,"faceReveal":0,"cloudReveal":0},"whiteY":-0.2955,"bloodY":0.932}
+PASS sky: clouds begin to part and the face starts to emerge :: {"blood":1,"bloodFlow":1,"bloodMoonOpacity":1,"whiteMoonOpacity":0,"faceReveal":0.1511,"cloudReveal":0.2427}
+PASS sky: face is fully revealed after the moon reaches the top :: {"active":true,"started":true,"reason":"qa","elapsed":28.01,"progress":{"blood":1,"bloodFlow":1,"bloodMoonOpacity":1,"whiteMoonOpacity":0,"faceReveal":1,"cloudReveal":1},"whiteMoonDir":{"x":0.5155,"y":-0.2955,"z":-0.8043},"bloodMoonDir":{"x":0.2698,"y":0.932,"z":-0.2419},"faceDir":{"x":0.4525,"y":0.7446,"z":-0.4906},"lightDir":{"x":0.2698,"y":0.932,"z":-0.2419},"bloodMoonRadius":0.1296,"faceSize":[0.58,0.238],"buffSummary":{"robotVisionM":28,"robotChaseSpeedMps":3.834,"ximangHearingM":140,"ximangChaseSpeedMps":8.64,"xiyiDetectionM":26,"xiyiAggroSpeedMps":1.836},"ranges":{"robotVisionM":28,"ximangHearingM":140,"xiyiDetectionM":26},"audio":{"requested":true,"playing":true,"ambientSuppressed":true},"skyTextures":{"cloud":true,"moon":true,"face":true,"bloodMoon":true}}
+PASS event: HUD hint follows first/third-person mode :: {"third":"按 Z 切换第一人称，抬头看天","first":"抬头看天，血月正悬于天穹"}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_stage_white_moon.png 2508236
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_stage_blood_moon.png 2473428
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_stage_cloud_cover.png 1332932
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_stage_reveal_mid.png 1431076
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\bloodmoon_qa_stage_face.png 1511684
+PASS no page exceptions or console errors :: []
+BLOODMOON_QA PASS 23/23
+

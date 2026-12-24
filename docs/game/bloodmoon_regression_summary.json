@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-24",
+  "feature": "blood-moon event (moon layer + upper-face reveal + low-opacity red front veil; no extra face cloud shroud) and difficulty mode (site deployed 2026-12-24; release source package remains v1.12.0)",
+  "bloodmoonQa": {
+    "script": "bloodmoon_qa.mjs",
+    "result": "PASS 23/23",
+    "report": "bloodmoon_qa_report.json"
+  },
+  "difficultyQa": {
+    "script": "difficulty_qa.mjs",
+    "result": "PASS 13/13",
+    "report": "difficulty_qa_report.json"
+  },
+  "startBgQa": {
+    "script": "start_bg_qa.mjs",
+    "result": "PASS 34/34",
+    "note": "includes the hidden difficulty modal and longer start footer"
+  },
+  "affectedRegression": [
+    {
+      "script": "monster_qa.mjs",
+      "exitCode": 0,
+      "note": "chest weights updated to 1/1/1"
+    },
+    {
+      "script": "v19_item_ui_qa.mjs",
+      "exitCode": 0,
+      "note": "ember_core stack id / drop behavior"
+    },
+    {
+      "script": "v19_monster_ai_qa.mjs",
+      "exitCode": 0
+    },
+    {
+      "script": "v19_monster_archive_qa.mjs",
+      "exitCode": 0,
+      "note": "Xiyi normal range 17.33m"
+    },
+    {
+      "script": "ambient_music_qa.mjs",
+      "exitCode": 0,
+      "checks": 19,
+      "failed": 0
+    },
+    {
+      "script": "loading_screen_qa.mjs",
+      "exitCode": 0,
+      "checks": 44,
+      "failed": 0
+    },
+    {
+      "script": "game_cdp_qa.mjs",
+      "exitCode": 0,
+      "finalIssues": [],
+      "note": "start -> difficulty modal -> normal navigation verified"
+    },
+    {
+      "script": "tutorial_qa.mjs",
+      "exitCode": 0,
+      "checks": 46,
+      "failed": 0,
+      "note": "CTA now opens the start-page difficulty chooser"
+    },
+    {
+      "script": "chest_access_cdp_qa.mjs",
+      "exitCode": 0,
+      "lootProblems": []
+    },
+    {
+      "script": "chest_deep_qa.mjs",
+      "exitCode": 0
+    },
+    {
+      "script": "character_skills_qa.mjs",
+      "exitCode": 0,
+      "checks": 50,
+      "passed": 50,
+      "failed": 0
+    }
+  ],
+  "artifacts": {
+    "report": "QA_REPORT_BloodMoon_v1.md",
+    "screenshots": [
+      "bloodmoon_qa_timer_trigger.png",
+      "bloodmoon_qa_cores.png",
+      "bloodmoon_qa_stage_white_moon.png",
+      "bloodmoon_qa_stage_blood_moon.png",
+      "bloodmoon_stage_flow.png",
+      "bloodmoon_qa_stage_cloud_cover.png",
+      "bloodmoon_qa_stage_reveal_mid.png",
+      "bloodmoon_qa_stage_face.png",
+      "bloodmoon_qa_upper_face_moon.png",
+      "bloodmoon_qa_before_reveal_clouds_moon.png"
+    ],
+    "rawLogs": [
+      "bloodmoon_regression_remaining_log.txt",
+      "bloodmoon_regression_suite2_log.txt",
+      "qa_final_difficultylayer_log.txt",
+      "monster_qa_summary.json"
+    ]
+  }
+}

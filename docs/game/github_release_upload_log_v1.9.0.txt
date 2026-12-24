@@ -1,0 +1,12 @@
+ASHEN_LABYRINTH v1.9.0 RELEASE UPLOAD
+releaseId=494488665
+tag=v1.9.0
+assetName=DaniaAshenLabyrinth_Game_Source_v1.zip
+assetId=927678848
+assetSize=659593629
+assetSha256=7da264df875e5106a2d07d3f5a8949e44ffa2cca7056d7ae334b89382c5c0606
+url=https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.9.0
+
+--- captured stdout (final) ---
+ASSET_UPLOADED 927678848 659593629 https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.9.0/DaniaAshenLabyrinth_Game_Source_v1.zip
+RELEASE_SUMMARY {"tag":"v1.9.0","id":494488665,"htmlUrl":"https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.9.0","asset":{"name":"DaniaAshenLabyrinth_Game_Source_v1.zip","size":659593629,"downloadUrl":"https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.9.0/DaniaAshenLabyrinth_Game_Source_v1.zip","id":927678848}}

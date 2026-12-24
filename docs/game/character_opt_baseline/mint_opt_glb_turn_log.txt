@@ -1,0 +1,38 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+23:27:39 | INFO: Data are loaded, start creating Blender stuff
+23:27:39 | INFO: Blender create Mesh node tripo_mesh_bd3768d1-14aa-4350-b8e1-a17e97513b7b
+23:27:40 | INFO: glTF import finished in 1.28s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Fra:1 Mem:339.07M (Peak 404.74M) | Time:00:01.58 | Rendering 1 / 64 samples
+Fra:1 Mem:339.07M (Peak 404.74M) | Time:00:01.63 | Rendering 25 / 64 samples
+Fra:1 Mem:339.07M (Peak 404.74M) | Time:00:01.68 | Rendering 50 / 64 samples
+Fra:1 Mem:339.07M (Peak 404.74M) | Time:00:01.71 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\mintopt_v0.png'
+Time: 00:01.78 (Saving: 00:00.03)
+
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.28 | Rendering 1 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.35 | Rendering 25 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.42 | Rendering 50 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.46 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\mintopt_v90.png'
+Time: 00:00.53 (Saving: 00:00.03)
+
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.28 | Rendering 1 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.37 | Rendering 25 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.45 | Rendering 50 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.50 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\mintopt_v180.png'
+Time: 00:00.55 (Saving: 00:00.03)
+
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.25 | Rendering 1 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.33 | Rendering 25 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.40 | Rendering 50 / 64 samples
+Fra:1 Mem:339.07M (Peak 365.50M) | Time:00:00.45 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\mintopt_v270.png'
+Time: 00:00.50 (Saving: 00:00.03)
+
+GLB_BOUNDS (-0.9511, -1.0, -1.0) (0.9511, 1.0, 1.7944) size (1.9021, 2.0, 2.7944)
+GLB_TURN_DONE mintopt
+
+Blender quit

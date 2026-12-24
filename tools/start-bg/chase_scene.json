@@ -1,0 +1,191 @@
+{
+  "camera": {
+    "pos": [
+      97.15,
+      1.6,
+      -63.5
+    ],
+    "target": [
+      97.2,
+      1.25,
+      -70.4
+    ],
+    "fov": 40
+  },
+  "focus": [
+    97,
+    0,
+    -70
+  ],
+  "exposure": 1.12,
+  "fogDensity": 0.0115,
+  "time": 15,
+  "phase": 0.32,
+  "lights": {
+    "gateWarm": {
+      "pos": [
+        96,
+        3.6,
+        -85.4
+      ],
+      "intensity": 45,
+      "distance": 24,
+      "decay": 1.8,
+      "color": [
+        1,
+        0.6,
+        0.32
+      ]
+    },
+    "rightWarm": {
+      "pos": [
+        101,
+        3.16,
+        -75
+      ],
+      "intensity": 39,
+      "distance": 18,
+      "decay": 1.9,
+      "color": [
+        1,
+        0.68,
+        0.4
+      ]
+    },
+    "leftCool": {
+      "pos": [
+        93.6,
+        3.6,
+        -70.5
+      ],
+      "intensity": 22,
+      "distance": 18,
+      "decay": 1.9,
+      "color": [
+        0.48,
+        0.64,
+        1
+      ]
+    }
+  },
+  "torches": [
+    {
+      "x": 101.465,
+      "z": -75,
+      "nx": -1,
+      "nz": 0
+    }
+  ],
+  "actors": {
+    "dania": {
+      "x": 98.15,
+      "y": 0,
+      "z": -68.1,
+      "face": [
+        96.4,
+        -62.4
+      ],
+      "clip": "AN_Dania_Run",
+      "time": 0.7,
+      "lean": 0.1,
+      "visible": true,
+      "expression": {
+        "brow_L": {
+          "pos": [
+            0,
+            0.03,
+            0
+          ]
+        },
+        "brow_R": {
+          "pos": [
+            0,
+            0.03,
+            0
+          ]
+        },
+        "lid_upper_L": {
+          "pos": [
+            0,
+            0.03,
+            0
+          ]
+        },
+        "lid_upper_R": {
+          "pos": [
+            0,
+            0.03,
+            0
+          ]
+        },
+        "lid_lower_L": {
+          "pos": [
+            0,
+            -0.015,
+            0
+          ]
+        },
+        "lid_lower_R": {
+          "pos": [
+            0,
+            -0.015,
+            0
+          ]
+        },
+        "eye_L": {
+          "scale": [
+            1.35,
+            1.35,
+            1.35
+          ]
+        },
+        "eye_R": {
+          "scale": [
+            1.35,
+            1.35,
+            1.35
+          ]
+        },
+        "jaw": {
+          "pos": [
+            0,
+            -0.02,
+            0
+          ]
+        }
+      }
+    },
+    "robot": {
+      "x": 96.6,
+      "y": 0,
+      "z": -70.8,
+      "face": [
+        98.15,
+        -68.1
+      ],
+      "clip": "Running",
+      "time": 0.55,
+      "lean": 0.12,
+      "visible": true
+    },
+    "ximang": {
+      "x": 94.8,
+      "y": 0,
+      "z": -74.8,
+      "face": [
+        98.15,
+        -68.1
+      ],
+      "clip": "Run",
+      "time": 0.24,
+      "lean": 0.1,
+      "visible": true
+    },
+    "xiyi": {
+      "visible": false
+    },
+    "blonde": {
+      "visible": false
+    }
+  }
+}

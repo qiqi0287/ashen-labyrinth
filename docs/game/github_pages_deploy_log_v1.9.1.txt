@@ -1,0 +1,14 @@
+ASHEN_LABYRINTH v1.9.1 PAGES DEPLOY
+generatedAt=2026-12-23T12:44:03.836Z
+commit=b249570ec81427ff5e04285cc9118609e63b156f
+pagesStatus=built
+site=https://qiqi0287.github.io/ashen-labyrinth/
+siteFiles=82
+siteBytes=188133589
+manifestLabel=v1.9.1
+manifestFiles=74
+manifestBytes=188055223
+manifestGeneratedAt=2026-12-23T12:39:37.237Z
+liveVerification=manifest label v1.9.1; xiyi.glb 2571160 bytes sha256 matches; /, /game/, /game/monsters/, /updater/ return 200
+
+SUMMARY {"repoUrl":"https://github.com/qiqi0287/ashen-labyrinth","siteUrl":"https://qiqi0287.github.io/ashen-labyrinth/","pagesStatus":"built","fileCount":82}

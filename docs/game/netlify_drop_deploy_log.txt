@@ -1,0 +1,120 @@
+FILE_INPUT_NODE {"nodeId":364}
+FILE_SET D:/软件工程设计/3D-Game-TermProject/dist/dania-web.zip
+PAGE_URL https://app.netlify.com/drop
+PAGE_STATE 0 "Skip to main content\nNetlify Drop\n\nPublishing your project\n\nBundling your files\n\nStart from an example\n\nPublish one to see how Drop works, then make it your own.\n\nLink in bio\nAll your links\nAvery Quinn\nProduct designer, Lisbon\n01\nPortfolio\n02\nWriting\n03\nBook a call\nSlides\nA Markdown deck\nQUICKSTART GUIDE\nFrom file to live URL\nnetlify.app\n2 / 9\nChat\nAn AI assistant\nNewt\nDraft a launch email\nHere’s a start: “We just shipped something you’ll love…”\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nP"
+SHOT netlify_drop_progress.png
+WAITING 0 working=true urls=[]
+PAGE_URL https://app.netlify.com/drop/extraordinary-biscochitos-ffdb4e
+PAGE_STATE 5 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 58:28\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 5 working=false urls=[]
+PAGE_STATE 10 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 58:17\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 10 working=false urls=[]
+PAGE_STATE 15 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 58:07\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 15 working=false urls=[]
+PAGE_STATE 20 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:57\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 20 working=false urls=[]
+PAGE_STATE 25 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:46\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 25 working=false urls=[]
+PAGE_STATE 30 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:36\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 30 working=false urls=[]
+PAGE_STATE 35 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:26\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 35 working=false urls=[]
+PAGE_STATE 40 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:15\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 40 working=false urls=[]
+PAGE_STATE 45 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 57:05\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 45 working=false urls=[]
+PAGE_STATE 50 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:54\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 50 working=false urls=[]
+PAGE_STATE 55 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:44\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 55 working=false urls=[]
+PAGE_STATE 60 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:34\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 60 working=false urls=[]
+PAGE_STATE 65 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:23\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 65 working=false urls=[]
+PAGE_STATE 70 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:13\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 70 working=false urls=[]
+PAGE_STATE 75 "Skip to main content\nNetlify Drop\n\nYour project is live\n\nUNCLAIMED\nEXPIRES IN 56:03\n\nYour project is live\nClaim it before it expires\n\nNetlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.\n\nClaim this site\n\nUntil then, visitors need the password My-Drop-Site\n\nextraordinary-biscochitos-ffdb4e.netlify.app\nCopy\nOpen\n\nNo preview yet. Open your project to see it live.\n\nBuild. Launch. Grow.\n\nClaim your project and join millions, from solo builders to global brands.\n\nBuild your way\nKeep dragging and dropping updates, no Git required\nPush your deployed project to a Git repo\nKeep deploying with our dev tools or agent support\nBuild with AI agents from your Netlify dashboard\nClaude\nGemini\nCodex\nLaunch with confidence\nPreview every change before it"
+SHOT netlify_drop_progress.png
+WAITING 75 working=false urls=[]
+SHOT netlify_drop_result.png
+FINAL_URL https://app.netlify.com/drop/extraordinary-biscochitos-ffdb4e
+FINAL_TEXT Skip to main content
+Netlify Drop
+
+Your project is live
+
+UNCLAIMED
+EXPIRES IN 55:54
+
+Your project is live
+Claim it before it expires
+
+Netlify holds this project for an hour. Sign up or log in to claim it, and it moves into your team for good.
+
+Claim this site
+
+Until then, visitors need the password My-Drop-Site
+
+extraordinary-biscochitos-ffdb4e.netlify.app
+Copy
+Open
+
+No preview yet. Open your project to see it live.
+
+Build. Launch. Grow.
+
+Claim your project and join millions, from solo builders to global brands.
+
+Build your way
+Keep dragging and dropping updates, no Git required
+Push your deployed project to a Git repo
+Keep deploying with our dev tools or agent support
+Build with AI agents from your Netlify dashboard
+Claude
+Gemini
+Codex
+Launch with confidence
+Preview every change before it goes live
+Need to undo something? Go back to a previous version
+Control who can access your previews
+Build with a team
+Grow to any size
+Fast for every visitor, anywhere in the world
+Add monitoring, forms, databases, AI agents, and more
+Secure by default
+Infrastructure trusted by the world’s biggest brands
+Not looking quite right?
+
+Most Drop issues have quick fixes. Get some answers below, then try again.
+
+I see a blank page or “Page not found”
+
+Your site may need an index.html file at the root of the folder you dropped. If your homepage file is named something else, rename it to index.html.
+
+You may also want to check out our docs on troubleshooting Page not found errors.
+
+My upload is stuck or failed
+I built this with an AI tool (Claude, Cursor, Bolt, Lovable…) and now this project I dropped is already outdated. What next?
+Docs
+Pricing
+Support
+Blog
+Changelog
+Terms
+
+© 2026 Netlify
+NETLIFY_DEPLOY_SCRIPT_END

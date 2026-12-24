@@ -1,0 +1,26 @@
+Updater false-positive hotfix — 2026-12-22
+
+User report: with the latest downloaded package, update detection proposed deleting many files and updating only two.
+Reproduction:
+- Latest v1.7 source-package staging (dist/source_stage) vs live manifest before fix:
+  updates: game/README.md, tools/character-base/README.md; delete: vendor/three/LICENSE (default)
+  with strict tools mirror: about 190 extra tools files would also be deleted.
+- Full local project workspace vs live manifest before fix (before character optimization files):
+  up to 507 extra vendor/three files were listed for deletion by default; two READMEs were listed as updates.
+Cause:
+- The manifest included *.md documentation files, so newer local READMEs were treated as obsolete.
+- Default deleteScopes covered vendor/ and updater/ plus strict tools/; full Three.js checkouts and
+  source-package tools extras were therefore treated as obsolete game files.
+Fix (deployed hotfix):
+- Manifest generator now ignores *.md files in all managed directories.
+- Default deleteScopes: game/, updater/ only.
+- strictDeleteScopes: [] (strict tools deletion disabled).
+- Managed files under tools/ and vendor/ are still added/updated when they differ, but their extras are never deleted.
+Verification:
+- Live manifest: 64 files, 0 markdown files, deleteScopes ['game/','updater/'], strictDeleteScopes [].
+- dist/source_stage (latest v1.7 contents) vs live manifest after fix: 0 add / 0 update / 0 delete / 64 unchanged.
+- Full local project workspace after fix (without in-progress character updates): no deletions; only genuinely newer files (currently the unreleased character optimization) would be listed for update.
+- Site: commit 9bc9bb4e4f007e37496f94025cece72b0d511e1e, Pages build=built.
+- Live manifest generatedAt: 2026-12-22T15:36:53.116Z.
+UI note:
+- The old downloadable v1.7 updater page still showed the old strict checkbox/text, but strictDeleteScopes was empty, so it could not delete tools/vendor extras. The simplified UI shipped in v1.8 (site commit 092ca77c, 2026-12-23).

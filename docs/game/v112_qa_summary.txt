@@ -1,0 +1,24 @@
+ASHEN LABYRINTH v1.12.0 QA SUMMARY
+Date: 2026-12-23
+Project version: v1.12.0 (菲八 礼帽 / 牛马 蛮牛冲撞 / unified 10 s skill cooldown)
+
+Primary feature QA
+- character_skills_qa.mjs: 50/50 PASS, 0 failed, ISSUES [].
+  Covers Dania/Blonde/Ram skill HUD, real F key, 10 s cooldown values/countdown HUD,
+  hat grab spawn at head, original head hat stays visible, outbound flight,
+  hit launch to hat farPoint, return/hide, enemy launch; Ram head-down charge at
+  2x run speed, 3.4 m knockback endpoint, cooldown block and ready state.
+- tutorial_qa.mjs: 46/46 PASS, 0 failed, ISSUES [].
+  Adds tutorial F-skill/10 s cooldown copy check; F keycap readout check extended.
+
+Regression
+- game_cdp_qa.mjs: exit 0, FINAL_ISSUES [].
+- monster_qa.mjs: PASS, problems [], pageIssues [].
+  (Debug advanceSimulation now flushes monster/skill HUD after fast-forward; live frame logic unchanged.)
+- characters_cdp_qa.mjs: exit 0, ISSUES [].
+- controls_cdp_qa.mjs: exit 0, ISSUES [].
+- ambient_music_qa.mjs: 19/19 PASS, issues [].
+- updater_core_qa.mjs: 12/12 PASS, failed=0.
+- updater_page_qa.mjs: PASS, checks failed=0, browser ISSUES [].
+  Real v1.12.0 manifest: 80 files / 197,060,629 B.
+- No page-level console errors or warnings in the listed QA runs.

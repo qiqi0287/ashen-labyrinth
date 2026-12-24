@@ -1,0 +1,26 @@
+BALANCE_BEFORE {"balance": 35.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "2.45", "frozen_amount": "0.00"}
+upload front.png 200 0 
+upload left.png 200 0 
+upload back.png 200 0 
+upload right.png 200 0 
+CREATE 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"cee43409-d61d-4365-80e8-e1b6404304f6"}}
+TASK cee43409-d61d-4365-80e8-e1b6404304f6
+STATUS running 1
+STATUS running 6
+STATUS running 10
+STATUS running 15
+STATUS running 19
+STATUS running 24
+STATUS running 29
+STATUS running 33
+STATUS running 39
+STATUS running 43
+STATUS running 49
+STATUS running 53
+STATUS running 58
+STATUS running 63
+STATUS success 100
+OUTPUT ['model_url', 'rendered_image_url'] credits 30.0
+DOWNLOADED D:\����������\3D-Game-TermProject\tools\dania-tripo\chibi\mint\raw_v2\mint_tripo_v2.glb 13025320
+BALANCE_AFTER {"balance": 5.0, "currency": "CNY", "frozen": 0.0, "balance_amount": "0.35", "frozen_amount": "0.00"}
+MINT_V2_DONE

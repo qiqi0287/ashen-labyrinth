@@ -1,0 +1,1145 @@
+{
+  "checkedAt": "2026-12-23T17:51:32.479Z",
+  "baseUrl": "http://127.0.0.1:8123",
+  "summary": {
+    "total": 44,
+    "failed": 0,
+    "passed": 44
+  },
+  "assets": {
+    "loading-chest.webp": 340614,
+    "loading-chest.jpg": 426430,
+    "loading-chase.webp": 319918,
+    "loading-chase.jpg": 403841
+  },
+  "checks": [
+    {
+      "name": "desktop_1920x1080 loader is visible and game is ready",
+      "ok": true,
+      "detail": {
+        "ready": true,
+        "hidden": false,
+        "display": "grid"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader shows two decoded WebP key-art slides",
+      "ok": true,
+      "detail": [
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        },
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        }
+      ]
+    },
+    {
+      "name": "desktop_1920x1080 loader has exactly one active slide",
+      "ok": true,
+      "detail": {
+        "activeIndex": 1,
+        "activeCount": 1
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader displays the 100% progress and percent text",
+      "ok": true,
+      "detail": {
+        "percent": "100%",
+        "barNow": "100",
+        "barText": "完成 · 100%"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader uses TIPS label instead of the old detail line",
+      "ok": true,
+      "detail": {
+        "tipLabel": "TIPS：",
+        "legacyDetail": false
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader has the expected title and error state",
+      "ok": true,
+      "detail": {
+        "title": "灰幕回廊",
+        "errorHidden": true
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader pairs slide and tip category",
+      "ok": true,
+      "detail": {
+        "activeIndex": 1,
+        "tip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader card fits the viewport",
+      "ok": true,
+      "detail": {
+        "x": 560,
+        "y": 195.90625,
+        "width": 800,
+        "height": 688.1875
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader has no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 1920,
+        "bodyHeight": 1080,
+        "docWidth": 1920,
+        "docHeight": 1080
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader keeps the 16:9 gallery aspect",
+      "ok": true,
+      "detail": {
+        "width": 798,
+        "height": 448.875,
+        "aspect": 1.7777777777777777
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader advances slide and tip together",
+      "ok": true,
+      "detail": {
+        "fromSlide": 1,
+        "toSlide": 0,
+        "fromTip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "toTip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader keeps paired category after transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "tip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader advances again and returns to the other slide",
+      "ok": true,
+      "detail": {
+        "fromSlide": 0,
+        "toSlide": 1,
+        "fromTip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。",
+        "toTip": "希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。"
+      }
+    },
+    {
+      "name": "desktop_1920x1080 loader stays paired after second transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 1,
+        "tip": "希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader is visible and game is ready",
+      "ok": true,
+      "detail": {
+        "ready": true,
+        "hidden": false,
+        "display": "grid"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader shows two decoded WebP key-art slides",
+      "ok": true,
+      "detail": [
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        },
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        }
+      ]
+    },
+    {
+      "name": "laptop_1366x768 loader has exactly one active slide",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "activeCount": 1
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader displays the 100% progress and percent text",
+      "ok": true,
+      "detail": {
+        "percent": "100%",
+        "barNow": "100",
+        "barText": "完成 · 100%"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader uses TIPS label instead of the old detail line",
+      "ok": true,
+      "detail": {
+        "tipLabel": "TIPS：",
+        "legacyDetail": false
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader has the expected title and error state",
+      "ok": true,
+      "detail": {
+        "title": "灰幕回廊",
+        "errorHidden": true
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader pairs slide and tip category",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "tip": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader card fits the viewport",
+      "ok": true,
+      "detail": {
+        "x": 283,
+        "y": 39.90625,
+        "width": 800,
+        "height": 688.1875
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader has no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 1366,
+        "bodyHeight": 768,
+        "docWidth": 1366,
+        "docHeight": 768
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader keeps the 16:9 gallery aspect",
+      "ok": true,
+      "detail": {
+        "width": 798,
+        "height": 448.875,
+        "aspect": 1.7777777777777777
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader advances slide and tip together",
+      "ok": true,
+      "detail": {
+        "fromSlide": 0,
+        "toSlide": 1,
+        "fromTip": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。",
+        "toTip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader keeps paired category after transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 1,
+        "tip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader advances again and returns to the other slide",
+      "ok": true,
+      "detail": {
+        "fromSlide": 1,
+        "toSlide": 0,
+        "fromTip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "toTip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "laptop_1366x768 loader stays paired after second transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "tip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader is visible and game is ready",
+      "ok": true,
+      "detail": {
+        "ready": true,
+        "hidden": false,
+        "display": "grid"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader shows two decoded WebP key-art slides",
+      "ok": true,
+      "detail": [
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        },
+        {
+          "complete": true,
+          "naturalWidth": 1600,
+          "naturalHeight": 900,
+          "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+          "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+          "objectFit": "cover",
+          "objectPosition": "50% 44%"
+        }
+      ]
+    },
+    {
+      "name": "mobile_390x844 loader has exactly one active slide",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "activeCount": 1
+      }
+    },
+    {
+      "name": "mobile_390x844 loader displays the 100% progress and percent text",
+      "ok": true,
+      "detail": {
+        "percent": "100%",
+        "barNow": "100",
+        "barText": "完成 · 100%"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader uses TIPS label instead of the old detail line",
+      "ok": true,
+      "detail": {
+        "tipLabel": "TIPS：",
+        "legacyDetail": false
+      }
+    },
+    {
+      "name": "mobile_390x844 loader has the expected title and error state",
+      "ok": true,
+      "detail": {
+        "title": "灰幕回廊",
+        "errorHidden": true
+      }
+    },
+    {
+      "name": "mobile_390x844 loader pairs slide and tip category",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "tip": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader card fits the viewport",
+      "ok": true,
+      "detail": {
+        "x": 19.1875,
+        "y": 210.109375,
+        "width": 366.59375,
+        "height": 423.765625
+      }
+    },
+    {
+      "name": "mobile_390x844 loader has no document overflow",
+      "ok": true,
+      "detail": {
+        "bodyWidth": 390,
+        "bodyHeight": 844,
+        "docWidth": 390,
+        "docHeight": 844
+      }
+    },
+    {
+      "name": "mobile_390x844 loader keeps the 16:9 gallery aspect",
+      "ok": true,
+      "detail": {
+        "width": 364.59375,
+        "height": 205.078125,
+        "aspect": 1.7778285714285715
+      }
+    },
+    {
+      "name": "mobile_390x844 loader advances slide and tip together",
+      "ok": true,
+      "detail": {
+        "fromSlide": 0,
+        "toSlide": 1,
+        "fromTip": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。",
+        "toTip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader keeps paired category after transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 1,
+        "tip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader advances again and returns to the other slide",
+      "ok": true,
+      "detail": {
+        "fromSlide": 1,
+        "toSlide": 0,
+        "fromTip": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "toTip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "mobile_390x844 loader stays paired after second transition",
+      "ok": true,
+      "detail": {
+        "activeIndex": 0,
+        "tip": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"
+      }
+    },
+    {
+      "name": "normal game hides the loader and starts play",
+      "ok": true,
+      "detail": {
+        "ready": true,
+        "loaderHidden": true,
+        "hudHidden": false
+      }
+    },
+    {
+      "name": "no page exceptions or console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "results": [
+    {
+      "viewport": {
+        "name": "desktop_1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "first": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "cardRect": {
+          "x": 560,
+          "y": 195.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 561,
+          "y": 196.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scroll": {
+          "bodyWidth": 1920,
+          "bodyHeight": 1080,
+          "docWidth": 1920,
+          "docHeight": 1080
+        },
+        "slides": 2,
+        "activeIndex": 1,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "second": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "cardRect": {
+          "x": 560,
+          "y": 195.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 561,
+          "y": 196.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scroll": {
+          "bodyWidth": 1920,
+          "bodyHeight": 1080,
+          "docWidth": 1920,
+          "docHeight": 1080
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "third": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "cardRect": {
+          "x": 560,
+          "y": 195.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 561,
+          "y": 196.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "scroll": {
+          "bodyWidth": 1920,
+          "bodyHeight": 1080,
+          "docWidth": 1920,
+          "docHeight": 1080
+        },
+        "slides": 2,
+        "activeIndex": 1,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      }
+    },
+    {
+      "viewport": {
+        "name": "laptop_1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      "first": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768
+        },
+        "cardRect": {
+          "x": 283,
+          "y": 39.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 284,
+          "y": 40.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "scroll": {
+          "bodyWidth": 1366,
+          "bodyHeight": 768,
+          "docWidth": 1366,
+          "docHeight": 768
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "second": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768
+        },
+        "cardRect": {
+          "x": 283,
+          "y": 39.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 284,
+          "y": 40.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "scroll": {
+          "bodyWidth": 1366,
+          "bodyHeight": 768,
+          "docWidth": 1366,
+          "docHeight": 768
+        },
+        "slides": 2,
+        "activeIndex": 1,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "third": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768
+        },
+        "cardRect": {
+          "x": 283,
+          "y": 39.90625,
+          "width": 800,
+          "height": 688.1875
+        },
+        "galleryRect": {
+          "x": 284,
+          "y": 40.90625,
+          "width": 798,
+          "height": 448.875
+        },
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "scroll": {
+          "bodyWidth": 1366,
+          "bodyHeight": 768,
+          "docWidth": 1366,
+          "docHeight": 768
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      }
+    },
+    {
+      "viewport": {
+        "name": "mobile_390x844",
+        "width": 390,
+        "height": 844
+      },
+      "first": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "cardRect": {
+          "x": 19.1875,
+          "y": 210.109375,
+          "width": 366.59375,
+          "height": 423.765625
+        },
+        "galleryRect": {
+          "x": 20.1875,
+          "y": 211.109375,
+          "width": 364.59375,
+          "height": 205.078125
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scroll": {
+          "bodyWidth": 390,
+          "bodyHeight": 844,
+          "docWidth": 390,
+          "docHeight": 844
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "second": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "cardRect": {
+          "x": 19.1875,
+          "y": 210.109375,
+          "width": 366.59375,
+          "height": 423.765625
+        },
+        "galleryRect": {
+          "x": 20.1875,
+          "y": 211.109375,
+          "width": 364.59375,
+          "height": 205.078125
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scroll": {
+          "bodyWidth": 390,
+          "bodyHeight": 844,
+          "docWidth": 390,
+          "docHeight": 844
+        },
+        "slides": 2,
+        "activeIndex": 1,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "third": {
+        "ready": true,
+        "loaderHidden": false,
+        "loaderDisplay": "grid",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "cardRect": {
+          "x": 19.1875,
+          "y": 210.109375,
+          "width": 366.59375,
+          "height": 423.765625
+        },
+        "galleryRect": {
+          "x": 20.1875,
+          "y": 211.109375,
+          "width": 364.59375,
+          "height": 205.078125
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scroll": {
+          "bodyWidth": 390,
+          "bodyHeight": 844,
+          "docWidth": 390,
+          "docHeight": 844
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      }
+    },
+    {
+      "normal": {
+        "ready": true,
+        "loaderHidden": true,
+        "loaderDisplay": "none",
+        "loaderRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "galleryRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "scroll": {
+          "bodyWidth": 1366,
+          "bodyHeight": 768,
+          "docWidth": 1366,
+          "docHeight": 768
+        },
+        "slides": 2,
+        "activeIndex": 0,
+        "activeCount": 1,
+        "images": [
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chest.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          },
+          {
+            "complete": true,
+            "naturalWidth": 1600,
+            "naturalHeight": 900,
+            "currentSrc": "http://127.0.0.1:8123/game/assets/ui/loading-chase.webp",
+            "src": "http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg",
+            "objectFit": "cover",
+            "objectPosition": "50% 44%"
+          }
+        ],
+        "title": "灰幕回廊",
+        "subtitle": "余烬试炼 · 正在唤醒长廊",
+        "tipLabel": "TIPS：",
+        "tipText": "每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。",
+        "percent": "100%",
+        "barNow": "100",
+        "barMax": "100",
+        "barText": "完成 · 100%",
+        "errorHidden": true,
+        "legacyDetail": false,
+        "hudHidden": false
+      },
+      "shot": "docs\\game\\loading_screen_qa_normal_game.png"
+    }
+  ],
+  "consoleMessages": []
+}

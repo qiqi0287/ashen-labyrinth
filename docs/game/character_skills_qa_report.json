@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2026-12-23T17:54:12.403Z",
+  "checks": [
+    {
+      "name": "dania-default-remains",
+      "ok": true,
+      "detail": "dania"
+    },
+    {
+      "name": "dania-skill-configured-10s",
+      "ok": true,
+      "detail": "{\"characterId\":\"dania\",\"skill\":{\"id\":\"bubble\",\"name\":\"水泡禁锢\"},\"cooldownSeconds\":10,\"remaining\":0,\"ready\":true,\"attacking\":false,\"attackClip\":\"AN_Dania_StaffAttack\",\"attackTime\":null,\"attackEnd\":0,\"hatModelPresent\":false,\"hatHandBone\":\"R_hand\",\"playerVisualVisible\":true,\"hatCenterWorld\":null,\"hatCenterVisualLocal\":null,\"hatHandWorld\":{\"x\":18.338,\"y\":0.794,\"z\":-18.278},\"hatHeadLocal\":null,\"hatModelVisible\":null,\"hatCast\":null,\"hat\":null,\"charge\":null,\"lastHatHit\":null,\"lastChargeHit\":null}"
+    },
+    {
+      "name": "dania-skill-hud",
+      "ok": true,
+      "detail": "{\"panel\":\"block\",\"kicker\":\"当前武器\",\"weapon\":\"烬光法杖\",\"skill\":\"水泡禁锢\"}"
+    },
+    {
+      "name": "dania-attack-clip-loaded",
+      "ok": true,
+      "detail": "{\"clip\":\"AN_Dania_StaffAttack\",\"duration\":1.2}"
+    },
+    {
+      "name": "dania-weapon-panel-icons-and-skill-row",
+      "ok": true,
+      "detail": "{\"staff\":\"block\",\"hat\":\"none\",\"row\":\"flex\",\"line\":\"grid\"}"
+    },
+    {
+      "name": "dania-f-starts-skill-and-10s-cooldown",
+      "ok": true,
+      "detail": "{\"attacking\":true,\"remaining\":9.717}"
+    },
+    {
+      "name": "dania-bubble-spawned-by-f",
+      "ok": true,
+      "detail": "{\"spells\":1}"
+    },
+    {
+      "name": "dania-cooldown-visible-in-hud",
+      "ok": true,
+      "detail": "冷却 9.7s"
+    },
+    {
+      "name": "dania-second-f-rejected-with-cooldown-toast",
+      "ok": true,
+      "detail": "技能冷却中：9.7 秒"
+    },
+    {
+      "name": "dania-second-f-does-not-spawn-extra-bubble",
+      "ok": true,
+      "detail": "{\"before\":1,\"after\":1}"
+    },
+    {
+      "name": "dania-10s-cooldown-expires",
+      "ok": true,
+      "detail": "{\"remaining\":0,\"ready\":true}"
+    },
+    {
+      "name": "dania-cooldown-hud-returns-ready",
+      "ok": true,
+      "detail": "{\"text\":\"就绪\",\"state\":\"ready\"}"
+    },
+    {
+      "name": "blonde-has-weapon",
+      "ok": true,
+      "detail": "{\"id\":\"blonde\",\"name\":\"菲八\",\"label\":\"通用基础骨骼 · 黄色头发 / 白色礼帽\",\"weapon\":true,\"weaponName\":\"礼帽\",\"skillName\":\"回旋礼帽\",\"presetOverlaysApplied\":0,\"visualVisible\":true,\"bodyClass\":\"character-blonde character-has-skill\"}"
+    },
+    {
+      "name": "blonde-hat-skill-10s",
+      "ok": true,
+      "detail": "{\"id\":\"hat\",\"name\":\"回旋礼帽\"}"
+    },
+    {
+      "name": "blonde-weapon-panel-text",
+      "ok": true,
+      "detail": "{\"kicker\":\"当前武器\",\"weapon\":\"礼帽\",\"sub\":\"投掷礼帽 · 右手\",\"skill\":\"回旋礼帽\"}"
+    },
+    {
+      "name": "blonde-weapon-panel-icons",
+      "ok": true,
+      "detail": "{\"staff\":\"none\",\"hat\":\"block\",\"row\":\"flex\",\"line\":\"grid\"}"
+    },
+    {
+      "name": "blonde-f-prompt-label",
+      "ok": true,
+      "detail": "回旋礼帽"
+    },
+    {
+      "name": "blonde-hatthrow-clip-loaded",
+      "ok": true,
+      "detail": "{\"clip\":\"AN_Base_HatThrow\",\"duration\":1.1667}"
+    },
+    {
+      "name": "blonde-hat-model-and-right-hand-bone",
+      "ok": true,
+      "detail": "{\"model\":true,\"hand\":\"R_hand\"}"
+    },
+    {
+      "name": "blonde-test-position-valid",
+      "ok": true,
+      "detail": "{\"monster\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"x\":42,\"z\":-45},\"x\":44.5,\"z\":-45,\"yaw\":1.5707963267948966,\"canStand\":true}"
+    },
+    {
+      "name": "blonde-grab-window-hat-cast-active",
+      "ok": true,
+      "detail": "{\"spawned\":true,\"released\":false,\"actionTime\":0.329,\"farPoint\":{\"x\":37.65,\"y\":1.15,\"z\":-45},\"direction\":{\"x\":-1,\"z\":0}}"
+    },
+    {
+      "name": "blonde-duplicate-hat-appears-while-character-visible",
+      "ok": true,
+      "detail": "{\"hat\":true,\"body\":true}"
+    },
+    {
+      "name": "blonde-throw-hat-starts-at-head-hat-position",
+      "ok": true,
+      "detail": "{\"local\":{\"x\":-0.01,\"y\":1.655,\"z\":0.004},\"head\":{\"x\":0,\"y\":1.647,\"z\":0}}"
+    },
+    {
+      "name": "blonde-cooldown-starts-and-is-shown",
+      "ok": true,
+      "detail": "{\"remaining\":9.671,\"cd\":\"冷却 9.7s\"}"
+    },
+    {
+      "name": "blonde-hat-outbound-after-release",
+      "ok": true,
+      "detail": "{\"age\":0.088,\"outDuration\":0.43,\"returnDuration\":0.458,\"phase\":\"outbound\",\"farPoint\":{\"x\":37.65,\"z\":-45},\"position\":{\"x\":41.99,\"y\":1.54,\"z\":-45.31},\"hitCount\":1,\"hitIds\":[\"sentinel_a\"]}"
+    },
+    {
+      "name": "blonde-flying-hat-and-original-hat-both-visible",
+      "ok": true,
+      "detail": "{\"hat\":true,\"body\":true}"
+    },
+    {
+      "name": "blonde-hat-hit-knocks-enemy-to-farthest-point",
+      "ok": true,
+      "detail": "{\"farPoint\":{\"x\":37.65,\"z\":-45},\"hit\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":37.650000000000034,\"toZ\":-45,\"distance\":4.349999999999966,\"duration\":0.39545454545454234,\"apex\":0.810999999999998,\"stunSeconds\":0.6,\"at\":1.4333999999999998}}"
+    },
+    {
+      "name": "blonde-enemy-launched-in-flight",
+      "ok": true,
+      "detail": "{\"id\":\"sentinel_a\",\"x\":41.5413,\"z\":-45,\"state\":\"launched\",\"launched\":true,\"launch\":{\"fromX\":42,\"fromZ\":-45,\"toX\":37.65,\"toZ\":-45,\"duration\":0.395,\"remaining\":0.354},\"lastKnockback\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":37.650000000000034,\"toZ\":-45,\"distance\":4.349999999999966,\"duration\":0.39545454545454234,\"apex\":0.810999999999998,\"stunSeconds\":0.6,\"at\":1.4333999999999998}}"
+    },
+    {
+      "name": "blonde-hat-returns-and-hides",
+      "ok": true,
+      "detail": "{\"hat\":null,\"visible\":false}"
+    },
+    {
+      "name": "blonde-enemy-ends-at-hat-farthest-point",
+      "ok": true,
+      "detail": "{\"monster\":{\"x\":37.650000000000034,\"z\":-45,\"state\":\"patrol\",\"launched\":false,\"lastKnockback\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":37.650000000000034,\"toZ\":-45,\"distance\":4.349999999999966,\"duration\":0.39545454545454234,\"apex\":0.810999999999998,\"stunSeconds\":0.6,\"at\":1.4333999999999998}},\"farPoint\":{\"x\":37.65,\"z\":-45}}"
+    },
+    {
+      "name": "blonde-second-f-blocked-by-cooldown",
+      "ok": true,
+      "detail": "7.417"
+    },
+    {
+      "name": "blonde-hat-cooldown-hud-returns-ready",
+      "ok": true,
+      "detail": "{\"remaining\":0,\"text\":\"就绪\"}"
+    },
+    {
+      "name": "ram-has-skill-without-weapon",
+      "ok": true,
+      "detail": "{\"weapon\":false,\"skill\":\"蛮牛冲撞\"}"
+    },
+    {
+      "name": "ram-charge-skill-10s",
+      "ok": true,
+      "detail": "{\"id\":\"charge\",\"name\":\"蛮牛冲撞\"}"
+    },
+    {
+      "name": "ram-skill-panel",
+      "ok": true,
+      "detail": "{\"panel\":\"block\",\"kicker\":\"专属技能\",\"row\":\"none\",\"line\":\"grid\",\"skill\":\"蛮牛冲撞\"}"
+    },
+    {
+      "name": "ram-f-prompt-label",
+      "ok": true,
+      "detail": "蛮牛冲撞"
+    },
+    {
+      "name": "ram-charge-clip-loaded",
+      "ok": true,
+      "detail": "{\"clip\":\"AN_Base_Charge\",\"duration\":0.6667}"
+    },
+    {
+      "name": "ram-run-speed-data-is-two-times",
+      "ok": true,
+      "detail": "{\"run\":5,\"multiplier\":2}"
+    },
+    {
+      "name": "ram-test-position-valid",
+      "ok": true,
+      "detail": "{\"monster\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"x\":42,\"z\":-45},\"x\":47,\"z\":-45,\"yaw\":1.5707963267948966,\"canStand\":true}"
+    },
+    {
+      "name": "ram-charge-speed-is-twice-running",
+      "ok": true,
+      "detail": "{\"charge\":{\"duration\":0.647,\"remaining\":0.405,\"speed\":10,\"lastStepSpeed\":10,\"distance\":2.416,\"direction\":{\"x\":-1,\"z\":0},\"hitCount\":0},\"run\":5}"
+    },
+    {
+      "name": "ram-charge-actually-moves-at-double-run-speed",
+      "ok": true,
+      "detail": "{\"lastStepSpeed\":10,\"expected\":10}"
+    },
+    {
+      "name": "ram-head-down-charge-clip-playing",
+      "ok": true,
+      "detail": "{\"clip\":\"AN_Base_Charge\",\"remaining\":0.405}"
+    },
+    {
+      "name": "ram-cooldown-visible-in-hud",
+      "ok": true,
+      "detail": "冷却 9.8s"
+    },
+    {
+      "name": "ram-charge-hits-and-launches-enemy-forward",
+      "ok": true,
+      "detail": "{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":38.599999999999966,\"toZ\":-45,\"distance\":3.400000000000034,\"duration\":0.3090909090909122,\"apex\":0.7540000000000021,\"stunSeconds\":0.55,\"at\":1.2457}"
+    },
+    {
+      "name": "ram-enemy-is-launched",
+      "ok": true,
+      "detail": "{\"x\":42,\"z\":-45,\"state\":\"launched\",\"launched\":true,\"launch\":{\"fromX\":42,\"fromZ\":-45,\"toX\":38.6,\"toZ\":-45,\"duration\":0.309,\"remaining\":0.309},\"lastKnockback\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":38.599999999999966,\"toZ\":-45,\"distance\":3.400000000000034,\"duration\":0.3090909090909122,\"apex\":0.7540000000000021,\"stunSeconds\":0.55,\"at\":1.2457}}"
+    },
+    {
+      "name": "ram-charge-ends",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "ram-enemy-lands-at-launch-target",
+      "ok": true,
+      "detail": "{\"monster\":{\"x\":38.599999999999966,\"z\":-45,\"state\":\"patrol\",\"launched\":false},\"target\":{\"id\":\"sentinel_a\",\"name\":\"示警机器人 A\",\"typeId\":\"robot_sentinel\",\"fromX\":42,\"fromZ\":-45,\"toX\":38.599999999999966,\"toZ\":-45,\"distance\":3.400000000000034,\"duration\":0.3090909090909122,\"apex\":0.7540000000000021,\"stunSeconds\":0.55,\"at\":1.2457}}"
+    },
+    {
+      "name": "ram-second-f-blocked-by-cooldown",
+      "ok": true,
+      "detail": "7.642"
+    },
+    {
+      "name": "ram-charge-cooldown-hud-returns-ready",
+      "ok": true,
+      "detail": "{\"remaining\":0,\"text\":\"就绪\"}"
+    },
+    {
+      "name": "no-console-errors-or-warnings",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "screenshots": [
+    "skills_qa_01_blonde_hat_grab.png",
+    "skills_qa_02_blonde_hat_flight.png",
+    "skills_qa_03_ram_charge.png",
+    "skills_qa_04_ram_hit.png"
+  ]
+}

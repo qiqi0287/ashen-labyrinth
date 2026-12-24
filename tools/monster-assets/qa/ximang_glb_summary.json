@@ -1,0 +1,1387 @@
+{
+  "file": "D:\\软件工程设计\\3D-Game-TermProject\\game\\assets\\models\\monsters\\ximang.glb",
+  "bytes": 3268260,
+  "generator": "Khronos glTF Blender I/O v4.5.51",
+  "extensionsUsed": [],
+  "animations": [
+    {
+      "name": "Attack",
+      "duration_s": 1.6,
+      "channels": 78
+    },
+    {
+      "name": "Idle",
+      "duration_s": 3,
+      "channels": 78
+    },
+    {
+      "name": "Run",
+      "duration_s": 0.6667,
+      "channels": 78
+    },
+    {
+      "name": "Walk",
+      "duration_s": 1.0667,
+      "channels": 78
+    }
+  ],
+  "mesh_primitives": [
+    {
+      "material": "MAT_ximang_bandage",
+      "tris": 10252,
+      "verts": 10110,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_ximang_skin",
+      "tris": 1792,
+      "verts": 1228,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_ximang_cloth",
+      "tris": 1516,
+      "verts": 1460,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_ximang_bone",
+      "tris": 1776,
+      "verts": 1464,
+      "skinned": true,
+      "has_uv": true
+    }
+  ],
+  "tris": 15336,
+  "vertex_records": 14262,
+  "position_bounds_min": [
+    -0.4537,
+    0.0,
+    -0.4844
+  ],
+  "position_bounds_max": [
+    0.4483,
+    2.05,
+    0.444
+  ],
+  "height": 2.05,
+  "materials": [
+    {
+      "name": "MAT_ximang_bandage",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": 0,
+      "baseColorFactor": null,
+      "roughness": 0.8799999952316284,
+      "metallic": 0,
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_ximang_skin",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": 1,
+      "baseColorFactor": null,
+      "roughness": 0.6399999856948853,
+      "metallic": 0,
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_ximang_cloth",
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "baseColorTexture": 2,
+      "baseColorFactor": null,
+      "roughness": 0.9300000071525574,
+      "metallic": 0,
+      "emissiveFactor": null,
+      "extensions": []
+    },
+    {
+      "name": "MAT_ximang_bone",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": 3,
+      "baseColorFactor": null,
+      "roughness": 0.5,
+      "metallic": 0,
+      "emissiveFactor": null,
+      "extensions": []
+    }
+  ],
+  "images": [
+    {
+      "name": "ximang_bandage",
+      "mimeType": "image/png",
+      "bytes": 1582162
+    },
+    {
+      "name": "ximang_skin",
+      "mimeType": "image/png",
+      "bytes": 137235
+    },
+    {
+      "name": "ximang_cloth",
+      "mimeType": "image/png",
+      "bytes": 266319
+    },
+    {
+      "name": "ximang_bone",
+      "mimeType": "image/png",
+      "bytes": 162827
+    }
+  ],
+  "texture_count": 4,
+  "skins": [
+    {
+      "name": "ARM_Ximang",
+      "joints": 26
+    }
+  ],
+  "key_nodes": [
+    {
+      "name": "headtail_01",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        1
+      ],
+      "translation": [
+        0.01880829595029354,
+        0.1817323863506317,
+        -0.1295684427022934
+      ],
+      "rotation": [
+        -0.8778821229934692,
+        -0.028578760102391243,
+        -0.021956462413072586,
+        0.477518767118454
+      ]
+    },
+    {
+      "name": "head",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        0,
+        2
+      ],
+      "translation": [
+        0,
+        0.1860400140285492,
+        -5.960464477539063e-08
+      ],
+      "rotation": [
+        -0.20129866898059845,
+        0,
+        0,
+        0.9795299172401428
+      ]
+    },
+    {
+      "name": "neck",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        3
+      ],
+      "translation": [
+        0,
+        0.18345436453819275,
+        -4.470348358154297e-08
+      ],
+      "rotation": [
+        0.1579350084066391,
+        0,
+        0,
+        0.9874495267868042
+      ]
+    },
+    {
+      "name": "L_forearm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        5
+      ],
+      "translation": [
+        -1.0337680578231812e-07,
+        0.42665544152259827,
+        -3.3527612686157227e-08
+      ],
+      "rotation": [
+        -0.2773376405239105,
+        -0.10251070559024811,
+        0.04842912778258324,
+        0.9540597796440125
+      ]
+    },
+    {
+      "name": "L_upperarm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        6
+      ],
+      "translation": [
+        0.20898108184337616,
+        0.145513653755188,
+        0.0026781484484672546
+      ],
+      "rotation": [
+        0.9820564389228821,
+        0.13906657695770264,
+        0.0974058136343956,
+        0.08208391815423965
+      ]
+    },
+    {
+      "name": "R_forearm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        8
+      ],
+      "translation": [
+        1.0337680578231812e-07,
+        0.42665544152259827,
+        -3.3527612686157227e-08
+      ],
+      "rotation": [
+        -0.2773376405239105,
+        0.10251070559024811,
+        -0.04842912778258324,
+        0.9540597796440125
+      ]
+    },
+    {
+      "name": "R_upperarm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        9
+      ],
+      "translation": [
+        -0.20898108184337616,
+        0.145513653755188,
+        0.0026781484484672546
+      ],
+      "rotation": [
+        0.9820564389228821,
+        -0.13906657695770264,
+        -0.0974058136343956,
+        0.08208391815423965
+      ]
+    },
+    {
+      "name": "chest",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        4,
+        7,
+        10
+      ],
+      "translation": [
+        0,
+        0.16041596233844757,
+        7.078051567077637e-08
+      ],
+      "rotation": [
+        -0.03703276440501213,
+        0,
+        0,
+        0.9993140697479248
+      ]
+    },
+    {
+      "name": "spine_02",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        11
+      ],
+      "translation": [
+        0,
+        0.13940772414207458,
+        1.862645149230957e-09
+      ],
+      "rotation": [
+        0.09787047654390335,
+        0,
+        0,
+        0.9951992034912109
+      ]
+    },
+    {
+      "name": "spine_01",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        12
+      ],
+      "translation": [
+        0,
+        0.12560193240642548,
+        -7.450580596923828e-09
+      ],
+      "rotation": [
+        0.08416614681482315,
+        0,
+        0,
+        0.996451735496521
+      ]
+    },
+    {
+      "name": "tail_03",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        14
+      ],
+      "translation": [
+        7.450580596923828e-09,
+        0.19281268119812012,
+        7.35744833946228e-08
+      ],
+      "rotation": [
+        -0.0826711431145668,
+        -0.12946555018424988,
+        0.22268588840961456,
+        0.9627124071121216
+      ]
+    },
+    {
+      "name": "tail_02",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        15
+      ],
+      "translation": [
+        3.725290298461914e-09,
+        0.15507252514362335,
+        1.4901161193847656e-08
+      ],
+      "rotation": [
+        -0.11632248759269714,
+        0.009750046767294407,
+        -0.06325433403253555,
+        0.9911472797393799
+      ]
+    },
+    {
+      "name": "tail_01",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        16
+      ],
+      "translation": [
+        0,
+        0.06476118415594101,
+        -0.05611182376742363
+      ],
+      "rotation": [
+        -0.9140986204147339,
+        -0.07879522442817688,
+        -0.0743328183889389,
+        0.390755295753479
+      ]
+    },
+    {
+      "name": "L_shin",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        18
+      ],
+      "translation": [
+        5.122274160385132e-09,
+        0.4816209673881531,
+        3.166496753692627e-08
+      ],
+      "rotation": [
+        0.2835935056209564,
+        -0.021398402750492096,
+        0.031963806599378586,
+        0.9581728577613831
+      ]
+    },
+    {
+      "name": "L_thigh",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        19
+      ],
+      "translation": [
+        0.08359242975711823,
+        0.0003042754251509905,
+        0.005215656012296677
+      ],
+      "rotation": [
+        0.9833542108535767,
+        0.033176396042108536,
+        0.03129750117659569,
+        0.17588159441947937
+      ]
+    },
+    {
+      "name": "R_shin",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        21
+      ],
+      "translation": [
+        -5.122274160385132e-09,
+        0.4816209673881531,
+        3.166496753692627e-08
+      ],
+      "rotation": [
+        0.2835935056209564,
+        0.021398402750492096,
+        -0.031963806599378586,
+        0.9581728577613831
+      ]
+    },
+    {
+      "name": "R_thigh",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        22
+      ],
+      "translation": [
+        -0.08359242975711823,
+        0.0003042754251509905,
+        0.005215656012296677
+      ],
+      "rotation": [
+        0.9833542108535767,
+        -0.033176396042108536,
+        -0.03129750117659569,
+        0.17588159441947937
+      ]
+    },
+    {
+      "name": "pelvis",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        13,
+        17,
+        20,
+        23
+      ],
+      "translation": [
+        0,
+        0.9794943332672119,
+        -0.057469796389341354
+      ],
+      "rotation": [
+        0.029129507020115852,
+        0,
+        0,
+        0.9995756149291992
+      ]
+    },
+    {
+      "name": "root",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        24
+      ],
+      "translation": null,
+      "rotation": null
+    },
+    {
+      "name": "SM_Ximang",
+      "mesh": 0,
+      "skin": 0,
+      "children": null,
+      "translation": null,
+      "rotation": null
+    },
+    {
+      "name": "ARM_Ximang",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        26,
+        25
+      ],
+      "translation": null,
+      "rotation": null
+    }
+  ],
+  "has_skins": true,
+  "blend_scene": {
+    "mesh": {
+      "verts": 7988,
+      "tris": 15336,
+      "bbox_min": [
+        -0.4537,
+        -0.444,
+        0.0
+      ],
+      "bbox_max": [
+        0.4483,
+        0.4844,
+        2.05
+      ],
+      "height": 2.05,
+      "bones": 26
+    },
+    "materials": {
+      "bandage": {
+        "name": "MAT_ximang_bandage",
+        "texture": "ximang_bandage.png"
+      },
+      "skin": {
+        "name": "MAT_ximang_skin",
+        "texture": "ximang_skin.png"
+      },
+      "cloth": {
+        "name": "MAT_ximang_cloth",
+        "texture": "ximang_cloth.png"
+      },
+      "bone": {
+        "name": "MAT_ximang_bone",
+        "texture": "ximang_bone.png"
+      }
+    },
+    "actions": {
+      "Idle": {
+        "frames": 91,
+        "duration_s": 3.0,
+        "loop": true
+      },
+      "Walk": {
+        "frames": 33,
+        "duration_s": 1.0667,
+        "loop": true
+      },
+      "Run": {
+        "frames": 21,
+        "duration_s": 0.6667,
+        "loop": true
+      },
+      "Attack": {
+        "frames": 49,
+        "duration_s": 1.6,
+        "loop": false
+      }
+    },
+    "piece_stats": [
+      [
+        "torso_core",
+        268,
+        532
+      ],
+      [
+        "neck",
+        42,
+        80
+      ],
+      [
+        "neck_cloth_cord",
+        92,
+        180
+      ],
+      [
+        "neck_fang",
+        20,
+        36
+      ],
+      [
+        "neck_fang",
+        20,
+        36
+      ],
+      [
+        "neck_fang",
+        20,
+        36
+      ],
+      [
+        "neck_fang",
+        20,
+        36
+      ],
+      [
+        "neck_fang",
+        20,
+        36
+      ],
+      [
+        "wrap_chest_high",
+        116,
+        228
+      ],
+      [
+        "wrap_chest_mid",
+        116,
+        228
+      ],
+      [
+        "wrap_ribs",
+        116,
+        228
+      ],
+      [
+        "wrap_waist_up",
+        116,
+        228
+      ],
+      [
+        "wrap_waist_low",
+        116,
+        228
+      ],
+      [
+        "wrap_hips",
+        116,
+        228
+      ],
+      [
+        "skull",
+        200,
+        396
+      ],
+      [
+        "maw",
+        100,
+        196
+      ],
+      [
+        "cheek",
+        42,
+        80
+      ],
+      [
+        "cheek",
+        42,
+        80
+      ],
+      [
+        "jaw_chin",
+        74,
+        144
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_up",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "tooth_low",
+        20,
+        36
+      ],
+      [
+        "blindfold_low",
+        108,
+        212
+      ],
+      [
+        "blindfold_mid_low",
+        108,
+        212
+      ],
+      [
+        "blindfold_mid",
+        108,
+        212
+      ],
+      [
+        "blindfold_mid_high",
+        108,
+        212
+      ],
+      [
+        "brow_wrap",
+        108,
+        212
+      ],
+      [
+        "crown_wrap_low",
+        108,
+        212
+      ],
+      [
+        "nape_wrap",
+        108,
+        212
+      ],
+      [
+        "back_wrap_low",
+        108,
+        212
+      ],
+      [
+        "crown_arc_a",
+        68,
+        132
+      ],
+      [
+        "crown_arc_b",
+        52,
+        100
+      ],
+      [
+        "crown_arc_c",
+        68,
+        132
+      ],
+      [
+        "crown_arc_d",
+        52,
+        100
+      ],
+      [
+        "head_bandage_tail",
+        48,
+        92
+      ],
+      [
+        "head_bandage_tail",
+        36,
+        68
+      ],
+      [
+        "head_bandage_tail",
+        40,
+        76
+      ],
+      [
+        "shoulder_L",
+        86,
+        168
+      ],
+      [
+        "upperarm_L",
+        32,
+        60
+      ],
+      [
+        "shoulder_wrap_L",
+        76,
+        148
+      ],
+      [
+        "upper_wrap_a_L",
+        68,
+        132
+      ],
+      [
+        "upper_wrap_b_L",
+        68,
+        132
+      ],
+      [
+        "elbow_L",
+        52,
+        100
+      ],
+      [
+        "forearm_L",
+        32,
+        60
+      ],
+      [
+        "fore_wrap_a_L",
+        68,
+        132
+      ],
+      [
+        "fore_wrap_b_L",
+        68,
+        132
+      ],
+      [
+        "fore_wrap_c_L",
+        68,
+        132
+      ],
+      [
+        "forearm_tail_L",
+        36,
+        68
+      ],
+      [
+        "forearm_tail_L",
+        36,
+        68
+      ],
+      [
+        "palm_L",
+        62,
+        120
+      ],
+      [
+        "wrist_wrap_L",
+        60,
+        116
+      ],
+      [
+        "finger_L",
+        20,
+        36
+      ],
+      [
+        "claw_L",
+        20,
+        36
+      ],
+      [
+        "finger_L",
+        20,
+        36
+      ],
+      [
+        "claw_L",
+        20,
+        36
+      ],
+      [
+        "finger_L",
+        20,
+        36
+      ],
+      [
+        "claw_L",
+        20,
+        36
+      ],
+      [
+        "thumb_L",
+        20,
+        36
+      ],
+      [
+        "thumb_claw_L",
+        20,
+        36
+      ],
+      [
+        "shoulder_R",
+        86,
+        168
+      ],
+      [
+        "upperarm_R",
+        32,
+        60
+      ],
+      [
+        "shoulder_wrap_R",
+        76,
+        148
+      ],
+      [
+        "upper_wrap_a_R",
+        68,
+        132
+      ],
+      [
+        "upper_wrap_b_R",
+        68,
+        132
+      ],
+      [
+        "elbow_R",
+        52,
+        100
+      ],
+      [
+        "forearm_R",
+        32,
+        60
+      ],
+      [
+        "fore_wrap_a_R",
+        68,
+        132
+      ],
+      [
+        "fore_wrap_b_R",
+        68,
+        132
+      ],
+      [
+        "fore_wrap_c_R",
+        68,
+        132
+      ],
+      [
+        "forearm_tail_R",
+        36,
+        68
+      ],
+      [
+        "forearm_tail_R",
+        36,
+        68
+      ],
+      [
+        "palm_R",
+        62,
+        120
+      ],
+      [
+        "wrist_wrap_R",
+        60,
+        116
+      ],
+      [
+        "finger_R",
+        20,
+        36
+      ],
+      [
+        "claw_R",
+        20,
+        36
+      ],
+      [
+        "finger_R",
+        20,
+        36
+      ],
+      [
+        "claw_R",
+        20,
+        36
+      ],
+      [
+        "finger_R",
+        20,
+        36
+      ],
+      [
+        "claw_R",
+        20,
+        36
+      ],
+      [
+        "thumb_R",
+        20,
+        36
+      ],
+      [
+        "thumb_claw_R",
+        20,
+        36
+      ],
+      [
+        "hip_L",
+        74,
+        144
+      ],
+      [
+        "thigh_L",
+        32,
+        60
+      ],
+      [
+        "thigh_wrap_a_L",
+        68,
+        132
+      ],
+      [
+        "thigh_wrap_b_L",
+        68,
+        132
+      ],
+      [
+        "knee_L",
+        74,
+        144
+      ],
+      [
+        "shin_L",
+        32,
+        60
+      ],
+      [
+        "shin_wrap_a_L",
+        68,
+        132
+      ],
+      [
+        "shin_wrap_b_L",
+        68,
+        132
+      ],
+      [
+        "shin_wrap_c_L",
+        68,
+        132
+      ],
+      [
+        "heel_L",
+        52,
+        100
+      ],
+      [
+        "foot_L",
+        32,
+        60
+      ],
+      [
+        "foot_wrap_L",
+        60,
+        116
+      ],
+      [
+        "toe_L",
+        14,
+        24
+      ],
+      [
+        "toe_claw_L",
+        20,
+        36
+      ],
+      [
+        "toe_L",
+        14,
+        24
+      ],
+      [
+        "toe_claw_L",
+        20,
+        36
+      ],
+      [
+        "toe_L",
+        14,
+        24
+      ],
+      [
+        "toe_claw_L",
+        20,
+        36
+      ],
+      [
+        "hip_R",
+        74,
+        144
+      ],
+      [
+        "thigh_R",
+        32,
+        60
+      ],
+      [
+        "thigh_wrap_a_R",
+        68,
+        132
+      ],
+      [
+        "thigh_wrap_b_R",
+        68,
+        132
+      ],
+      [
+        "knee_R",
+        74,
+        144
+      ],
+      [
+        "shin_R",
+        32,
+        60
+      ],
+      [
+        "shin_wrap_a_R",
+        68,
+        132
+      ],
+      [
+        "shin_wrap_b_R",
+        68,
+        132
+      ],
+      [
+        "shin_wrap_c_R",
+        68,
+        132
+      ],
+      [
+        "heel_R",
+        52,
+        100
+      ],
+      [
+        "foot_R",
+        32,
+        60
+      ],
+      [
+        "foot_wrap_R",
+        60,
+        116
+      ],
+      [
+        "toe_R",
+        14,
+        24
+      ],
+      [
+        "toe_claw_R",
+        20,
+        36
+      ],
+      [
+        "toe_R",
+        14,
+        24
+      ],
+      [
+        "toe_claw_R",
+        20,
+        36
+      ],
+      [
+        "toe_R",
+        14,
+        24
+      ],
+      [
+        "toe_claw_R",
+        20,
+        36
+      ],
+      [
+        "belt_rope",
+        108,
+        212
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "loin_rag",
+        32,
+        60
+      ],
+      [
+        "mantle_band",
+        24,
+        44
+      ],
+      [
+        "mantle_tatter",
+        32,
+        60
+      ],
+      [
+        "mantle_tatter",
+        32,
+        60
+      ],
+      [
+        "mantle_tatter",
+        32,
+        60
+      ],
+      [
+        "mantle_tatter",
+        32,
+        60
+      ],
+      [
+        "mantle_tatter",
+        32,
+        60
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "spine_spur",
+        30,
+        56
+      ],
+      [
+        "belt_charm",
+        20,
+        36
+      ],
+      [
+        "charm_knot",
+        20,
+        36
+      ],
+      [
+        "belt_charm",
+        20,
+        36
+      ],
+      [
+        "charm_knot",
+        20,
+        36
+      ],
+      [
+        "belt_charm",
+        20,
+        36
+      ],
+      [
+        "charm_knot",
+        20,
+        36
+      ],
+      [
+        "belt_charm",
+        20,
+        36
+      ],
+      [
+        "charm_knot",
+        20,
+        36
+      ],
+      [
+        "tail_bandage_main",
+        104,
+        204
+      ],
+      [
+        "tail_bandage_b",
+        88,
+        172
+      ],
+      [
+        "tail_bandage_c",
+        80,
+        156
+      ],
+      [
+        "tail_bandage_d",
+        92,
+        180
+      ],
+      [
+        "tail_cloth",
+        84,
+        164
+      ]
+    ],
+    "design": "Ximang - eyeless, hunched bandage-wrapped stalker; eye band fully wrapped in overlapping modelled bandages; exposed jagged maw; long clawed arms; bandage tail ribbons."
+  }
+}

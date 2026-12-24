@@ -1,0 +1,15 @@
+ASHEN_LABYRINTH v1.11.0 RELEASE UPLOAD
+publishedAt=2026-12-23T14:09:19Z
+releaseId=494687909
+tag=v1.11.0
+name=灰幕回廊 · 余烬试炼 — 教程关：整体流程、操作与三种敌人攻击演示（完整游戏与源码包 v1.11.0）
+sourceAsset=DaniaAshenLabyrinth_Game_Source_v1.zip
+sourceBytes=680,406,163
+assetId=928434785
+sha256=d250313a4e4444b0b34da2abb2245832e9984050e3a9feb5adba3c8f5d145f3d
+downloadUrl=https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.11.0/DaniaAshenLabyrinth_Game_Source_v1.zip
+pagesCommit=a2b2bce2b36039bd2cf71ecb543b150658a14f49
+siteFiles=87
+siteBytes=195925939
+manifestFiles=79
+manifestBytes=195839195

@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-23T17:51:01.326Z",
+  "checks": [
+    {
+      "name": "start page ambient manager ready",
+      "ok": true
+    },
+    {
+      "name": "start page does not auto-start before a user gesture",
+      "ok": true
+    },
+    {
+      "name": "ambient track is a 60-second loop",
+      "ok": true
+    },
+    {
+      "name": "first gesture starts ambient playback",
+      "ok": true
+    },
+    {
+      "name": "start page gain fades toward base volume",
+      "ok": true
+    },
+    {
+      "name": "ambient offset advances while playing",
+      "ok": true
+    },
+    {
+      "name": "M mutes global music",
+      "ok": true
+    },
+    {
+      "name": "mute state is persisted",
+      "ok": true
+    },
+    {
+      "name": "M unmutes global music",
+      "ok": true
+    },
+    {
+      "name": "character preview has ambient manager",
+      "ok": true
+    },
+    {
+      "name": "position is carried across character page navigation",
+      "ok": true
+    },
+    {
+      "name": "character preview starts ambient after gesture",
+      "ok": true
+    },
+    {
+      "name": "monster archive has ambient manager",
+      "ok": true
+    },
+    {
+      "name": "monster archive starts ambient after gesture",
+      "ok": true
+    },
+    {
+      "name": "gameplay has ambient manager",
+      "ok": true
+    },
+    {
+      "name": "gameplay starts ambient after gesture",
+      "ok": true
+    },
+    {
+      "name": "setChaseMusic(true) marks chase requested",
+      "ok": true
+    },
+    {
+      "name": "chase music ducks the ambient bus",
+      "ok": true
+    },
+    {
+      "name": "stopping chase restores the ambient volume",
+      "ok": true
+    }
+  ],
+  "failed": 0,
+  "issues": []
+}

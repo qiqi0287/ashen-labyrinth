@@ -1,0 +1,16 @@
+INITIAL {"ready":true,"mode":"playing","pointerLocked":false,"pointerLockUnavailable":false,"altCursor":false,"veilHidden":false,"pointerLockSupported":true,"fullscreenEnabled":true,"hasFocus":false,"selected":{"id":"dania","name":"达妮娅","label":"Dania · v4.1 HQ","weapon":true,"presetOverlaysApplied":0,"bodyClass":"character-dania"}}
+SHOT controls_headed_qa_01_lock_veil.png 6179952
+AFTER_FIRST_CLICK {"pointerLocked":true,"unavailable":false,"veilHidden":true,"mode":"playing","lockedElement":"CANVAS","cursorClass":"character-dania","focus":true,"userActivation":{"active":true,"hasBeenActive":true},"events":["locked"],"toast":""}
+LOCK_RETRY {"pointerLocked":true}
+MOUSE_LOOK {"before":{"yaw":0,"fpPitch":0,"pitch":0.27,"viewMode":"third"},"after":{"yaw":-0.52,"fpPitch":0,"pitch":0.27,"viewMode":"third"},"changed":true}
+ALT_DOWN {"altCursor":true,"pointerLocked":false,"mode":"playing","veilHidden":true,"cursorClass":"character-dania alt-cursor"}
+SHOT controls_headed_qa_02_alt_cursor.png 6150940
+ALT_UP {"altCursor":false,"pointerLocked":true,"mode":"playing","unavailable":false}
+ESC_PAUSE {"mode":"paused","pauseHidden":false,"activeTab":"操作","pointerLocked":false}
+SHOT controls_headed_qa_03_pause_menu.png 957228
+PAUSE_GUIDE {"hidden":false,"mentionsWhiteEye":true,"mentionsBackpack":true,"mentionsNight":true}
+SHOT controls_headed_qa_04_pause_settings.png 894964
+RESUME_FROM_PAUSE {"mode":"playing","pauseHidden":true}
+WINDOW_SETTING {"windowModeOptions":["windowed","fullscreen"],"windowModeValue":"windowed"}
+SHOT controls_headed_qa_05_start_settings_window.png 418016
+ISSUES []

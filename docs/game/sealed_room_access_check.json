@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-22T07:59:06.563Z",
+  "armoryRooms": [
+    {
+      "zone": "nw_t2",
+      "doorId": "S06",
+      "chestId": "chest_armory_nw",
+      "sealEdges": [
+        "v:9:23",
+        "v:11:24",
+        "h:9:25",
+        "h:10:25"
+      ],
+      "remainingBoundaryOpenings": [
+        "v:9:24"
+      ],
+      "expectedDoorEdge": [
+        "v",
+        9,
+        24
+      ]
+    },
+    {
+      "zone": "se_t2",
+      "doorId": "S07",
+      "chestId": "chest_armory_se",
+      "sealEdges": [
+        "v:20:6",
+        "v:22:6",
+        "h:20:6",
+        "h:21:6"
+      ],
+      "remainingBoundaryOpenings": [
+        "v:20:7"
+      ],
+      "expectedDoorEdge": [
+        "v",
+        20,
+        7
+      ]
+    }
+  ],
+  "withArmoryDoorsOpen": {
+    "spawn": {
+      "target": [
+        9,
+        9
+      ],
+      "reachable": true,
+      "pathCells": 0
+    },
+    "armory_nw": {
+      "target": [
+        30,
+        71.2
+      ],
+      "reachable": true,
+      "pathCells": 210
+    },
+    "armory_se": {
+      "target": [
+        63,
+        20.8
+      ],
+      "reachable": true,
+      "pathCells": 151
+    },
+    "chest_bell": {
+      "target": [
+        21,
+        67.4
+      ],
+      "reachable": true,
+      "pathCells": 178
+    },
+    "chest_workshop": {
+      "target": [
+        35.8,
+        29.2
+      ],
+      "reachable": true,
+      "pathCells": 105
+    },
+    "evac": {
+      "target": [
+        48,
+        2.3
+      ],
+      "reachable": true,
+      "pathCells": 92
+    }
+  },
+  "withArmoryDoorsClosed": {
+    "spawn": {
+      "target": [
+        9,
+        9
+      ],
+      "reachable": true,
+      "pathCells": 0
+    },
+    "armory_nw": {
+      "target": [
+        30,
+        71.2
+      ],
+      "reachable": false,
+      "pathCells": -1
+    },
+    "armory_se": {
+      "target": [
+        63,
+        20.8
+      ],
+      "reachable": false,
+      "pathCells": -1
+    },
+    "chest_bell": {
+      "target": [
+        21,
+        67.4
+      ],
+      "reachable": true,
+      "pathCells": 178
+    },
+    "chest_workshop": {
+      "target": [
+        35.8,
+        29.2
+      ],
+      "reachable": true,
+      "pathCells": 105
+    },
+    "evac": {
+      "target": [
+        48,
+        2.3
+      ],
+      "reachable": true,
+      "pathCells": 92
+    }
+  },
+  "verdict": {
+    "onlyDoorOpenings": true,
+    "closedArmoryChestsUnreachable": true,
+    "openArmoryChestsReachable": true,
+    "otherChestsStillReachableWhenClosed": true
+  }
+}

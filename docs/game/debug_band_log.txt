@@ -1,0 +1,6 @@
+SHOT debug_band_yaw-90.png
+DOM_BOTTOM {"innerHeight":907,"innerWidth":1574,"el":"CANVAS#.","rect":{"x":0,"y":0,"width":1574,"height":907}}
+SHOT debug_band_yaw0.png
+SHOT debug_band_yaw90.png
+CANDIDATES [{"name":"SM_Door_EVAC_S_L_4","d":10.6,"transparent":false,"opacity":1,"color":"5ec486","emissive":"7dffb0","side":2},{"name":"SM_Door_EVAC_S_R_4","d":11.2,"transparent":false,"opacity":1,"color":"5ec486","emissive":"7dffb0","side":2},{"name":"","d":25.8,"transparent":false,"opacity":1,"color":"ffa257","emissive":"ff7a2b","side":0},{"name":"","d":25.8,"transparent":true,"opacity":0.8,"color":"ffd39e","emissive":null,"side":0},{"name":"","d":25.8,"transparent":true,"opacity":0.17,"color":"ffb56f","emissive":null,"side":2},{"name":"","d":12,"transparent":false,"opacity":1,"color":"ffa257","emissive":"ff7a2b","side":0},{"name":"","d":12,"transparent":true,"opacity":0.8,"color":"ffd39e","emissive":null,"side":0},{"name":"","d":12,"transparent":true,"opacity":0.17,"color":"ffb56f","emissive":null,"side":2},{"name":"","d":0,"transparent":false,"opacity":1,"color":"ffa257","emissive":"ff7a2b","side":0},{"name":"","d":0,"transparent":true,"opacity":0.8,"color":"ffd39e","emissive":null,"side":0},{"name":"","d":0,"transparent":true,"opacity":0.17,"color":"ffb56f","emissive":null,"side":2}]
+RENDERER {"inner":[1574,907],"dpr":1,"canvas":[1574,907],"css":[1574,907]}

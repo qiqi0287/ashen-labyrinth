@@ -1,0 +1,13 @@
+PASS manifest validation accepts the supported schema
+PASS manifest validation rejects path traversal
+PASS manifest validation rejects duplicates and out-of-scope files
+PASS manifest validation rejects bad hashes and out-of-scope delete scopes
+PASS ignore rules cover logs, temp files, hidden paths and dependency directories
+PASS default plan adds, updates and deletes exactly the expected files
+PASS safe cleanup preserves tools/, vendor/ extras and ignores docs/logs/node_modules
+PASS default cleanup scopes cover only game/ and updater/
+PASS cleanup can be disabled
+PASS same-size local files without a SHA are conservatively updated
+PASS deploy-time manifest generator selects and hashes managed files only
+PASS generated manifest validates and hashes all selected files from disk
+UPDATER_CORE_QA checks=12 failed=0

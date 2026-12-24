@@ -1,0 +1,141 @@
+{
+  "camera": {
+    "pos": [
+      96.7,
+      1.5,
+      -62.4
+    ],
+    "target": [
+      94.6,
+      2.35,
+      -92
+    ],
+    "fov": 46
+  },
+  "focus": [
+    97,
+    0,
+    -73
+  ],
+  "exposure": 1.14,
+  "fogDensity": 0.012,
+  "time": 15,
+  "phase": 0.32,
+  "lights": {
+    "gateWarm": {
+      "pos": [
+        96,
+        3.6,
+        -85.4
+      ],
+      "intensity": 55,
+      "distance": 24,
+      "decay": 1.8,
+      "color": [
+        1,
+        0.6,
+        0.32
+      ]
+    },
+    "rightWarm": {
+      "pos": [
+        101,
+        3.16,
+        -75
+      ],
+      "intensity": 42,
+      "distance": 18,
+      "decay": 1.9,
+      "color": [
+        1,
+        0.68,
+        0.4
+      ]
+    },
+    "leftCool": {
+      "pos": [
+        93.6,
+        3.6,
+        -70.5
+      ],
+      "intensity": 24,
+      "distance": 18,
+      "decay": 1.9,
+      "color": [
+        0.48,
+        0.64,
+        1
+      ]
+    }
+  },
+  "torches": [
+    {
+      "x": 101.465,
+      "z": -75,
+      "nx": -1,
+      "nz": 0
+    }
+  ],
+  "actors": {
+    "dania": {
+      "x": 98.15,
+      "z": -68.1,
+      "y": 0,
+      "face": [
+        96.4,
+        -62.4
+      ],
+      "clip": "AN_Dania_Run",
+      "time": 0.7,
+      "lean": 0.1
+    },
+    "robot": {
+      "x": 95.6,
+      "z": -71.5,
+      "y": 0,
+      "face": [
+        98.15,
+        -68.1
+      ],
+      "clip": "Running",
+      "time": 0.55,
+      "lean": 0.12
+    },
+    "ximang": {
+      "x": 94.4,
+      "z": -76.2,
+      "y": 0,
+      "face": [
+        98.15,
+        -68.1
+      ],
+      "clip": "Run",
+      "time": 0.24,
+      "lean": 0.1
+    },
+    "xiyi": {
+      "x": 98.6,
+      "z": -79.4,
+      "y": 2.1,
+      "face": [
+        98.15,
+        -68.1
+      ],
+      "clip": "Loom",
+      "time": 0.4,
+      "visible": true
+    },
+    "ram": {
+      "x": 97.15,
+      "z": -68.5,
+      "y": 0,
+      "face": [
+        96.4,
+        -62.4
+      ],
+      "clip": "AN_Base_Run",
+      "time": 0.66,
+      "lean": 0.1
+    }
+  }
+}

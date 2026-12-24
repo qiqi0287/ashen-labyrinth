@@ -1,0 +1,125 @@
+{
+  "doors": "open",
+  "resolution_m": 0.25,
+  "reachableCells": 107981,
+  "chests": [
+    {
+      "id": "bell",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.61,
+      "nearestCell": [
+        20.625,
+        67.875
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "workshop",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.58,
+      "nearestCell": [
+        35.875,
+        28.625
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "quench",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.55,
+      "nearestCell": [
+        75.875,
+        58.625
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "muster",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.64,
+      "nearestCell": [
+        70.875,
+        17.375
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "high",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.55,
+      "nearestCell": [
+        69.125,
+        18.625
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "armory_nw",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.57,
+      "nearestCell": [
+        29.625,
+        71.625
+      ],
+      "accessible": true,
+      "cellFree": 0
+    },
+    {
+      "id": "armory_se",
+      "threshold_m": 1.35,
+      "nearestReachableLayout": 0.57,
+      "nearestCell": [
+        62.625,
+        20.375
+      ],
+      "accessible": true,
+      "cellFree": 0
+    }
+  ],
+  "cores": [
+    {
+      "id": "core1",
+      "pickThreshold_m": 1.7,
+      "autoCollectThreshold_m": 0.725,
+      "nearestReachableLayout": 0.18,
+      "nearestCell": [
+        34.375,
+        31.375
+      ],
+      "accessiblePick": true,
+      "nearestAuto": true,
+      "insideBuildings": []
+    },
+    {
+      "id": "core2",
+      "pickThreshold_m": 1.7,
+      "autoCollectThreshold_m": 0.725,
+      "nearestReachableLayout": 0.18,
+      "nearestCell": [
+        49.375,
+        34.375
+      ],
+      "accessiblePick": true,
+      "nearestAuto": true,
+      "insideBuildings": []
+    },
+    {
+      "id": "core3",
+      "pickThreshold_m": 1.7,
+      "autoCollectThreshold_m": 0.725,
+      "nearestReachableLayout": 0.18,
+      "nearestCell": [
+        49.375,
+        10.375
+      ],
+      "accessiblePick": true,
+      "nearestAuto": true,
+      "insideBuildings": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+ASHEN_LABYRINTH v1.10.0 RELEASE UPLOAD
+publishedAt=2026-12-23T13:20:53Z
+releaseId=494620508
+tag=v1.10.0
+name=灰幕回廊 · 余烬试炼 — 全局氛围音乐《余烬长夜》（完整游戏与源码包 v1.10.0）
+sourceAsset=DaniaAshenLabyrinth_Game_Source_v1.zip
+sourceBytes=676,295,966
+assetId=928159490
+sha256=fb466baa0a96525eaa4684114a700be657392429affc141d70aa69fa7fcf250f
+downloadUrl=https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.10.0/DaniaAshenLabyrinth_Game_Source_v1.zip
+pagesCommit=785419992200c0b3383d2d54e604ad2a6cbf6a27
+siteFiles=84
+siteBytes=195825446
+manifestFiles=76
+manifestBytes=195744338

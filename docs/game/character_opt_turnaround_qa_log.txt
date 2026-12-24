@@ -1,0 +1,17 @@
+CARDS {"cards":[{"id":"dania","name":"达妮娅","sub":"Dania · Tripo v4.1 HQ"},{"id":"robot","name":"示例机器人","sub":"RobotExpressive · CC0"},{"id":"blonde","name":"菲八","sub":"通用基础骨骼 · 黄色头发 / 白色礼帽"},{"id":"mint","name":"糯糯","sub":"通用基础骨骼 · 薄荷发 / 红色衣服"},{"id":"ram","name":"牛马","sub":"通用基础骨骼 · 牛马"}],"selected":"dania"}
+VIEWING blonde {"name":"菲八","sub":"通用基础骨骼 · 黄色头发 / 白色礼帽"}
+SHOT character_opt_turn_blonde_view0.png 1206864
+SHOT character_opt_turn_blonde_view1.png 1130168
+SHOT character_opt_turn_blonde_view2.png 1108212
+SHOT character_opt_turn_blonde_view3.png 1188068
+VIEWING mint {"name":"糯糯","sub":"通用基础骨骼 · 薄荷发 / 红色衣服"}
+SHOT character_opt_turn_mint_view0.png 1179128
+SHOT character_opt_turn_mint_view1.png 1091284
+SHOT character_opt_turn_mint_view2.png 1093964
+SHOT character_opt_turn_mint_view3.png 1118524
+VIEWING ram {"name":"牛马","sub":"通用基础骨骼 · 牛马"}
+SHOT character_opt_turn_ram_view0.png 1174312
+SHOT character_opt_turn_ram_view1.png 1143576
+SHOT character_opt_turn_ram_view2.png 1177260
+SHOT character_opt_turn_ram_view3.png 1154628
+ISSUES []

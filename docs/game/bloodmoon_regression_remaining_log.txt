@@ -1,0 +1,91 @@
+﻿
+=== v19_item_ui_qa.mjs EXIT 0 ===
+
+=== v19_monster_ai_qa.mjs EXIT 0 ===
+
+=== v19_monster_archive_qa.mjs EXIT 0 ===
+
+=== ambient_music_qa.mjs EXIT 0 ===
+START_BEFORE_GESTURE {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":false,"started":false,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0,"currentGain":0,"contextState":"suspended","duration":60,"offset":0,"loop":true}
+CHECK PASS start page ambient manager ready
+CHECK PASS start page does not auto-start before a user gesture
+CHECK PASS ambient track is a 60-second loop 60
+START_PLAYING {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.36,"currentGain":0.28731459379196167,"contextState":"running","duration":60,"offset":0.88,"loop":true}
+CHECK PASS first gesture starts ambient playback
+CHECK PASS start page gain fades toward base volume {"target":0.36,"current":0.28731459379196167}
+CHECK PASS ambient offset advances while playing {"from":0.88,"to":2.389}
+START_MUTED {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":true,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0,"currentGain":0,"contextState":"running","duration":60,"offset":3.131,"loop":true}
+CHECK PASS M mutes global music {"muted":true,"target":0}
+CHECK PASS mute state is persisted
+CHECK PASS M unmutes global music {"muted":false,"target":0.36}
+CHARACTERS_BEFORE_GESTURE {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":false,"started":false,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0,"currentGain":0,"contextState":"suspended","duration":60,"offset":4,"loop":true}
+CHECK PASS character preview has ambient manager
+CHECK PASS position is carried across character page navigation {"savedOffset":3.989,"newOffset":4}
+CHECK PASS character preview starts ambient after gesture
+MONSTERS_BEFORE_GESTURE {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":false,"started":false,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0,"currentGain":0,"contextState":"suspended","duration":60,"offset":5.069,"loop":true}
+CHECK PASS monster archive has ambient manager
+CHECK PASS monster archive starts ambient after gesture
+PLAY_BEFORE_GESTURE {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":false,"started":false,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0,"currentGain":0,"contextState":"suspended","duration":60,"offset":6.051,"loop":true}
+CHECK PASS gameplay has ambient manager
+PLAY_PLAYING {"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.36,"currentGain":0.2897399961948395,"contextState":"running","duration":60,"offset":6.949,"loop":true}
+CHECK PASS gameplay starts ambient after gesture
+CHASE_ON {"chaseOn":{"audio":{"supported":true,"contextCreated":true,"ready":true,"failed":false,"enabled":true,"contextState":"running","chaseRequested":true,"musicPlaying":true,"bloodMoonRequested":false,"bloodMoonPlaying":false,"bloodMoonBusGain":0,"lockCues":0,"sfxPlayed":0,"loadedTracks":["lock","chase","bloodMoon","bubbleCast","bubbleTrap","revive","footstep","chest","pickup","itemUse","itemDrop","doorOpen","doorClose","flashlightClick"],"suspendedByGame":false},"ambient":{"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":true,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.11,"currentGain":0.2924131453037262,"contextState":"running","duration":60,"offset":6.971,"loop":true}},"ambient":{"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":true,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.11,"currentGain":0.1135454997420311,"contextState":"running","duration":60,"offset":7.68,"loop":true}}
+CHECK PASS setChaseMusic(true) marks chase requested
+CHECK PASS chase music ducks the ambient bus {"ducked":true,"target":0.11}
+CHASE_OFF {"chaseOff":{"audio":{"supported":true,"contextCreated":true,"ready":true,"failed":false,"enabled":true,"contextState":"running","chaseRequested":false,"musicPlaying":false,"bloodMoonRequested":false,"bloodMoonPlaying":false,"bloodMoonBusGain":0,"lockCues":0,"sfxPlayed":0,"loadedTracks":["lock","chase","bloodMoon","bubbleCast","bubbleTrap","revive","footstep","chest","pickup","itemUse","itemDrop","doorOpen","doorClose","flashlightClick"],"suspendedByGame":false},"ambient":{"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.36,"currentGain":0.1131492555141449,"contextState":"running","duration":60,"offset":7.701,"loop":true}},"ambient":{"supported":true,"file":"http://127.0.0.1:8123/game/assets/audio/ambient_grey_veil.wav?v=1.10.0","ready":true,"failed":false,"error":null,"gestureSeen":true,"started":true,"muted":false,"ducked":false,"suppressed":false,"baseVolume":0.36,"duckVolume":0.11,"targetGain":0.36,"currentGain":0.3554781377315521,"contextState":"running","duration":60,"offset":8.421,"loop":true}}
+CHECK PASS stopping chase restores the ambient volume {"ducked":false,"target":0.36}
+ISSUES []
+RESULTS {"checks":19,"failed":0,"failedChecks":[]}
+
+=== loading_screen_qa.mjs EXIT 0 ===
+ASSETS {"loading-chest.webp":340614,"loading-chest.jpg":426430,"loading-chase.webp":319918,"loading-chase.jpg":403841}
+PASS desktop_1920x1080 loader is visible and game is ready :: {"ready":true,"hidden":false,"display":"grid"}
+PASS desktop_1920x1080 loader shows two decoded WebP key-art slides :: [{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chest.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg","objectFit":"cover","objectPosition":"50% 44%"},{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chase.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg","objectFit":"cover","objectPosition":"50% 44%"}]
+PASS desktop_1920x1080 loader has exactly one active slide :: {"activeIndex":1,"activeCount":1}
+PASS desktop_1920x1080 loader displays the 100% progress and percent text :: {"percent":"100%","barNow":"100","barText":"完成 · 100%"}
+PASS desktop_1920x1080 loader uses TIPS label instead of the old detail line :: {"tipLabel":"TIPS：","legacyDetail":false}
+PASS desktop_1920x1080 loader has the expected title and error state :: {"title":"灰幕回廊","errorHidden":true}
+PASS desktop_1920x1080 loader pairs slide and tip category :: {"activeIndex":1,"tip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"}
+PASS desktop_1920x1080 loader card fits the viewport :: {"x":560,"y":195.90625,"width":800,"height":688.1875}
+PASS desktop_1920x1080 loader has no document overflow :: {"bodyWidth":1920,"bodyHeight":1080,"docWidth":1920,"docHeight":1080}
+PASS desktop_1920x1080 loader keeps the 16:9 gallery aspect :: {"width":798,"height":448.875,"aspect":1.7777777777777777}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\loading_screen_qa_desktop_1920x1080.png 1386396
+PASS desktop_1920x1080 loader advances slide and tip together :: {"fromSlide":1,"toSlide":0,"fromTip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。","toTip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS desktop_1920x1080 loader keeps paired category after transition :: {"activeIndex":0,"tip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS desktop_1920x1080 loader advances again and returns to the other slide :: {"fromSlide":0,"toSlide":1,"fromTip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。","toTip":"希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。"}
+PASS desktop_1920x1080 loader stays paired after second transition :: {"activeIndex":1,"tip":"希盲只靠听觉：停止奔跑和交互约 0.5 秒，它就会失去目标；墙挡不住声音。"}
+PASS laptop_1366x768 loader is visible and game is ready :: {"ready":true,"hidden":false,"display":"grid"}
+PASS laptop_1366x768 loader shows two decoded WebP key-art slides :: [{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chest.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg","objectFit":"cover","objectPosition":"50% 44%"},{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chase.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg","objectFit":"cover","objectPosition":"50% 44%"}]
+PASS laptop_1366x768 loader has exactly one active slide :: {"activeIndex":0,"activeCount":1}
+PASS laptop_1366x768 loader displays the 100% progress and percent text :: {"percent":"100%","barNow":"100","barText":"完成 · 100%"}
+PASS laptop_1366x768 loader uses TIPS label instead of the old detail line :: {"tipLabel":"TIPS：","legacyDetail":false}
+PASS laptop_1366x768 loader has the expected title and error state :: {"title":"灰幕回廊","errorHidden":true}
+PASS laptop_1366x768 loader pairs slide and tip category :: {"activeIndex":0,"tip":"每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。"}
+PASS laptop_1366x768 loader card fits the viewport :: {"x":283,"y":39.90625,"width":800,"height":688.1875}
+PASS laptop_1366x768 loader has no document overflow :: {"bodyWidth":1366,"bodyHeight":768,"docWidth":1366,"docHeight":768}
+PASS laptop_1366x768 loader keeps the 16:9 gallery aspect :: {"width":798,"height":448.875,"aspect":1.7777777777777777}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\loading_screen_qa_laptop_1366x768.png 1143432
+PASS laptop_1366x768 loader advances slide and tip together :: {"fromSlide":0,"toSlide":1,"fromTip":"每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。","toTip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"}
+PASS laptop_1366x768 loader keeps paired category after transition :: {"activeIndex":1,"tip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"}
+PASS laptop_1366x768 loader advances again and returns to the other slide :: {"fromSlide":1,"toSlide":0,"fromTip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。","toTip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS laptop_1366x768 loader stays paired after second transition :: {"activeIndex":0,"tip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS mobile_390x844 loader is visible and game is ready :: {"ready":true,"hidden":false,"display":"grid"}
+PASS mobile_390x844 loader shows two decoded WebP key-art slides :: [{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chest.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chest.jpg","objectFit":"cover","objectPosition":"50% 44%"},{"complete":true,"naturalWidth":1600,"naturalHeight":900,"currentSrc":"http://127.0.0.1:8123/game/assets/ui/loading-chase.webp","src":"http://127.0.0.1:8123/game/assets/ui/loading-chase.jpg","objectFit":"cover","objectPosition":"50% 44%"}]
+PASS mobile_390x844 loader has exactly one active slide :: {"activeIndex":0,"activeCount":1}
+PASS mobile_390x844 loader displays the 100% progress and percent text :: {"percent":"100%","barNow":"100","barText":"完成 · 100%"}
+PASS mobile_390x844 loader uses TIPS label instead of the old detail line :: {"tipLabel":"TIPS：","legacyDetail":false}
+PASS mobile_390x844 loader has the expected title and error state :: {"title":"灰幕回廊","errorHidden":true}
+PASS mobile_390x844 loader pairs slide and tip category :: {"activeIndex":0,"tip":"每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。"}
+PASS mobile_390x844 loader card fits the viewport :: {"x":19.1875,"y":210.109375,"width":366.59375,"height":423.765625}
+PASS mobile_390x844 loader has no document overflow :: {"bodyWidth":390,"bodyHeight":844,"docWidth":390,"docHeight":844}
+PASS mobile_390x844 loader keeps the 16:9 gallery aspect :: {"width":364.59375,"height":205.078125,"aspect":1.7778285714285715}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\loading_screen_qa_mobile_390x844.png 278704
+PASS mobile_390x844 loader advances slide and tip together :: {"fromSlide":0,"toSlide":1,"fromTip":"每个宝箱只出 1 件且三件等概率：白眼、复活甲或手电筒；7 个宝箱，别漏掉军械室与高台。","toTip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"}
+PASS mobile_390x844 loader keeps paired category after transition :: {"activeIndex":1,"tip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。"}
+PASS mobile_390x844 loader advances again and returns to the other slide :: {"fromSlide":1,"toSlide":0,"fromTip":"示警机器人靠 70° 扇形视野追人；拐过墙角或关门，断开视线 2 秒就能甩开。","toTip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS mobile_390x844 loader stays paired after second transition :: {"activeIndex":0,"tip":"白眼：选中后按 R，30 秒内透视余烬核心、房门与撤离门。"}
+PASS normal game hides the loader and starts play :: {"ready":true,"loaderHidden":true,"hudHidden":false}
+SHOT D:\软件工程设计\3D-Game-TermProject\docs\game\loading_screen_qa_normal_game.png 1923148
+PASS no page exceptions or console errors :: []
+LOADING_SCREEN_QA PASS 44/44
+
