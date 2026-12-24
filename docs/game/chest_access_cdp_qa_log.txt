@@ -1,0 +1,13 @@
+OPEN_GATES ["S06","S07","WD01","WD02","WD03","WD04","WD05","WD06","WD07"]
+CHEST_TRY chest_bell {"prompt":"E · 开启宝箱","player":{"x":41.25,"y":0,"z":-135.75},"opened":true,"loot":true,"dropDelta":{"white_eye":1},"white_eye":1,"revive_armor":0,"flashlight":0,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_workshop {"prompt":"E · 开启宝箱","player":{"x":71.75,"y":0,"z":-57.25},"opened":true,"loot":true,"dropDelta":{"flashlight":1},"white_eye":1,"revive_armor":0,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_quench {"prompt":"E · 开启宝箱","player":{"x":151.75,"y":0,"z":-117.25},"opened":true,"loot":true,"dropDelta":{"flashlight":1},"white_eye":1,"revive_armor":0,"flashlight":2,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_muster {"prompt":"E · 开启宝箱","player":{"x":141.75,"y":0,"z":-34.75},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":1,"revive_armor":1,"flashlight":2,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_high {"prompt":"E · 开启宝箱","player":{"x":138.25,"y":2.2,"z":-37.25},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":1,"revive_armor":2,"flashlight":2,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_armory_nw {"prompt":"E · 开启宝箱","player":{"x":59.25,"y":0,"z":-143.25},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":1,"revive_armor":3,"flashlight":2,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_armory_se {"prompt":"E · 开启宝箱","player":{"x":125.25,"y":0,"z":-40.75},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":1,"revive_armor":4,"flashlight":2,"popupHidden":false,"oneItem":true}
+ALL_CHESTS {"total":7,"opened":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"looted":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"white_eye":1,"revive_armor":4,"flashlight":2,"hotbar":[{"id":"white_eye","count":1},{"id":"flashlight","count":1,"batterySeconds":20},{"id":"flashlight","count":1,"batterySeconds":20},{"id":"revive_armor","count":4}],"bagUsed":0}
+LOOT_ALL_CHESTS_CHECK {"problems":[],"rule":"one weighted pick per chest; white_eye / revive_armor / flashlight weights 50 / 50 / 25, normalised 40% / 40% / 20%"}
+SHOT chest_qa_06_open_chest_example.png 1403416
+PASS_THROUGH [{"id":"S01","open":true,"canClose":false,"stillOpen":true},{"id":"S02","open":true,"canClose":false,"stillOpen":true},{"id":"S03","open":true,"canClose":false,"stillOpen":true},{"id":"S04","open":true,"canClose":false,"stillOpen":true},{"id":"S05","open":true,"canClose":false,"stillOpen":true}]
+ISSUES []

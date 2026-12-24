@@ -1,0 +1,34 @@
+READY
+START_INFO {"calls":227,"triangles":490242,"points":760,"lines":0,"elapsed":1.4332999999999976,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":298.5667,"pickables":287}
+DOORS {"count":18,"leaves":32,"groups":{"phase2_shutters":7,"room_doors":7,"phase3_evac":4},"missing":[]}
+SHARDS [{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"z":-63}},{"index":1,"cell":[16,7],"name":"南侧回廊","collected":false,"position":{"x":99,"z":-45}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"z":-21}}]
+SHOT game_qa_01_start.png 3320544
+SPELL {"spells":1,"mode":"playing","attacking":true}
+SHOT game_qa_06_spell.png 3320048
+UI_STATE {"loaderHidden":true,"hudHidden":false,"title":"搜集余烬核心","counter":"0 / 3","promptHidden":true}
+PAUSED {"mode":"paused","pauseHidden":false}
+RESUMED {"mode":"playing","pauseHidden":true}
+NEAR_DOOR {"prompt":"E / 点击 · 开启 匠坊院西大门","nearest":"WD03","pos":{"x":56.8,"y":0,"z":-63}}
+BLOCKED_BY_DOOR {"x":59.15924000000025,"y":0,"z":-63}
+DOOR_OPENED {"open":true,"raw":1,"target":1}
+PASSED_DOOR {"x":62.80886000000051,"y":0,"z":-63}
+SHOT game_qa_02_door_open.png 2440760
+SHARD_1 {"count":1,"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":true,"position":{"x":69,"z":-63}},{"index":1,"cell":[16,7],"name":"南侧回廊","collected":false,"position":{"x":99,"z":-45}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"z":-21}}]}
+SHOT game_qa_03_shard1.png 3478416
+SHARDS_DONE {"count":3,"target":{"position":{"x":96,"y":1.4,"z":0},"label":"撤离门 · 南 · 21 m","title":"撤离门 · 南"},"objective":"撤离灰幕回廊"}
+SHOT game_qa_04_shards_done.png 3643684
+AT_EVAC {"prompt":"E / 点击 · 通过撤离门离开灰幕回廊","nearest":"EVAC_S","pos":{"x":96,"y":0,"z":-4.6}}
+EXTRACTING {"mode":"extracting","winHidden":true}
+WIN {"mode":"won","winHidden":false,"time":"00:13","shards":"3 / 3","doors":"1"}
+SHOT game_qa_05_win.png 885164
+ISSUES []
+START_TO_PLAY /game/play/
+HUD_MUST_HAVE {"score":"0","timer":"04:59","scoreStat":0,"timeLeft":299.9167}
+PICK_TARGET {"point":{"x":788.0035124459695,"y":357.41093766122776,"ndc":{"x":0.000004457418742936271,"y":0.21275123863165693,"z":0.9843110833506316}},"prompt":"","stats":{"calls":257,"triangles":497262,"points":760,"lines":0,"elapsed":1.0610999999999986,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":298.9389,"pickables":287}}
+SHOT game_qa_08_pick_before.png 2580876
+PICK_AFTER {"shards":0,"score":0,"scoreHud":"0"}
+SHOT game_qa_09_pick_after.png 2566948
+LOSE_STATE {"mode":"lost","loseHidden":false,"timer":"00:00","score":"0","shards":"0 / 3","doors":"0"}
+SHOT game_qa_07_lose.png 821576
+RETRY_STATE {"mode":"playing","score":0,"shards":0,"timeLeft":299}
+FINAL_ISSUES []

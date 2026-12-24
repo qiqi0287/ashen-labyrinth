@@ -1,0 +1,67 @@
+START_MENU_1600x1000 {"count":7,"items":[{"id":"start-button","tag":"BUTTON","label":"开始游戏","index":"01","href":"","target":"","top":305.2415771484375,"bottom":365.1790771484375,"left":109.890625,"right":557.890625},{"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":365.1790771484375,"bottom":425.1165771484375,"left":109.890625,"right":557.890625},{"id":"preview-button","tag":"BUTTON","label":"角色预览","index":"03","href":"","target":"","top":425.1165771484375,"bottom":485.0540771484375,"left":109.890625,"right":557.890625},{"id":"monsters-button","tag":"BUTTON","label":"怪物档案","index":"04","href":"","target":"","top":485.0540771484375,"bottom":544.9915771484375,"left":109.890625,"right":557.890625},{"id":"settings-button","tag":"BUTTON","label":"设置","index":"05","href":"","target":"","top":544.9915771484375,"bottom":604.9290771484375,"left":109.890625,"right":557.890625},{"id":"devnotes-button","tag":"BUTTON","label":"开发者说明","index":"06","href":"","target":"","top":604.9290771484375,"bottom":664.8665771484375,"left":109.890625,"right":557.890625},{"id":"update-button","tag":"A","label":"检查更新","index":"07","href":"../updater/","target":"_blank","top":664.8665771484375,"bottom":724.8040771484375,"left":109.890625,"right":557.890625}],"foot":{"top":760.9915771484375,"bottom":805.9290771484375},"panel":{"top":102.2884521484375,"bottom":805.9290771484375},"viewport":{"width":1570,"height":905},"fits":true}
+CHECK PASS main menu has seven items 7
+CHECK PASS main menu item labels and order ["开始游戏","教程关","角色预览","怪物档案","设置","开发者说明","检查更新"]
+CHECK PASS main menu tutorial entry is item 02 {"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":365.1790771484375,"bottom":425.1165771484375,"left":109.890625,"right":557.890625}
+CHECK PASS start menu fits at 1600x1000 {"top":102.2884521484375,"bottom":805.9290771484375}
+SHOT tutorial_qa_01_start_menu.png 2181832
+START_MENU_1366x768 {"count":7,"items":[{"id":"start-button","tag":"BUTTON","label":"开始游戏","index":"01","href":"","target":"","top":245.796875,"bottom":302.390625,"left":95.609375,"right":543.609375},{"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":302.390625,"bottom":358.984375,"left":95.609375,"right":543.609375},{"id":"preview-button","tag":"BUTTON","label":"角色预览","index":"03","href":"","target":"","top":358.984375,"bottom":415.578125,"left":95.609375,"right":543.609375},{"id":"monsters-button","tag":"BUTTON","label":"怪物档案","index":"04","href":"","target":"","top":415.578125,"bottom":472.171875,"left":95.609375,"right":543.609375},{"id":"settings-button","tag":"BUTTON","label":"设置","index":"05","href":"","target":"","top":472.171875,"bottom":528.765625,"left":95.609375,"right":543.609375},{"id":"devnotes-button","tag":"BUTTON","label":"开发者说明","index":"06","href":"","target":"","top":528.765625,"bottom":585.359375,"left":95.609375,"right":543.609375},{"id":"update-button","tag":"A","label":"检查更新","index":"07","href":"../updater/","target":"_blank","top":585.359375,"bottom":641.953125,"left":95.609375,"right":543.609375}],"foot":{"top":672.671875,"bottom":717.609375},"panel":{"top":50.375,"bottom":717.609375},"viewport":{"width":1366,"height":768},"fits":true}
+CHECK PASS main menu has seven items at 1366x768 7
+CHECK PASS start menu fits at 1366x768 {"panel":{"top":50.375,"bottom":717.609375},"foot":{"top":672.671875,"bottom":717.609375}}
+SHOT tutorial_qa_02_start_menu_1366x768.png 1639900
+TUTORIAL_READY {"chapter":"flow","count":6,"viewed":1}
+CHECK PASS tutorial opened from main menu
+CHECK PASS tutorial has six chapters
+CHECK PASS tutorial menu has two groups and six chapters {"groups":2,"chapters":6,"labels":["整体流程","操作与视角","宝箱与道具","示警机器人","希盲","希夷"]}
+CHECK PASS flow lesson covers goals, cores, chests and extraction 通关目标在倒计时结束前（普通 10:00 / 困难 05:00）集齐三枚余烬核心，并从撤离门离开。01选好角色在开始界面的 角色预览 里挑选角色。达妮娅、菲八、牛马分别拥有 F 水泡禁锢 / 回旋礼帽 / 蛮牛冲撞，冷却统一 10 秒；示例机器人与糯糯暂无专属技能。选好后点“选择确定”。02进入回廊从“开始游戏”进入对
+CHECK PASS flow route map has six steps
+SHOT tutorial_qa_03_flow.png 441004
+CHECK PASS controls chapter shows key tester 17
+CHECK PASS controls copy lists movement, bubble and extraction keys 开始后先点击画面锁定鼠标；按住 Alt 可临时显示光标。右侧的按键练习区会响应键盘输入。移动与视角WASD相对镜头方向移动Shift奔跑（长按或按一次切换可在设置里选择）鼠标 + 鼠标左键转动视角；左
+CHECK PASS controls copy describes the three character skills and 10 s cooldown 开始后先点击画面锁定鼠标；按住 Alt 可临时显示光标。右侧的按键练习区会响应键盘输入。移动与视角WASD相对镜头方向移动Shift奔跑（长按或按一次切换可在设置里选择）鼠标 + 鼠标左键转动视角；左键用于准星交互 / 拾取，也可开关选中的手电筒Alt按住临时显示鼠标，松开后重新锁定Z第一 / 第三人称切换交互与战斗E
+KEY_W {"down":true,"readout":"W · 向前移动（相对镜头方向）"}
+CHECK PASS keyboard W highlights and explains movement {"down":true,"readout":"W · 向前移动（相对镜头方向）"}
+SHOT tutorial_qa_04_controls.png 420804
+CHECK PASS keyboard key highlight releases
+CHECK PASS clicking a keycap also explains the key
+CHECK PASS items chapter shows three item cards 3
+CHECK PASS items copy explains chests, 白眼, 复活甲 and 手电筒 回廊中有 7 个宝箱。靠近后按 E 或对准点击左键打开，每个宝箱只掉 1 件道具：白眼、复活甲或手电筒。白眼：选中后按 R，30 秒内透视所有余烬核心、房门、关键建筑和撤离门。复活甲：携带即生效的被动道具。第一次被怪物抓住时自动消耗 1 件，并进入 5 秒隐匿。手电筒：满电可累计照明 20 秒，选中后按鼠标左键或 R 
+CHECK PASS inventory sketch shows hotbar and 3x4 bag {"hotbar":4,"bag":12}
+SHOT tutorial_qa_05_items.png 426148
+CHECK PASS next chapter button is enabled before the end
+ROBOT_CAPTURE {"typeId":"robot_sentinel","name":"示警机器人","model":"RobotExpressive.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Dance","Death","Idle","Jump","No","Punch","Running","Sitting","Standing","ThumbsUp","Walking","WalkJump","Wave","Yes"],"activeSlot":"capture","activeClip":"Punch","phaseId":"capture","phaseTitle":"近身抓捕","phaseIndex":2,"cycle":4.4,"elapsed":2.234,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":{"visible":true,"opacity":0.279},"detectionRing":null,"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS robot model loaded with expected clips ["idle","patrol","chase","capture"]
+CHECK PASS robot capture phase plays Punch {"typeId":"robot_sentinel","name":"示警机器人","model":"RobotExpressive.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Dance","Death","Idle","Jump","No","Punch","Running","Sitting","Standing","ThumbsUp","Walking","WalkJump","Wave","Yes"],"activeSlot":"capture","activeClip":"Punch","phaseId":"capture","phaseTitle":"近身抓捕","phaseIndex":2,"cycle":4.4,"elapsed":2.234,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":{"visible":true,"opacity":0.279},"detectionRing":null,"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS robot vision cone is visible in the demo {"visible":true,"opacity":0.279}
+CHECK PASS robot demo has four step chips 4
+CHECK PASS tutorial 3D canvas has real size {"width":614.578125,"height":459.546875}
+SHOT tutorial_qa_06_robot.png 612192
+XIMANG_ATTACK {"typeId":"ximang","name":"希盲","model":"monsters/ximang.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Attack","Idle","Run","Walk"],"activeSlot":"capture","activeClip":"Attack","phaseId":"attack","phaseTitle":"近身抓击","phaseIndex":2,"cycle":5.2,"elapsed":2.112,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":null,"noise":{"visible":false,"opacities":[0.605,0.23,0.033]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS ximang model loaded with expected clips ["idle","patrol","chase","capture"]
+CHECK PASS ximang attack phase plays Attack {"typeId":"ximang","name":"希盲","model":"monsters/ximang.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Attack","Idle","Run","Walk"],"activeSlot":"capture","activeClip":"Attack","phaseId":"attack","phaseTitle":"近身抓击","phaseIndex":2,"cycle":5.2,"elapsed":2.112,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":null,"noise":{"visible":false,"opacities":[0.605,0.23,0.033]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS ximang demo has four step chips 4
+SHOT tutorial_qa_07_ximang.png 608928
+CHECK PASS ximang hearing phase shows sound rings {"visible":true,"opacities":[0.605,0.23,0.033]}
+SHOT tutorial_qa_07b_ximang_hear.png 725848
+XIYI_CONTACT {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"chase","activeClip":"Loom","phaseId":"touch","phaseTitle":"接触致盲","phaseIndex":2,"cycle":7.3,"elapsed":2.828,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":true,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.403},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":true}}}
+CHECK PASS xiyi model loaded with expected clips ["idle","patrol","chase","dispel"]
+CHECK PASS xiyi contact phase blinds the stage {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"chase","activeClip":"Loom","phaseId":"touch","phaseTitle":"接触致盲","phaseIndex":2,"cycle":7.3,"elapsed":2.828,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":true,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.403},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":true}}}
+CHECK PASS xiyi detection ring is visible around the ghost {"visible":true,"opacity":0.403}
+CHECK PASS xiyi demo has five step chips 5
+SHOT tutorial_qa_08_xiyi_contact.png 689432
+XIYI_DISPEL {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"dispel","activeClip":"Dispel","phaseId":"flash","phaseTitle":"手电筒驱散","phaseIndex":3,"cycle":7.3,"elapsed":4.27,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":false,"opacity":0.284},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":true,"opacity":0.346},"spotlight":{"visible":true,"intensity":31.7},"core":{"visible":true}}}
+CHECK PASS xiyi flashlight phase plays Dispel {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"dispel","activeClip":"Dispel","phaseId":"flash","phaseTitle":"手电筒驱散","phaseIndex":3,"cycle":7.3,"elapsed":4.27,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":false,"opacity":0.284},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":true,"opacity":0.346},"spotlight":{"visible":true,"intensity":31.7},"core":{"visible":true}}}
+CHECK PASS xiyi flashlight beam and light are visible {"beam":{"visible":true,"opacity":0.346},"spotlight":{"visible":true,"intensity":31.7}}
+SHOT tutorial_qa_09_xiyi_dispel.png 680528
+CHECK PASS replay restarts the xiyi demo {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"idle","activeClip":"Float","phaseId":"sense","phaseTitle":"感知核心","phaseIndex":0,"cycle":7.3,"elapsed":0.455,"actorVisible":true,"actorZ":-1.45,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.48},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.374},"spotlight":{"visible":false,"intensity":33.57},"core":{"visible":true}}}
+TUTORIAL_DONE {"chapter":"xiyi","viewed":["flow","controls","items","robot","ximang","xiyi"],"viewedCount":6}
+CHECK PASS tutorial tracks all six viewed chapters ["flow","controls","items","robot","ximang","xiyi"]
+CHECK PASS progress label shows 6 / 6 6 / 6
+CHECK PASS last chapter disables next and enables prev
+CHECK PASS tutorial CTA opens the start-page difficulty chooser
+CHECK PASS back link returns to the start screen
+CHECK PASS tutorial user gesture starts global ambient music {"started":true,"context":"running","muted":false}
+CHECK PASS tutorial page does not overflow horizontally
+CHECK PASS ambient music manager is present on the tutorial page
+CHECK PASS viewed chapters are persisted in localStorage ["flow","controls","items","robot","ximang","xiyi"]
+ISSUES []
+RESULTS {"checks":46,"failed":0,"failedChecks":[]}

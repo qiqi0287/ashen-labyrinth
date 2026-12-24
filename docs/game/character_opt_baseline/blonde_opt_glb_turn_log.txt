@@ -1,0 +1,38 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+23:27:33 | INFO: Data are loaded, start creating Blender stuff
+23:27:33 | INFO: Blender create Mesh node tripo_mesh_3eeb875a-e458-433b-be72-ba24b42681b0
+23:27:34 | INFO: glTF import finished in 0.96s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Fra:1 Mem:341.82M (Peak 407.64M) | Time:00:01.26 | Rendering 1 / 64 samples
+Fra:1 Mem:341.82M (Peak 407.64M) | Time:00:01.30 | Rendering 25 / 64 samples
+Fra:1 Mem:341.82M (Peak 407.64M) | Time:00:01.34 | Rendering 50 / 64 samples
+Fra:1 Mem:341.82M (Peak 407.64M) | Time:00:01.36 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\blondopt_v0.png'
+Time: 00:01.42 (Saving: 00:00.03)
+
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.25 | Rendering 1 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.31 | Rendering 25 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.37 | Rendering 50 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.40 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\blondopt_v90.png'
+Time: 00:00.46 (Saving: 00:00.03)
+
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.25 | Rendering 1 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.30 | Rendering 25 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.36 | Rendering 50 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.40 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\blondopt_v180.png'
+Time: 00:00.45 (Saving: 00:00.03)
+
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.21 | Rendering 1 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.27 | Rendering 25 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:1 Mem:341.82M (Peak 369.15M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_candidates\blondopt_v270.png'
+Time: 00:00.40 (Saving: 00:00.03)
+
+GLB_BOUNDS (-0.9511, -1.0, -1.0) (0.9511, 1.0, 1.7945) size (1.9021, 2.0, 2.7945)
+GLB_TURN_DONE blondopt
+
+Blender quit

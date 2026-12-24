@@ -1,0 +1,11 @@
+HOLD_START {"movement":{"viewMode":"third","moving":false,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"playerGroundY":0},"settings":{"defaultView":"third","sprintMode":"hold","sensitivity":1,"quality":"auto","windowMode":"windowed"}}
+HOLD_WALK {"viewMode":"third","moving":true,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"playerGroundY":0}
+HOLD_SHIFT_DOWN {"viewMode":"third","moving":true,"running":true,"sprintToggled":false,"sprintMode":"hold","speed":5,"playerGroundY":0}
+HOLD_SHIFT_UP {"viewMode":"third","moving":true,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"playerGroundY":0}
+SPRINT_UI {"exists":true,"options":["hold","toggle"],"before":"hold"}
+SHOT sprint_qa_01_pause_toggle.png 540688
+TOGGLE_SET {"settings":{"defaultView":"third","sprintMode":"toggle","sensitivity":1,"quality":"auto","windowMode":"windowed"},"stored":"{\"defaultView\":\"third\",\"sprintMode\":\"toggle\",\"sensitivity\":1,\"quality\":\"auto\",\"windowMode\":\"windowed\"}"}
+TOGGLE_ON_HOLD_W {"viewMode":"third","moving":true,"running":true,"sprintToggled":true,"sprintMode":"toggle","speed":5,"playerGroundY":0}
+TOGGLE_OFF_HOLD_W {"viewMode":"third","moving":true,"running":false,"sprintToggled":false,"sprintMode":"toggle","speed":2.6,"playerGroundY":0}
+TOGGLE_FINAL {"viewMode":"third","moving":false,"running":false,"sprintToggled":true,"sprintMode":"toggle","speed":2.6,"playerGroundY":0}
+ISSUES []

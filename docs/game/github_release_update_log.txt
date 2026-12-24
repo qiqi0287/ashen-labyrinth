@@ -1,0 +1,5 @@
+DELETED_ASSET 921996266 DaniaAshenLabyrinth_Game_Source_v1.zip
+UPLOADING 407174532 bytes sha256=d1f4318f2ad262a7f0ea64f6f03e3695a74ca059d3d0e14ca86934ea0984a70e
+ASSET_UPLOADED 922234068 407174532 https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip
+RELEASE_UPDATED 灰幕回廊 · 余烬试炼 — 增量更新器版（完整游戏与源码包 v1.7） https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.2-expanded
+RELEASE_SUMMARY {"tag":"v1.2-expanded","id":491273929,"htmlUrl":"https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.2-expanded","asset":{"name":"DaniaAshenLabyrinth_Game_Source_v1.zip","size":407174532,"id":922234068,"downloadUrl":"https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.2-expanded/DaniaAshenLabyrinth_Game_Source_v1.zip"}}

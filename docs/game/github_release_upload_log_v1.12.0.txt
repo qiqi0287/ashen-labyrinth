@@ -1,0 +1,15 @@
+ASHEN_LABYRINTH v1.12.0 RELEASE UPLOAD
+publishedAt=2026-12-23T15:44:07Z
+releaseId=494824240
+tag=v1.12.0
+name=灰幕回廊 · 余烬试炼 — 菲八回旋礼帽、牛马蛮牛冲撞与统一 10 秒技能冷却（完整游戏与源码包 v1.12.0）
+sourceAsset=DaniaAshenLabyrinth_Game_Source_v1.zip
+sourceBytes=157946728
+assetId=929196091
+sha256=c9b72336258cc99000ab2771638dfb4e163ef9bc03a20d68b4fd695f70b4e6f8
+downloadUrl=https://github.com/qiqi0287/ashen-labyrinth/releases/download/v1.12.0/DaniaAshenLabyrinth_Game_Source_v1.zip
+pagesCommit=39081bbb646c6792231487517d19a1c23cdbe98d
+siteFiles=88
+siteBytes=197153059
+manifestFiles=80
+manifestBytes=197060629

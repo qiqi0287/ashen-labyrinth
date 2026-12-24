@@ -1,0 +1,16 @@
+node : QA_FAILED Error: Timeout waiting for ashen game ready
+所在位置 行:1 字符: 200
++ ... 161.tunnelmole.net'; node tools\qa-tools\game_cdp_qa.mjs 2>&1 | Tee-O ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (QA_FAILED Error...shen game ready:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    at waitFor (file:///D:/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E8%AE%BE%E8%AE%A1/3D-Game-TermProject/tools/qa-tools/ga
+me_cdp_qa.mjs:170:9)
+    at async main (file:///D:/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E8%AE%BE%E8%AE%A1/3D-Game-TermProject/tools/qa-tools
+/game_cdp_qa.mjs:232:3)
+    at async file:///D:/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E8%AE%BE%E8%AE%A1/3D-Game-TermProject/tools/qa-tools/game_
+cdp_qa.mjs:314:3
+PAGE_ISSUES ["console.error: HttpError: fetch for \"https://tuykqy-ip-150-242-76-161.tunnelmole.net/tools/dania-tripo/e
+xport/DaniaTripo_Game_v3_LOD3.glb\" responded with 504: \n    at https://tuykqy-ip-150-242-76-161.tunnelmole.net/vendor
+/three/build/three.core.js:45704:12"]

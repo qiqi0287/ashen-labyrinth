@@ -1,0 +1,191 @@
+{
+  "generatedAt": "2026-12-23T18:33:17.771Z",
+  "checks": [
+    {
+      "name": "main menu has seven items",
+      "ok": true
+    },
+    {
+      "name": "main menu item labels and order",
+      "ok": true
+    },
+    {
+      "name": "main menu tutorial entry is item 02",
+      "ok": true
+    },
+    {
+      "name": "start menu fits at 1600x1000",
+      "ok": true
+    },
+    {
+      "name": "main menu has seven items at 1366x768",
+      "ok": true
+    },
+    {
+      "name": "start menu fits at 1366x768",
+      "ok": true
+    },
+    {
+      "name": "tutorial opened from main menu",
+      "ok": true
+    },
+    {
+      "name": "tutorial has six chapters",
+      "ok": true
+    },
+    {
+      "name": "tutorial menu has two groups and six chapters",
+      "ok": true
+    },
+    {
+      "name": "flow lesson covers goals, cores, chests and extraction",
+      "ok": true
+    },
+    {
+      "name": "flow route map has six steps",
+      "ok": true
+    },
+    {
+      "name": "controls chapter shows key tester",
+      "ok": true
+    },
+    {
+      "name": "controls copy lists movement, bubble and extraction keys",
+      "ok": true
+    },
+    {
+      "name": "controls copy describes the three character skills and 10 s cooldown",
+      "ok": true
+    },
+    {
+      "name": "keyboard W highlights and explains movement",
+      "ok": true
+    },
+    {
+      "name": "keyboard key highlight releases",
+      "ok": true
+    },
+    {
+      "name": "clicking a keycap also explains the key",
+      "ok": true
+    },
+    {
+      "name": "items chapter shows three item cards",
+      "ok": true
+    },
+    {
+      "name": "items copy explains chests, 白眼, 复活甲 and 手电筒",
+      "ok": true
+    },
+    {
+      "name": "inventory sketch shows hotbar and 3x4 bag",
+      "ok": true
+    },
+    {
+      "name": "next chapter button is enabled before the end",
+      "ok": true
+    },
+    {
+      "name": "robot model loaded with expected clips",
+      "ok": true
+    },
+    {
+      "name": "robot capture phase plays Punch",
+      "ok": true
+    },
+    {
+      "name": "robot vision cone is visible in the demo",
+      "ok": true
+    },
+    {
+      "name": "robot demo has four step chips",
+      "ok": true
+    },
+    {
+      "name": "tutorial 3D canvas has real size",
+      "ok": true
+    },
+    {
+      "name": "ximang model loaded with expected clips",
+      "ok": true
+    },
+    {
+      "name": "ximang attack phase plays Attack",
+      "ok": true
+    },
+    {
+      "name": "ximang demo has four step chips",
+      "ok": true
+    },
+    {
+      "name": "ximang hearing phase shows sound rings",
+      "ok": true
+    },
+    {
+      "name": "xiyi model loaded with expected clips",
+      "ok": true
+    },
+    {
+      "name": "xiyi contact phase blinds the stage",
+      "ok": true
+    },
+    {
+      "name": "xiyi detection ring is visible around the ghost",
+      "ok": true
+    },
+    {
+      "name": "xiyi demo has five step chips",
+      "ok": true
+    },
+    {
+      "name": "xiyi flashlight phase plays Dispel",
+      "ok": true
+    },
+    {
+      "name": "xiyi flashlight beam and light are visible",
+      "ok": true
+    },
+    {
+      "name": "replay restarts the xiyi demo",
+      "ok": true
+    },
+    {
+      "name": "tutorial tracks all six viewed chapters",
+      "ok": true
+    },
+    {
+      "name": "progress label shows 6 / 6",
+      "ok": true
+    },
+    {
+      "name": "last chapter disables next and enables prev",
+      "ok": true
+    },
+    {
+      "name": "tutorial CTA opens the start-page difficulty chooser",
+      "ok": true
+    },
+    {
+      "name": "back link returns to the start screen",
+      "ok": true
+    },
+    {
+      "name": "tutorial user gesture starts global ambient music",
+      "ok": true
+    },
+    {
+      "name": "tutorial page does not overflow horizontally",
+      "ok": true
+    },
+    {
+      "name": "ambient music manager is present on the tutorial page",
+      "ok": true
+    },
+    {
+      "name": "viewed chapters are persisted in localStorage",
+      "ok": true
+    }
+  ],
+  "failed": 0,
+  "issues": []
+}

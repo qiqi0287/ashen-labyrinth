@@ -1,0 +1,317 @@
+﻿
+=== game_cdp_qa.mjs EXIT 0 ===
+READY
+START_INFO {"calls":538,"triangles":730572,"points":6400,"lines":0,"elapsed":1.4083000000000019,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":598.5917,"pickables":379,"viewMode":"third","chestsOpened":0,"solids":112,"inventory":{},"hotbar":[null,null,null,null],"bagUsed":0,"selected":0,"xrayActive":false,"torches":60,"ivyLeaves":1152,"wallTextures":13,"monstersEnabled":false,"monsters":5,"stealthRemaining":0,"armorCount":0}
+DOORS {"count":18,"leaves":32,"groups":{"phase2_shutters":7,"room_doors":7,"phase3_evac":4},"missing":[]}
+SHARDS [{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}]
+SHOT game_qa_01_start.png 2572500
+SPELL {"spells":1,"mode":"playing","attacking":true}
+SHOT game_qa_06_spell.png 2549288
+UI_STATE {"loaderHidden":true,"hudHidden":false,"title":"搜集余烬核心","counter":"0 / 3","promptHidden":true}
+PAUSED {"mode":"paused","pauseHidden":false,"tabs":["设置","操作","画面","玩法介绍"],"active":"操作","controlsHintCount":0,"panesVisible":["controls"]}
+PAUSE_CONTROLS {"hidden":false,"hasAlt":true,"hasMouseMove":true,"hasNoHold":true,"hasR":true,"textLength":490}
+PAUSE_DISPLAY {"hidden":false,"winOptions":["windowed","fullscreen"],"winValue":"windowed","qualityValue":"auto","settings":{"defaultView":"third","sprintMode":"hold","sensitivity":1,"quality":"auto","windowMode":"windowed"}}
+RESUMED {"mode":"playing","pauseHidden":true}
+NEAR_DOOR {"prompt":"附近 · E · 开启 匠坊院西大门","nearest":"WD03","pos":{"x":56.8,"y":0,"z":-63}}
+BLOCKED_BY_DOOR {"x":59.20525999999997,"y":0,"z":-63}
+DOOR_OPENED {"open":true,"raw":1,"target":1}
+PASSED_DOOR {"x":62.866839999999996,"y":0,"z":-63}
+SHOT game_qa_02_door_open.png 2136816
+SHARD_1 {"count":1,"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":true,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}]}
+SHOT game_qa_03_shard1.png 2682128
+SHARD_2_TOWER {"count":2,"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":true,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":true,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}],"player":{"x":96,"y":8.4,"z":-94.7}}
+SHOT game_qa_03b_tower_top_shard2.png 1608560
+SHARDS_DONE {"count":3,"target":{"position":{"x":96,"y":1.4,"z":0},"label":"撤离门 · 南 · 21 m","title":"撤离门 · 南"},"objective":"撤离灰幕回廊"}
+SHOT game_qa_04_shards_done.png 3005280
+AT_EVAC {"prompt":"附近 · E · 通过撤离门离开灰幕回廊","nearest":"EVAC_S","pos":{"x":96,"y":0,"z":-4.6}}
+EXTRACTING {"mode":"extracting","winHidden":true}
+WIN {"mode":"won","winHidden":false,"time":"00:12","shards":"3 / 3","doors":"1"}
+SHOT game_qa_05_win.png 758308
+ISSUES []
+START_TO_PLAY /game/play/
+QA_BYPASS {"pointerLockUnavailable":true,"veilHidden":true}
+HUD_MUST_HAVE {"score":"0","timer":"09:59","distance":"下一枚余烬核心 · 直线 68 m","weapon":"烬光法杖","hotbarSlots":4,"viewMode":"third"}
+WORLD_FEATURES {"torches":60,"ivyLeaves":1152,"wallTextures":13,"solids":112,"chests":7}
+PICK_VIEW_TOP {"player":{"x":96,"y":8.4,"z":-93.25},"target":{"position":{"x":69,"y":0,"z":-63},"height":0,"label":"下一枚核心 · 41 m","title":"匠坊院"},"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":69,"y":0,"z":-63}},{"index":1,"cell":[16,16],"name":"核心塔顶","collected":false,"position":{"x":96,"y":8.4,"z":-96}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":99,"y":0,"z":-21}}]}
+PICK_TARGET {"point":{"x":785.0000000000047,"y":473.98339862048107,"ndc":{"x":6.033978112127433e-15,"y":-0.047477124023162585,"z":0.9429745760559293}},"prompt":"E · 拾取 核心塔顶的余烬核心","stats":{"calls":468,"triangles":449598,"points":6400,"lines":0,"elapsed":1.5414999999999996,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true,"score":0,"timeLeft":598.4585,"pickables":379,"viewMode":"first","chestsOpened":0,"solids":112,"inventory":{},"hotbar":[null,null,null,null],"bagUsed":0,"selected":0,"xrayActive":false,"torches":60,"ivyLeaves":1152,"wallTextures":13,"monstersEnabled":false,"monsters":5,"stealthRemaining":0,"armorCount":0}}
+SHOT game_qa_08_pick_before.png 1732404
+PICK_AFTER {"shards":1,"score":100,"scoreHud":"100"}
+SHOT game_qa_09_pick_after.png 1718196
+NEARBY_CHEST_PROMPT {"prompt":"附近 · E 开启宝箱","promptHidden":false,"promptText":"附近 · E 开启宝箱"}
+CHEST_NEAR {"prompt":"E · 开启宝箱","chests":[{"id":"chest_bell","name":"钟楼院宝箱","pos_m":[21,67.4],"opened":false,"lootGiven":false,"world":{"x":42,"y":0,"z":-134.8}},{"id":"chest_workshop","name":"匠坊院宝箱","pos_m":[35.8,29.2],"opened":false,"lootGiven":false,"world":{"x":71.6,"y":0,"z":-58.4}},{"id":"chest_quench","name":"淬火井院宝箱","pos_m":[76.4,58.8],"opened":false,"lootGiven":false,"world":{"x":152.8,"y":0,"z":-117.6}},{"id":"chest_muster","name":"堆场院宝箱","pos_m":[71,18],"opened":false,"lootGiven":false,"world":{"x":142,"y":0,"z":-36}},{"id":"chest_high","name":"高台宝箱","pos_m":[68.6,18.45],"opened":false,"lootGiven":false,"world":{"x":137.2,"y":2.2,"z":-36.9}},{"id":"chest_armory_nw","name":"西北封闭军械室宝箱","pos_m":[30,71.2],"opened":false,"lootGiven":false,"world":{"x":60,"y":0,"z":-142.4}},{"id":"chest_armory_se","name":"东南封闭军械室宝箱","pos_m":[63,20.8],"opened":false,"lootGiven":false,"world":{"x":126,"y":0,"z":-41.6}}],"popupHidden":true}
+SHOT game_qa_18_chest_closed.png 2211784
+SHOT game_qa_10_chest_glow.png 2597576
+CHEST_AFTER {"chests":[{"id":"chest_bell","opened":true,"lootGiven":true,"y":0},{"id":"chest_workshop","opened":false,"lootGiven":false,"y":0},{"id":"chest_quench","opened":false,"lootGiven":false,"y":0},{"id":"chest_muster","opened":false,"lootGiven":false,"y":0},{"id":"chest_high","opened":false,"lootGiven":false,"y":2.2},{"id":"chest_armory_nw","opened":false,"lootGiven":false,"y":0},{"id":"chest_armory_se","opened":false,"lootGiven":false,"y":0}],"inventory":{"counts":{"ember_core":1,"revive_armor":1},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":1},null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"hotbarSelected":0,"popupHidden":false,"popupText":"TREASURE FOUND\n\n宝箱开启\n复活甲\n×1"}
+SHOT game_qa_19_chest_open.png 2556568
+HOTBAR_SELECT {"counts":{"ember_core":1,"revive_armor":1},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":1},null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":1,"bagUsed":0,"bagSize":12}
+INVENTORY_STACKS {"counts":{"ember_core":1,"revive_armor":1,"white_eye":400},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":1},{"id":"white_eye","count":400},null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":1,"bagUsed":0,"bagSize":12}
+BACKPACK_OPEN {"mode":"inventory","hidden":false,"gridCells":12,"filledCells":0,"hotbarCells":4,"badge":"0 / 12","bagUsed":0}
+SHOT game_qa_11_backpack.png 510760
+XRAY_ACTIVE {"inventory":{"counts":{"ember_core":1,"revive_armor":1,"white_eye":400},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":1},{"id":"white_eye","count":400},null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"xray":{"active":false,"remaining":0,"visible":false,"markers":{"core":3,"door":14,"evac":4,"building":9,"total":30,"outlines":182,"style":"outline","labels":false},"style":"outline","labels":false,"overlayCount":182,"depthTestOff":true},"statusHidden":true,"statusText":"白眼 · 轮廓透视 30s"}
+SHOT game_qa_15_whiteeye.png 2105672
+XRAY_EXPIRED {"xray":{"active":false,"remaining":0,"visible":false,"markers":{"core":3,"door":14,"evac":4,"building":9,"total":30,"outlines":182,"style":"outline","labels":false},"style":"outline","labels":false,"overlayCount":182,"depthTestOff":true},"statusHidden":true,"mode":"playing"}
+BACKPACK_CLOSE {"mode":"playing","inventory":{"counts":{"ember_core":1,"revive_armor":1,"white_eye":400},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":1},{"id":"white_eye","count":400},null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12}}
+VIEW_FIRST {"viewMode":"third","bodyFirst":false,"player":{"x":42,"y":0,"z":-132.2},"camera":{"x":42,"y":2.7370034707819224,"z":-127.18839133889736}}
+SHOT game_qa_12_view_first.png 2694612
+VIEW_THIRD {"viewMode":"first","bodyFirst":true}
+STAIRS_TOP {"player":{"x":136.0949999999999,"y":2.2,"z":-36.9},"mode":"playing","highChest":{"id":"chest_high","name":"高台宝箱","pos_m":[68.6,18.45],"opened":false,"lootGiven":false,"world":{"x":137.2,"y":2.2,"z":-36.9}}}
+SHOT game_qa_13_platform.png 2448684
+HIGH_CHEST_AFTER {"highChest":{"id":"chest_high","name":"高台宝箱","pos_m":[68.6,18.45],"opened":true,"lootGiven":true,"world":{"x":137.2,"y":2.2,"z":-36.9}},"inventory":{"counts":{"ember_core":1,"revive_armor":2,"white_eye":400},"hotbar":[{"id":"ember_core","count":1},{"id":"revive_armor","count":2},{"id":"white_eye","count":400},null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"prompt":""}
+LANDMARK_BLOCK {"before":{"x":147.4,"y":0,"z":-35.2},"after":{"x":147.4,"y":0,"z":-37.865000000000066},"blocked":true}
+TORCH_VIEW {"count":60,"torch":{"x":27,"z":-90.53999999999999,"nx":0,"nz":-1},"player":{"x":27,"z":-93.74},"yaw":3.141592653589793}
+SHOT game_qa_14_torch.png 3548908
+LOSE_STATE {"mode":"lost","loseHidden":false,"timer":"00:00","score":"100","shards":"1 / 3","doors":"0"}
+SHOT game_qa_07_lose.png 809556
+RETRY_STATE {"mode":"playing","score":0,"shards":0,"timeLeft":599,"viewMode":"third"}
+SETTINGS_APPLIED {"viewMode":"first","bodyFirst":true,"playerVisualHidden":true}
+FINAL_SYSTEMS {"character":{"id":"dania","name":"达妮娅","label":"Dania · v4.1 HQ","weapon":true,"weaponName":"烬光法杖","skillName":"水泡禁锢","presetOverlaysApplied":0,"visualVisible":false,"bodyClass":"character-dania character-has-skill view-first"},"lighting":{"background":"#04070d","fog":"FogExp2","fogDensity":0.015001325566624523,"hemiIntensity":0.34,"sunIntensity":0.8014428577472805,"fillIntensity":0.12,"playerLight":null,"torchCount":60,"torchLightCount":12,"torchExample":{"baseIntensity":20,"distance":18,"decay":1.8,"currentIntensity":18.162121309561382},"torchPlacementCount":60,"torchEmberCount":720,"environmentIntensity":0.1,"moonLightIntensity":0.8014428577472805,"moonLightColor":"#b4c8ff","moonDirection":{"x":0.4879,"y":0.6574,"z":-0.5743},"skyPhase":0.0007,"nightProgress":0.0007},"animations":{"idle":{"clip":"AN_Dania_Idle","duration":3},"walk":{"clip":"AN_Dania_Walk","duration":1},"run":{"clip":"AN_Dania_Run","duration":0.6667},"attack":{"clip":"AN_Dania_StaffAttack","duration":1.2}},"colliders":{"room":4,"landmark":4,"loot":75,"ruin":3,"debris":6,"chest":7,"tower":13},"chests":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"controlsHintCount":0}
+AIM_PROMPT {"prompt":"E · 开启宝箱","promptHidden":false,"skillHidden":false,"viewMode":"first"}
+SHOT game_qa_16_aim_prompt.png 2262060
+TURN_360 {"requestedDeg":360,"yawBefore":0,"yawAfter":2.220446049250313e-16,"forwardDot":1}
+SEALED_ROOMS [{"zone":"nw_t2","name":"西北封闭军械室","doorId":"S06","chestId":"chest_armory_nw","sealEdges":["v:9:23","v:11:24","h:9:25","h:10:25"],"boundsM":[27,69,33,75],"doorEdge":"v:9:24","doorOpen":false,"chestPos":[30,71.2],"visualWalls":4,"allSealWalls":21,"zoneCenter":[30,72]},{"zone":"se_t2","name":"东南封闭军械室","doorId":"S07","chestId":"chest_armory_se","sealEdges":["v:20:6","v:22:6","h:20:6","h:21:6"],"boundsM":[60,18,66,24],"doorEdge":"v:20:7","doorOpen":false,"chestPos":[63,20.8],"visualWalls":4,"allSealWalls":21,"zoneCenter":[63,21]}]
+SHOT game_qa_17_sealed_armory.png 2675816
+SEALED_COLLISION [{"zone":"nw_t2","doorId":"S06","sealEdges":[{"edge":"v:9:23","canStand":false},{"edge":"v:11:24","canStand":false},{"edge":"h:9:25","canStand":false},{"edge":"h:10:25","canStand":false}],"doorClosedCanStand":false,"doorOpened":true,"doorOpenCanStand":true,"visualWalls":4},{"zone":"se_t2","doorId":"S07","sealEdges":[{"edge":"v:20:6","canStand":false},{"edge":"v:22:6","canStand":false},{"edge":"h:20:6","canStand":false},{"edge":"h:21:6","canStand":false}],"doorClosedCanStand":false,"doorOpened":true,"doorOpenCanStand":true,"visualWalls":4}]
+PASS_THROUGH_DOORS {"doors":[{"id":"S01","name":"巢穴东壁闸门 S01","group":"phase2_shutters","open":true,"raw":1,"target":1,"leaves":2,"passThrough":true},{"id":"S02","name":"温室院北闸门 S02","group":"phase2_shutters","open":true,"raw":1,"target":1,"leaves":2,"passThrough":true},{"id":"S03","name":"信号塔院东闸门 S03","group":"phase2_shutters","open":true,"raw":1,"target":1,"leaves":2,"passThrough":true},{"id":"S04","name":"蓄水塔院西闸门 S04","group":"phase2_shutters","open":true,"raw":1,"target":1,"leaves":2,"passThrough":true},{"id":"S05","name":"熔炉院北闸门 S05","group":"phase2_shutters","open":true,"raw":1,"target":1,"leaves":2,"passThrough":true}],"gateSeals":{"passThroughDoors":["S01","S02","S03","S04","S05"],"zones":[{"zone":"bell_court","name":"钟楼院","sealEdges":["v:10:21","h:7:19"]},{"zone":"workshop_court","name":"匠坊院","sealEdges":["v:13:9"]},{"zone":"quench_court","name":"淬火井院","sealEdges":["v:26:20"]},{"zone":"muster_yard","name":"堆场院","sealEdges":["v:25:5","v:22:6"]},{"zone":"e_plaza","name":"熔炉院（淬火井院侧翼）","sealEdges":["v:22:15","v:27:15","v:22:16","v:27:16","h:23:13","h:24:13","h:25:13","h:26:13"]}],"totalSealMeshes":21},"loot":{"items":{"white_eye":{"id":"white_eye","name":"白眼","description":"异色的瞳片，能看穿灰幕的缝隙：使用后 30 秒内透视所有余烬核心、房门、关键建筑与撤离门的位置。","icon":"eye","rarity":"rare","stackLimit":null,"usable":true,"use":{"type":"xray","seconds":30}},"revive_armor":{"id":"revive_armor","name":"复活甲","description":"绘有潮纹的轻甲。携带时，第一次致命捕获不会死亡：自动消耗 1 件并进入 5 秒隐匿，期间怪物无法主动锁定你。多人模式中，若场上存在其他玩家，可对准倒地队友的尸体使用，消耗 1 件将其复活；此时效果替换为仅复活，不附带隐匿。","icon":"armor","rarity":"legendary","stackLimit":null,"usable":false,"passive":true,"autoRevive":{"stealthSeconds":5},"teammateRevive":{"enabled":true,"stealthSeconds":0,"effect":"revive_only"}},"flashlight":{"id":"flashlight","name":"手电筒","description":"老式矿灯改造的手电筒。满电只能连续照明 20 秒，关闭时不耗电；选中后按鼠标左键或 R 开关。照射希夷 2 秒可将其驱散，5 秒后它会在场上随机位置重新出现。","icon":"flashlight","rarity":"uncommon","stackLimit":1,"usable":true,"batterySeconds":20,"use":{"type":"flashlight","batterySeconds":20},"lightIntensity":45},"ember_core":{"id":"ember_core","name":"余烬核心","description":"余烬核心。三枚核心可在快捷栏或行囊中堆叠为同一格；携带时，希夷会在其索敌范围内感知你；选中后按 G，或在行囊中拖出/右键丢弃，每次只丢出 1 枚。再次拾取后仍计入撤离所需的三枚核心。","icon":"core","rarity":"quest","stackLimit":null,"usable":false,"questCore":true}},"tables":{"chest_default":{"name":"标准宝箱","slots":[{"slot":1,"item":"white_eye","chance":1,"min":1,"max":1},{"slot":2,"item":"revive_armor","chance":1,"min":1,"max":1},{"slot":3,"item":"flashlight","chance":1,"min":1,"max":1},{"slot":4,"item":null,"chance":0,"min":0,"max":0,"reserved":true,"note":"预留：后续宝箱道具"}]}},"chests":{"default":"chest_default","chest_bell":"chest_default","chest_workshop":"chest_default","chest_quench":"chest_default","chest_muster":"chest_default","chest_high":"chest_default","chest_armory_nw":"chest_default","chest_armory_se":"chest_default"},"chanceUnit":"weight","rollMode":"weighted_pick","reservedSlots":[{"table":"标准宝箱","slot":4}]},"lighting":{"background":"#04070d","fog":"FogExp2","fogDensity":0.015015229356589322,"hemiIntensity":0.34,"sunIntensity":0.6823635821630619,"fillIntensity":0.12,"playerLight":null,"torchCount":60,"torchLightCount":12,"torchExample":{"baseIntensity":20,"distance":18,"decay":1.8,"currentIntensity":18.71604078427662},"torchPlacementCount":60,"torchEmberCount":720,"environmentIntensity":0.1,"moonLightIntensity":0.6823635821630619,"moonLightColor":"#b4c8ff","moonDirection":{"x":0.4991,"y":0.6595,"z":-0.5621},"skyPhase":0.0042,"nightProgress":0.0042},"torchCount":60}
+NEW_CHEST {"chest":{"id":"chest_armory_nw","name":"西北封闭军械室宝箱","pos_m":[30,71.2],"opened":true,"lootGiven":true,"world":{"x":60,"y":0,"z":-142.4}},"bagUsed":0,"mode":"playing"}
+FINAL_ISSUES []
+
+=== tutorial_qa.mjs EXIT 0 ===
+START_MENU_1600x1000 {"count":7,"items":[{"id":"start-button","tag":"BUTTON","label":"开始游戏","index":"01","href":"","target":"","top":317.7821960449219,"bottom":377.7196960449219,"left":109.890625,"right":557.890625},{"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":377.7196960449219,"bottom":437.6571960449219,"left":109.890625,"right":557.890625},{"id":"preview-button","tag":"BUTTON","label":"角色预览","index":"03","href":"","target":"","top":437.6571960449219,"bottom":497.5946960449219,"left":109.890625,"right":557.890625},{"id":"monsters-button","tag":"BUTTON","label":"怪物档案","index":"04","href":"","target":"","top":497.5946960449219,"bottom":557.5322265625,"left":109.890625,"right":557.890625},{"id":"settings-button","tag":"BUTTON","label":"设置","index":"05","href":"","target":"","top":557.5322265625,"bottom":617.4697265625,"left":109.890625,"right":557.890625},{"id":"devnotes-button","tag":"BUTTON","label":"开发者说明","index":"06","href":"","target":"","top":617.4697265625,"bottom":677.4072265625,"left":109.890625,"right":557.890625},{"id":"update-button","tag":"A","label":"检查更新","index":"07","href":"../updater/","target":"_blank","top":677.4072265625,"bottom":737.3447265625,"left":109.890625,"right":557.890625}],"foot":{"top":773.5322265625,"bottom":796.0009765625},"panel":{"top":114.8290786743164,"bottom":796.0009536743164},"viewport":{"width":1570,"height":905},"fits":true}
+CHECK PASS main menu has seven items 7
+CHECK PASS main menu item labels and order ["开始游戏","教程关","角色预览","怪物档案","设置","开发者说明","检查更新"]
+CHECK PASS main menu tutorial entry is item 02 {"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":377.7196960449219,"bottom":437.6571960449219,"left":109.890625,"right":557.890625}
+CHECK PASS start menu fits at 1600x1000 {"top":114.8290786743164,"bottom":796.0009536743164}
+SHOT tutorial_qa_01_start_menu.png 2175384
+START_MENU_1366x768 {"count":7,"items":[{"id":"start-button","tag":"BUTTON","label":"开始游戏","index":"01","href":"","target":"","top":257.03125,"bottom":313.625,"left":95.609375,"right":543.609375},{"id":"tutorial-button","tag":"A","label":"教程关","index":"02","href":"./tutorial/","target":"","top":313.625,"bottom":370.21875,"left":95.609375,"right":543.609375},{"id":"preview-button","tag":"BUTTON","label":"角色预览","index":"03","href":"","target":"","top":370.21875,"bottom":426.8125,"left":95.609375,"right":543.609375},{"id":"monsters-button","tag":"BUTTON","label":"怪物档案","index":"04","href":"","target":"","top":426.8125,"bottom":483.40625,"left":95.609375,"right":543.609375},{"id":"settings-button","tag":"BUTTON","label":"设置","index":"05","href":"","target":"","top":483.40625,"bottom":540,"left":95.609375,"right":543.609375},{"id":"devnotes-button","tag":"BUTTON","label":"开发者说明","index":"06","href":"","target":"","top":540,"bottom":596.59375,"left":95.609375,"right":543.609375},{"id":"update-button","tag":"A","label":"检查更新","index":"07","href":"../updater/","target":"_blank","top":596.59375,"bottom":653.1875,"left":95.609375,"right":543.609375}],"foot":{"top":683.90625,"bottom":706.375},"panel":{"top":61.609375,"bottom":706.375},"viewport":{"width":1366,"height":768},"fits":true}
+CHECK PASS main menu has seven items at 1366x768 7
+CHECK PASS start menu fits at 1366x768 {"panel":{"top":61.609375,"bottom":706.375},"foot":{"top":683.90625,"bottom":706.375}}
+SHOT tutorial_qa_02_start_menu_1366x768.png 1633520
+TUTORIAL_READY {"chapter":"flow","count":6,"viewed":1}
+CHECK PASS tutorial opened from main menu
+CHECK PASS tutorial has six chapters
+CHECK PASS tutorial menu has two groups and six chapters {"groups":2,"chapters":6,"labels":["整体流程","操作与视角","宝箱与道具","示警机器人","希盲","希夷"]}
+CHECK PASS flow lesson covers goals, cores, chests and extraction 通关目标在 10:00 倒计时结束前集齐三枚余烬核心，并从撤离门离开。01选好角色在开始界面的 角色预览 里挑选角色。达妮娅、菲八、牛马分别拥有 F 水泡禁锢 / 回旋礼帽 / 蛮牛冲撞，冷却统一 10 秒；示例机器人与糯糯暂无专属技能。选好后点“选择确定”。02进入回廊从“开始游戏”进入对局。用 WASD 移动、Sh
+CHECK PASS flow route map has six steps
+SHOT tutorial_qa_03_flow.png 434372
+CHECK PASS controls chapter shows key tester 17
+CHECK PASS controls copy lists movement, bubble and extraction keys 开始后先点击画面锁定鼠标；按住 Alt 可临时显示光标。右侧的按键练习区会响应键盘输入。移动与视角WASD相对镜头方向移动Shift奔跑（长按或按一次切换可在设置里选择）鼠标 + 鼠标左键转动视角；左
+CHECK PASS controls copy describes the three character skills and 10 s cooldown 开始后先点击画面锁定鼠标；按住 Alt 可临时显示光标。右侧的按键练习区会响应键盘输入。移动与视角WASD相对镜头方向移动Shift奔跑（长按或按一次切换可在设置里选择）鼠标 + 鼠标左键转动视角；左键用于准星交互 / 拾取，也可开关选中的手电筒Alt按住临时显示鼠标，松开后重新锁定Z第一 / 第三人称切换交互与战斗E
+KEY_W {"down":true,"readout":"W · 向前移动（相对镜头方向）"}
+CHECK PASS keyboard W highlights and explains movement {"down":true,"readout":"W · 向前移动（相对镜头方向）"}
+SHOT tutorial_qa_04_controls.png 418688
+CHECK PASS keyboard key highlight releases
+CHECK PASS clicking a keycap also explains the key
+CHECK PASS items chapter shows three item cards 3
+CHECK PASS items copy explains chests, 白眼, 复活甲 and 手电筒 回廊中有 7 个宝箱。靠近后按 E 或对准点击左键打开，每个宝箱只掉 1 件道具：白眼、复活甲或手电筒。白眼：选中后按 R，30 秒内透视所有余烬核心、房门、关键建筑和撤离门。复活甲：携带即生效的被动道具。第一次被怪物抓住时自动消耗 1 件，并进入 5 秒隐匿。手电筒：满电可累计照明 20 秒，选中后按鼠标左键或 R 
+CHECK PASS inventory sketch shows hotbar and 3x4 bag {"hotbar":4,"bag":12}
+SHOT tutorial_qa_05_items.png 424248
+CHECK PASS next chapter button is enabled before the end
+ROBOT_CAPTURE {"typeId":"robot_sentinel","name":"示警机器人","model":"RobotExpressive.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Dance","Death","Idle","Jump","No","Punch","Running","Sitting","Standing","ThumbsUp","Walking","WalkJump","Wave","Yes"],"activeSlot":"capture","activeClip":"Punch","phaseId":"capture","phaseTitle":"近身抓捕","phaseIndex":2,"cycle":4.4,"elapsed":2.231,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":{"visible":true,"opacity":0.286},"detectionRing":null,"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS robot model loaded with expected clips ["idle","patrol","chase","capture"]
+CHECK PASS robot capture phase plays Punch {"typeId":"robot_sentinel","name":"示警机器人","model":"RobotExpressive.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Dance","Death","Idle","Jump","No","Punch","Running","Sitting","Standing","ThumbsUp","Walking","WalkJump","Wave","Yes"],"activeSlot":"capture","activeClip":"Punch","phaseId":"capture","phaseTitle":"近身抓捕","phaseIndex":2,"cycle":4.4,"elapsed":2.231,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":{"visible":true,"opacity":0.286},"detectionRing":null,"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS robot vision cone is visible in the demo {"visible":true,"opacity":0.286}
+CHECK PASS robot demo has four step chips 4
+CHECK PASS tutorial 3D canvas has real size {"width":614.578125,"height":459.546875}
+SHOT tutorial_qa_06_robot.png 612324
+XIMANG_ATTACK {"typeId":"ximang","name":"希盲","model":"monsters/ximang.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Attack","Idle","Run","Walk"],"activeSlot":"capture","activeClip":"Attack","phaseId":"attack","phaseTitle":"近身抓击","phaseIndex":2,"cycle":5.2,"elapsed":2.122,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":null,"noise":{"visible":false,"opacities":[0.563,0.204,0.024]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS ximang model loaded with expected clips ["idle","patrol","chase","capture"]
+CHECK PASS ximang attack phase plays Attack {"typeId":"ximang","name":"希盲","model":"monsters/ximang.glb","clipNames":["idle","patrol","chase","capture"],"allClips":["Attack","Idle","Run","Walk"],"activeSlot":"capture","activeClip":"Attack","phaseId":"attack","phaseTitle":"近身抓击","phaseIndex":2,"cycle":5.2,"elapsed":2.122,"actorVisible":true,"actorZ":-0.25,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":null,"noise":{"visible":false,"opacities":[0.563,0.204,0.024]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":false}}}
+CHECK PASS ximang demo has four step chips 4
+SHOT tutorial_qa_07_ximang.png 607880
+CHECK PASS ximang hearing phase shows sound rings {"visible":true,"opacities":[0.32,0.072,0.746]}
+SHOT tutorial_qa_07b_ximang_hear.png 712372
+XIYI_CONTACT {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"chase","activeClip":"Loom","phaseId":"touch","phaseTitle":"接触致盲","phaseIndex":2,"cycle":7.3,"elapsed":2.815,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":true,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.384},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":true}}}
+CHECK PASS xiyi model loaded with expected clips ["idle","patrol","chase","dispel"]
+CHECK PASS xiyi contact phase blinds the stage {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"chase","activeClip":"Loom","phaseId":"touch","phaseTitle":"接触致盲","phaseIndex":2,"cycle":7.3,"elapsed":2.815,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":true,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.384},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.36},"spotlight":{"visible":false,"intensity":0},"core":{"visible":true}}}
+CHECK PASS xiyi detection ring is visible around the ghost {"visible":true,"opacity":0.384}
+CHECK PASS xiyi demo has five step chips 5
+SHOT tutorial_qa_08_xiyi_contact.png 688640
+XIYI_DISPEL {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"dispel","activeClip":"Dispel","phaseId":"flash","phaseTitle":"手电筒驱散","phaseIndex":3,"cycle":7.3,"elapsed":4.278,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":false,"opacity":0.293},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":true,"opacity":0.38},"spotlight":{"visible":true,"intensity":33.98},"core":{"visible":true}}}
+CHECK PASS xiyi flashlight phase plays Dispel {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"dispel","activeClip":"Dispel","phaseId":"flash","phaseTitle":"手电筒驱散","phaseIndex":3,"cycle":7.3,"elapsed":4.278,"actorVisible":true,"actorZ":-0.2,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":false,"opacity":0.293},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":true,"opacity":0.38},"spotlight":{"visible":true,"intensity":33.98},"core":{"visible":true}}}
+CHECK PASS xiyi flashlight beam and light are visible {"beam":{"visible":true,"opacity":0.38},"spotlight":{"visible":true,"intensity":33.98}}
+SHOT tutorial_qa_09_xiyi_dispel.png 679324
+CHECK PASS replay restarts the xiyi demo {"typeId":"xiyi","name":"希夷","model":"monsters/xiyi.glb","clipNames":["idle","patrol","chase","dispel"],"allClips":["Dispel","Drift","Float","Loom"],"activeSlot":"idle","activeClip":"Float","phaseId":"sense","phaseTitle":"感知核心","phaseIndex":0,"cycle":7.3,"elapsed":0.457,"actorVisible":true,"actorZ":-1.45,"hit":false,"blind":false,"effects":{"cone":null,"detectionRing":{"visible":true,"opacity":0.478},"noise":{"visible":false,"opacities":[0,0,0]},"beam":{"visible":false,"opacity":0.301},"spotlight":{"visible":false,"intensity":28.75},"core":{"visible":true}}}
+TUTORIAL_DONE {"chapter":"xiyi","viewed":["flow","controls","items","robot","ximang","xiyi"],"viewedCount":6}
+CHECK PASS tutorial tracks all six viewed chapters ["flow","controls","items","robot","ximang","xiyi"]
+CHECK PASS progress label shows 6 / 6 6 / 6
+CHECK PASS last chapter disables next and enables prev
+CHECK PASS tutorial CTA points to gameplay
+CHECK PASS back link returns to the start screen
+CHECK PASS tutorial user gesture starts global ambient music {"started":true,"context":"running","muted":false}
+CHECK PASS tutorial page does not overflow horizontally
+CHECK PASS ambient music manager is present on the tutorial page
+CHECK PASS viewed chapters are persisted in localStorage ["flow","controls","items","robot","ximang","xiyi"]
+ISSUES []
+RESULTS {"checks":46,"failed":0,"failedChecks":[]}
+
+=== chest_access_cdp_qa.mjs EXIT 0 ===
+OPEN_GATES ["S06","S07","WD01","WD02","WD03","WD04","WD05","WD06","WD07"]
+CHEST_TRY chest_bell {"prompt":"E · 开启宝箱","player":{"x":41.25,"y":0,"z":-135.75},"opened":true,"loot":true,"dropDelta":{"white_eye":1},"white_eye":1,"revive_armor":0,"flashlight":0,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_workshop {"prompt":"E · 开启宝箱","player":{"x":71.75,"y":0,"z":-57.25},"opened":true,"loot":true,"dropDelta":{"flashlight":1},"white_eye":1,"revive_armor":0,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_quench {"prompt":"E · 开启宝箱","player":{"x":151.75,"y":0,"z":-117.25},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":1,"revive_armor":1,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_muster {"prompt":"E · 开启宝箱","player":{"x":141.75,"y":0,"z":-34.75},"opened":true,"loot":true,"dropDelta":{"white_eye":1},"white_eye":2,"revive_armor":1,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_high {"prompt":"E · 开启宝箱","player":{"x":138.25,"y":2.2,"z":-37.25},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":2,"revive_armor":2,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_armory_nw {"prompt":"E · 开启宝箱","player":{"x":59.25,"y":0,"z":-143.25},"opened":true,"loot":true,"dropDelta":{"revive_armor":1},"white_eye":2,"revive_armor":3,"flashlight":1,"popupHidden":false,"oneItem":true}
+CHEST_TRY chest_armory_se {"prompt":"E · 开启宝箱","player":{"x":125.25,"y":0,"z":-40.75},"opened":true,"loot":true,"dropDelta":{"flashlight":1},"white_eye":2,"revive_armor":3,"flashlight":2,"popupHidden":false,"oneItem":true}
+ALL_CHESTS {"total":7,"opened":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"looted":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"white_eye":2,"revive_armor":3,"flashlight":2,"hotbar":[{"id":"white_eye","count":2},{"id":"flashlight","count":1,"batterySeconds":20},{"id":"revive_armor","count":3},{"id":"flashlight","count":1,"batterySeconds":20}],"bagUsed":0}
+LOOT_ALL_CHESTS_CHECK {"problems":[],"rule":"one weighted pick per chest; white_eye / revive_armor / flashlight weights 1 / 1 / 1, each 1/3"}
+SHOT chest_qa_06_open_chest_example.png 1392608
+PASS_THROUGH [{"id":"S01","open":true,"canClose":false,"stillOpen":true},{"id":"S02","open":true,"canClose":false,"stillOpen":true},{"id":"S03","open":true,"canClose":false,"stillOpen":true},{"id":"S04","open":true,"canClose":false,"stillOpen":true},{"id":"S05","open":true,"canClose":false,"stillOpen":true}]
+ISSUES []
+
+=== chest_deep_qa.mjs EXIT 0 ===
+GAME_DATA {"chanceUnit":"weight","rollMode":"weighted_pick","items":["white_eye","revive_armor","flashlight","ember_core"],"defaultSlots":[{"slot":1,"item":"white_eye","chance":1,"min":1,"max":1},{"slot":2,"item":"revive_armor","chance":1,"min":1,"max":1},{"slot":3,"item":"flashlight","chance":1,"min":1,"max":1},{"slot":4,"item":null,"chance":0,"min":0,"max":0,"reserved":true,"note":"预留：后续宝箱道具"}],"chestMap":{"default":"chest_default","chest_bell":"chest_default","chest_workshop":"chest_default","chest_quench":"chest_default","chest_muster":"chest_default","chest_high":"chest_default","chest_armory_nw":"chest_default","chest_armory_se":"chest_default"},"chestCount":7,"chestIds":["chest_bell","chest_workshop","chest_quench","chest_muster","chest_high","chest_armory_nw","chest_armory_se"],"passThroughDoors":["S01","S02","S03","S04","S05"],"interactiveDoorCount":13,"passThroughOpen":true}
+SEAL_GRAPH {"sealed":[{"zone":"nw_t2","name":"西北封闭军械室","doorId":"S06","chestId":"chest_armory_nw","sealEdges":["v:9:23","v:11:24","h:9:25","h:10:25"],"boundsM":[27,69,33,75],"doorEdge":"v:9:24","doorOpen":false,"chestPos":[30,71.2],"visualWalls":4,"allSealWalls":21,"zoneCenter":[30,72]},{"zone":"se_t2","name":"东南封闭军械室","doorId":"S07","chestId":"chest_armory_se","sealEdges":["v:20:6","v:22:6","h:20:6","h:21:6"],"boundsM":[60,18,66,24],"doorEdge":"v:20:7","doorOpen":false,"chestPos":[63,20.8],"visualWalls":4,"allSealWalls":21,"zoneCenter":[63,21]}],"gates":{"passThroughDoors":["S01","S02","S03","S04","S05"],"zones":[{"zone":"bell_court","name":"钟楼院","sealEdges":["v:10:21","h:7:19"]},{"zone":"workshop_court","name":"匠坊院","sealEdges":["v:13:9"]},{"zone":"quench_court","name":"淬火井院","sealEdges":["v:26:20"]},{"zone":"muster_yard","name":"堆场院","sealEdges":["v:25:5","v:22:6"]},{"zone":"e_plaza","name":"熔炉院（淬火井院侧翼）","sealEdges":["v:22:15","v:27:15","v:22:16","v:27:16","h:23:13","h:24:13","h:25:13","h:26:13"]}],"totalSealMeshes":21}}
+LIGHTING {"lighting":{"background":"#04070d","fog":"FogExp2","fogDensity":0.015003355037430045,"hemiIntensity":0.34,"sunIntensity":0.7643578874955251,"fillIntensity":0.12,"playerLight":null,"torchCount":60,"torchLightCount":12,"torchExample":{"baseIntensity":20,"distance":18,"decay":1.8,"currentIntensity":18.973500408840067},"torchPlacementCount":60,"torchEmberCount":720,"environmentIntensity":0.1,"moonLightIntensity":0.7643578874955251,"moonLightColor":"#b4c8ff","moonDirection":{"x":0.4901,"y":0.6578,"z":-0.5719},"skyPhase":0.0014,"nightProgress":0.0014},"torches":60,"torchSample":[{"x":27,"z":-90.53999999999999,"nx":0,"nz":-1},{"x":101.46000000000001,"z":-27,"nx":-1,"nz":2.220446049250313e-16},{"x":90.53999999999999,"z":-165,"nx":1,"nz":2.220446049250313e-16}]}
+CHEST_CLOSED_STATE {"prompt":"","chests":[{"id":"chest_bell","name":"钟楼院宝箱","pos_m":[21,67.4],"opened":false,"lootGiven":false,"world":{"x":42,"y":0,"z":-134.8}}],"popupHidden":true}
+SHOT chest_qa_01_closed.png 2219760
+CHEST_RANGE_STATE {"prompt":"E · 开启宝箱","promptHidden":false,"chests":[{"id":"chest_bell","name":"钟楼院宝箱","pos_m":[21,67.4],"opened":false,"lootGiven":false,"world":{"x":42,"y":0,"z":-134.8}}],"inv":{"counts":{},"hotbar":[null,null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12}}
+CHEST_OPEN_STATE {"chests":[{"id":"chest_bell","name":"钟楼院宝箱","pos_m":[21,67.4],"opened":true,"lootGiven":true,"world":{"x":42,"y":0,"z":-134.8}}],"inv":{"counts":{"white_eye":1},"hotbar":[{"id":"white_eye","count":1},null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"popupHidden":false,"popupText":"TREASURE FOUND\n\n宝箱开启\n白眼\n×1","prompt":""}
+SHOT chest_qa_02_open.png 2592500
+SHOT chest_qa_03_open_later.png 2251584
+GIVE_MANY {"counts":{"white_eye":2001},"hotbar":[{"id":"white_eye","count":2001},null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12}
+ISSUES []
+
+=== character_skills_qa.mjs EXIT 0 ===
+DANIA_UI {"character":"dania","panel":"block","kicker":"当前武器","weapon":"烬光法杖","skill":"水泡禁锢","cd":"就绪","prompt":"水泡禁锢","icons":["block","none"],"row":"flex","line":"grid","attack":{"clip":"AN_Dania_StaffAttack","duration":1.2}}
+CHECK dania-default-remains PASS dania
+CHECK dania-skill-configured-10s PASS {
+  characterId: 'dania',
+  skill: { id: 'bubble', name: '水泡禁锢' },
+  cooldownSeconds: 10,
+  remaining: 0,
+  ready: true,
+  attacking: false,
+  attackClip: 'AN_Dania_StaffAttack',
+  attackTime: null,
+  attackEnd: 0,
+  hatModelPresent: false,
+  hatHandBone: 'R_hand',
+  playerVisualVisible: true,
+  hatCenterWorld: null,
+  hatCenterVisualLocal: null,
+  hatHandWorld: { x: 18.338, y: 0.794, z: -18.278 },
+  hatHeadLocal: null,
+  hatModelVisible: null,
+  hatCast: null,
+  hat: null,
+  charge: null,
+  lastHatHit: null,
+  lastChargeHit: null
+}
+CHECK dania-skill-hud PASS {"panel":"block","kicker":"当前武器","weapon":"烬光法杖","skill":"水泡禁锢"}
+CHECK dania-attack-clip-loaded PASS { clip: 'AN_Dania_StaffAttack', duration: 1.2 }
+CHECK dania-weapon-panel-icons-and-skill-row PASS { staff: 'block', hat: 'none', row: 'flex', line: 'grid' }
+DANIA_CAST {"info":{"characterId":"dania","skill":{"id":"bubble","name":"水泡禁锢"},"cooldownSeconds":10,"remaining":9.717,"ready":false,"attacking":true,"attackClip":"AN_Dania_StaffAttack","attackTime":0.283,"attackEnd":1.819,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":18.397,"y":1.101,"z":-18.137},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null},"spells":1,"cdText":"冷却 9.7s","toast":""}
+CHECK dania-f-starts-skill-and-10s-cooldown PASS { attacking: true, remaining: 9.717 }
+CHECK dania-bubble-spawned-by-f PASS { spells: 1 }
+CHECK dania-cooldown-visible-in-hud PASS 冷却 9.7s
+DANIA_BLOCKED {"spells":1,"toast":"技能冷却中：9.7 秒","info":{"characterId":"dania","skill":{"id":"bubble","name":"水泡禁锢"},"cooldownSeconds":10,"remaining":9.442,"ready":false,"attacking":true,"attackClip":"AN_Dania_StaffAttack","attackTime":0.558,"attackEnd":1.819,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":18.279,"y":1.184,"z":-18.193},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null}}
+CHECK dania-second-f-rejected-with-cooldown-toast PASS 技能冷却中：9.7 秒
+CHECK dania-second-f-does-not-spawn-extra-bubble PASS {"before":1,"after":1}
+DANIA_READY {"info":{"characterId":"dania","skill":{"id":"bubble","name":"水泡禁锢"},"cooldownSeconds":10,"remaining":0,"ready":true,"attacking":false,"attackClip":"AN_Dania_StaffAttack","attackTime":null,"attackEnd":1.819,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":18.333,"y":0.789,"z":-18.276},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null},"cd":"就绪","state":"ready"}
+CHECK dania-10s-cooldown-expires PASS { remaining: 0, ready: true }
+CHECK dania-cooldown-hud-returns-ready PASS {"text":"就绪","state":"ready"}
+BLONDE_UI {"character":{"id":"blonde","name":"菲八","label":"通用基础骨骼 · 黄色头发 / 白色礼帽","weapon":true,"weaponName":"礼帽","skillName":"回旋礼帽","presetOverlaysApplied":0,"visualVisible":true,"bodyClass":"character-blonde character-has-skill"},"panel":"block","kicker":"当前武器","weapon":"礼帽","sub":"投掷礼帽 · 右手","skill":"回旋礼帽","prompt":"回旋礼帽","icons":["none","block"],"row":"flex","line":"grid","animations":{"idle":{"clip":"AN_Base_Idle","duration":3},"walk":{"clip":"AN_Base_Walk","duration":1},"run":{"clip":"AN_Base_Run","duration":0.6667},"attack":{"clip":"AN_Base_HatThrow","duration":1.1667}},"info":{"characterId":"blonde","skill":{"id":"hat","name":"回旋礼帽"},"cooldownSeconds":10,"remaining":0,"ready":true,"attacking":false,"attackClip":"AN_Base_HatThrow","attackTime":null,"attackEnd":0,"hatModelPresent":true,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":{"x":0,"y":0,"z":0},"hatCenterVisualLocal":{"x":18,"y":0,"z":-18},"hatHandWorld":{"x":18.388,"y":0.496,"z":-18.015},"hatHeadLocal":{"x":0,"y":1.647,"z":0},"hatModelVisible":false,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null}}
+CHECK blonde-has-weapon PASS {
+  id: 'blonde',
+  name: '菲八',
+  label: '通用基础骨骼 · 黄色头发 / 白色礼帽',
+  weapon: true,
+  weaponName: '礼帽',
+  skillName: '回旋礼帽',
+  presetOverlaysApplied: 0,
+  visualVisible: true,
+  bodyClass: 'character-blonde character-has-skill'
+}
+CHECK blonde-hat-skill-10s PASS { id: 'hat', name: '回旋礼帽' }
+CHECK blonde-weapon-panel-text PASS {"kicker":"当前武器","weapon":"礼帽","sub":"投掷礼帽 · 右手","skill":"回旋礼帽"}
+CHECK blonde-weapon-panel-icons PASS {"staff":"none","hat":"block","row":"flex","line":"grid"}
+CHECK blonde-f-prompt-label PASS 回旋礼帽
+CHECK blonde-hatthrow-clip-loaded PASS { clip: 'AN_Base_HatThrow', duration: 1.1667 }
+CHECK blonde-hat-model-and-right-hand-bone PASS { model: true, hand: 'R_hand' }
+BLONDE_TARGET {"monster":{"id":"sentinel_a","name":"示警机器人 A","x":42,"z":-45},"x":44.5,"z":-45,"yaw":1.5707963267948966,"canStand":true}
+CHECK blonde-test-position-valid PASS {
+  monster: { id: 'sentinel_a', name: '示警机器人 A', x: 42, z: -45 },
+  x: 44.5,
+  z: -45,
+  yaw: 1.5707963267948966,
+  canStand: true
+}
+BLONDE_GRAB {"info":{"characterId":"blonde","skill":{"id":"hat","name":"回旋礼帽"},"cooldownSeconds":10,"remaining":9.671,"ready":false,"attacking":true,"attackClip":"AN_Base_HatThrow","attackTime":0.329,"attackEnd":1.952,"hatModelPresent":true,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":{"x":44.496,"y":1.655,"z":-45.01},"hatCenterVisualLocal":{"x":-0.01,"y":1.655,"z":0.004},"hatHandWorld":{"x":44.468,"y":1.399,"z":-45.574},"hatHeadLocal":{"x":0,"y":1.647,"z":0},"hatModelVisible":true,"hatCast":{"spawned":true,"released":false,"actionTime":0.329,"farPoint":{"x":37.65,"y":1.15,"z":-45},"direction":{"x":-1,"z":0}},"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null},"cd":"冷却 9.7s","pauseShown":true,"pausedDisplay":"none"}
+SHOT skills_qa_01_blonde_hat_grab.png 2895360
+CHECK blonde-grab-window-hat-cast-active PASS {"spawned":true,"released":false,"actionTime":0.329,"farPoint":{"x":37.65,"y":1.15,"z":-45},"direction":{"x":-1,"z":0}}
+CHECK blonde-duplicate-hat-appears-while-character-visible PASS {"hat":true,"body":true}
+CHECK blonde-throw-hat-starts-at-head-hat-position PASS {"local":{"x":-0.01,"y":1.655,"z":0.004},"head":{"x":0,"y":1.647,"z":0}}
+CHECK blonde-cooldown-starts-and-is-shown PASS {"remaining":9.671,"cd":"冷却 9.7s"}
+BLONDE_FLIGHT {"info":{"characterId":"blonde","skill":{"id":"hat","name":"回旋礼帽"},"cooldownSeconds":10,"remaining":9.471,"ready":false,"attacking":true,"attackClip":"AN_Base_HatThrow","attackTime":0.529,"attackEnd":1.952,"hatModelPresent":true,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":{"x":41.987,"y":1.544,"z":-45.312},"hatCenterVisualLocal":{"x":-0.312,"y":1.544,"z":2.513},"hatHandWorld":{"x":44.108,"y":1.02,"z":-45.471},"hatHeadLocal":{"x":0,"y":1.647,"z":0},"hatModelVisible":true,"hatCast":null,"hat":{"age":0.088,"outDuration":0.43,"returnDuration":0.458,"phase":"outbound","farPoint":{"x":37.65,"z":-45},"position":{"x":41.99,"y":1.54,"z":-45.31},"hitCount":1,"hitIds":["sentinel_a"]},"charge":null,"lastHatHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998},"lastChargeHit":null},"monster":{"id":"sentinel_a","x":41.5413,"z":-45,"state":"launched","launched":true,"launch":{"fromX":42,"fromZ":-45,"toX":37.65,"toZ":-45,"duration":0.395,"remaining":0.354},"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998}}}
+SHOT skills_qa_02_blonde_hat_flight.png 2863064
+CHECK blonde-hat-outbound-after-release PASS {
+  age: 0.088,
+  outDuration: 0.43,
+  returnDuration: 0.458,
+  phase: 'outbound',
+  farPoint: { x: 37.65, z: -45 },
+  position: { x: 41.99, y: 1.54, z: -45.31 },
+  hitCount: 1,
+  hitIds: [ 'sentinel_a' ]
+}
+CHECK blonde-flying-hat-and-original-hat-both-visible PASS {"hat":true,"body":true}
+CHECK blonde-hat-hit-knocks-enemy-to-farthest-point PASS {"farPoint":{"x":37.65,"z":-45},"hit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998}}
+CHECK blonde-enemy-launched-in-flight PASS {"id":"sentinel_a","x":41.5413,"z":-45,"state":"launched","launched":true,"launch":{"fromX":42,"fromZ":-45,"toX":37.65,"toZ":-45,"duration":0.395,"remaining":0.354},"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998}}
+BLONDE_AFTER {"info":{"characterId":"blonde","skill":{"id":"hat","name":"回旋礼帽"},"cooldownSeconds":10,"remaining":7.662,"ready":false,"attacking":false,"attackClip":"AN_Base_HatThrow","attackTime":null,"attackEnd":1.952,"hatModelPresent":true,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":{"x":44.492,"y":0.497,"z":-45.4},"hatCenterVisualLocal":{"x":-0.4,"y":0.497,"z":0.008},"hatHandWorld":{"x":44.488,"y":0.493,"z":-45.389},"hatHeadLocal":{"x":0,"y":1.647,"z":0},"hatModelVisible":false,"hatCast":null,"hat":null,"charge":null,"lastHatHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998},"lastChargeHit":null},"monster":{"x":37.650000000000034,"z":-45,"state":"patrol","launched":false,"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998}}}
+CHECK blonde-hat-returns-and-hides PASS {"hat":null,"visible":false}
+CHECK blonde-enemy-ends-at-hat-farthest-point PASS {"monster":{"x":37.650000000000034,"z":-45,"state":"patrol","launched":false,"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998}},"farPoint":{"x":37.65,"z":-45}}
+BLONDE_COOLDOWN_BLOCK {"toast":"技能冷却中：7.7 秒","remaining":7.417,"attacking":false,"hat":null}
+CHECK blonde-second-f-blocked-by-cooldown PASS 7.417
+BLONDE_READY {"info":{"characterId":"blonde","skill":{"id":"hat","name":"回旋礼帽"},"cooldownSeconds":10,"remaining":0,"ready":true,"attacking":false,"attackClip":"AN_Base_HatThrow","attackTime":null,"attackEnd":1.952,"hatModelPresent":true,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":{"x":44.492,"y":0.497,"z":-45.4},"hatCenterVisualLocal":{"x":-0.4,"y":0.497,"z":0.008},"hatHandWorld":{"x":44.498,"y":0.495,"z":-45.408},"hatHeadLocal":{"x":0,"y":1.647,"z":0},"hatModelVisible":false,"hatCast":null,"hat":null,"charge":null,"lastHatHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":37.650000000000034,"toZ":-45,"distance":4.349999999999966,"duration":0.39545454545454234,"apex":0.810999999999998,"stunSeconds":0.6,"at":1.4333999999999998},"lastChargeHit":null},"cd":"就绪","state":"ready"}
+CHECK blonde-hat-cooldown-hud-returns-ready PASS {"remaining":0,"text":"就绪"}
+RAM_UI {"character":{"id":"ram","name":"牛马","label":"通用基础骨骼 · 牛马","weapon":false,"weaponName":null,"skillName":"蛮牛冲撞","presetOverlaysApplied":0,"visualVisible":true,"bodyClass":"character-ram character-has-skill"},"panel":"block","kicker":"专属技能","skill":"蛮牛冲撞","prompt":"蛮牛冲撞","row":"none","line":"grid","animations":{"idle":{"clip":"AN_Base_Idle","duration":3},"walk":{"clip":"AN_Base_Walk","duration":1},"run":{"clip":"AN_Base_Run","duration":0.6667},"attack":{"clip":"AN_Base_Charge","duration":0.6667}},"info":{"characterId":"ram","skill":{"id":"charge","name":"蛮牛冲撞"},"cooldownSeconds":10,"remaining":0,"ready":true,"attacking":false,"attackClip":"AN_Base_Charge","attackTime":null,"attackEnd":0,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":18.388,"y":0.497,"z":-18.015},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":null},"runInfo":{"viewMode":"third","moving":false,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"runSpeed":5,"walkSpeed":2.6,"chargeSpeedMultiplier":2,"blind":false,"blindFactor":0.5,"playerGroundY":0}}
+CHECK ram-has-skill-without-weapon PASS {"weapon":false,"skill":"蛮牛冲撞"}
+CHECK ram-charge-skill-10s PASS { id: 'charge', name: '蛮牛冲撞' }
+CHECK ram-skill-panel PASS {"panel":"block","kicker":"专属技能","row":"none","line":"grid","skill":"蛮牛冲撞"}
+CHECK ram-f-prompt-label PASS 蛮牛冲撞
+CHECK ram-charge-clip-loaded PASS { clip: 'AN_Base_Charge', duration: 0.6667 }
+CHECK ram-run-speed-data-is-two-times PASS {"run":5,"multiplier":2}
+RAM_TARGET {"monster":{"id":"sentinel_a","name":"示警机器人 A","x":42,"z":-45},"x":47,"z":-45,"yaw":1.5707963267948966,"canStand":true}
+CHECK ram-test-position-valid PASS {
+  monster: { id: 'sentinel_a', name: '示警机器人 A', x: 42, z: -45 },
+  x: 47,
+  z: -45,
+  yaw: 1.5707963267948966,
+  canStand: true
+}
+RAM_CHARGE {"info":{"characterId":"ram","skill":{"id":"charge","name":"蛮牛冲撞"},"cooldownSeconds":10,"remaining":9.758,"ready":false,"attacking":true,"attackClip":"AN_Base_Charge","attackTime":0.242,"attackEnd":1.576,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":44.803,"y":0.564,"z":-45.319},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":{"duration":0.647,"remaining":0.405,"speed":10,"lastStepSpeed":10,"distance":2.416,"direction":{"x":-1,"z":0},"hitCount":0},"lastHatHit":null,"lastChargeHit":null},"runInfo":{"viewMode":"third","moving":true,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"runSpeed":5,"walkSpeed":2.6,"chargeSpeedMultiplier":2,"blind":false,"blindFactor":0.5,"playerGroundY":0},"cd":"冷却 9.8s"}
+SHOT skills_qa_03_ram_charge.png 2892296
+CHECK ram-charge-speed-is-twice-running PASS {"charge":{"duration":0.647,"remaining":0.405,"speed":10,"lastStepSpeed":10,"distance":2.416,"direction":{"x":-1,"z":0},"hitCount":0},"run":5}
+CHECK ram-charge-actually-moves-at-double-run-speed PASS {"lastStepSpeed":10,"expected":10}
+CHECK ram-head-down-charge-clip-playing PASS {"clip":"AN_Base_Charge","remaining":0.405}
+CHECK ram-cooldown-visible-in-hud PASS 冷却 9.8s
+RAM_HIT {"info":{"characterId":"ram","skill":{"id":"charge","name":"蛮牛冲撞"},"cooldownSeconds":10,"remaining":9.683,"ready":false,"attacking":true,"attackClip":"AN_Base_Charge","attackTime":0.317,"attackEnd":1.576,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":44.129,"y":0.621,"z":-45.333},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":{"duration":0.647,"remaining":0.33,"speed":10,"lastStepSpeed":10,"distance":3.166,"direction":{"x":-1,"z":0},"hitCount":1},"lastHatHit":null,"lastChargeHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}},"monster":{"x":42,"z":-45,"state":"launched","launched":true,"launch":{"fromX":42,"fromZ":-45,"toX":38.6,"toZ":-45,"duration":0.309,"remaining":0.309},"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}}}
+SHOT skills_qa_04_ram_hit.png 2904676
+CHECK ram-charge-hits-and-launches-enemy-forward PASS {
+  id: 'sentinel_a',
+  name: '示警机器人 A',
+  typeId: 'robot_sentinel',
+  fromX: 42,
+  fromZ: -45,
+  toX: 38.599999999999966,
+  toZ: -45,
+  distance: 3.400000000000034,
+  duration: 0.3090909090909122,
+  apex: 0.7540000000000021,
+  stunSeconds: 0.55,
+  at: 1.2457
+}
+CHECK ram-enemy-is-launched PASS {"x":42,"z":-45,"state":"launched","launched":true,"launch":{"fromX":42,"fromZ":-45,"toX":38.6,"toZ":-45,"duration":0.309,"remaining":0.309},"lastKnockback":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}}
+RAM_AFTER {"info":{"characterId":"ram","skill":{"id":"charge","name":"蛮牛冲撞"},"cooldownSeconds":10,"remaining":7.883,"ready":false,"attacking":false,"attackClip":"AN_Base_Charge","attackTime":null,"attackEnd":1.576,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":40.367,"y":0.491,"z":-45.392},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}},"monster":{"x":38.599999999999966,"z":-45,"state":"patrol","launched":false}}
+CHECK ram-charge-ends PASS null
+CHECK ram-enemy-lands-at-launch-target PASS {"monster":{"x":38.599999999999966,"z":-45,"state":"patrol","launched":false},"target":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}}
+RAM_COOLDOWN_BLOCK {"toast":"技能冷却中：7.9 秒","remaining":7.642,"charge":null}
+CHECK ram-second-f-blocked-by-cooldown PASS 7.642
+RAM_READY {"info":{"characterId":"ram","skill":{"id":"charge","name":"蛮牛冲撞"},"cooldownSeconds":10,"remaining":0,"ready":true,"attacking":false,"attackClip":"AN_Base_Charge","attackTime":null,"attackEnd":1.576,"hatModelPresent":false,"hatHandBone":"R_hand","playerVisualVisible":true,"hatCenterWorld":null,"hatCenterVisualLocal":null,"hatHandWorld":{"x":40.37,"y":0.496,"z":-45.403},"hatHeadLocal":null,"hatModelVisible":null,"hatCast":null,"hat":null,"charge":null,"lastHatHit":null,"lastChargeHit":{"id":"sentinel_a","name":"示警机器人 A","typeId":"robot_sentinel","fromX":42,"fromZ":-45,"toX":38.599999999999966,"toZ":-45,"distance":3.400000000000034,"duration":0.3090909090909122,"apex":0.7540000000000021,"stunSeconds":0.55,"at":1.2457}},"cd":"就绪","state":"ready"}
+CHECK ram-charge-cooldown-hud-returns-ready PASS {"remaining":0,"text":"就绪"}
+CHECK no-console-errors-or-warnings PASS []
+ISSUES []
+QA_SUMMARY {"checks":50,"passed":50,"failed":0,"failedChecks":[]}
+

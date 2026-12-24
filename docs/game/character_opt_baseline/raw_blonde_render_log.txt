@@ -1,0 +1,38 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+23:20:16 | INFO: Data are loaded, start creating Blender stuff
+23:20:16 | INFO: Blender create Mesh node tripo_mesh_c0f7a333-f96c-4f49-ae7d-a0393cb90b4e
+23:20:16 | INFO: glTF import finished in 0.46s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Fra:1 Mem:306.20M (Peak 385.75M) | Time:00:01.57 | Rendering 1 / 64 samples
+Fra:1 Mem:306.20M (Peak 385.75M) | Time:00:01.61 | Rendering 25 / 64 samples
+Fra:1 Mem:306.20M (Peak 385.75M) | Time:00:01.65 | Rendering 50 / 64 samples
+Fra:1 Mem:306.20M (Peak 385.75M) | Time:00:01.67 | Rendering 64 / 64 samples
+Saved: 'C:\docs\game\character_opt_baseline\raw_blonde\raw_blonde_v0.png'
+Time: 00:01.74 (Saving: 00:00.04)
+
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.15 | Rendering 1 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.21 | Rendering 25 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.28 | Rendering 50 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.31 | Rendering 64 / 64 samples
+Saved: 'C:\docs\game\character_opt_baseline\raw_blonde\raw_blonde_v90.png'
+Time: 00:00.37 (Saving: 00:00.03)
+
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.15 | Rendering 1 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.21 | Rendering 25 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.27 | Rendering 50 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.30 | Rendering 64 / 64 samples
+Saved: 'C:\docs\game\character_opt_baseline\raw_blonde\raw_blonde_v180.png'
+Time: 00:00.36 (Saving: 00:00.03)
+
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.13 | Rendering 1 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.19 | Rendering 25 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.25 | Rendering 50 / 64 samples
+Fra:1 Mem:319.91M (Peak 347.29M) | Time:00:00.28 | Rendering 64 / 64 samples
+Saved: 'C:\docs\game\character_opt_baseline\raw_blonde\raw_blonde_v270.png'
+Time: 00:00.33 (Saving: 00:00.02)
+
+GLB_BOUNDS (-0.332, -0.3784, -0.4905) (0.3322, 0.3784, 0.4905) size (0.6642, 0.7567, 0.981)
+GLB_TURN_DONE raw_blonde
+
+Blender quit

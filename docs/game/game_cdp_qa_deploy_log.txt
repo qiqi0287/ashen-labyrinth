@@ -1,0 +1,26 @@
+READY
+START_INFO {"calls":282,"triangles":504776,"points":760,"lines":0,"elapsed":1.4592999999999987,"shards":0,"openedDoors":0,"mode":"playing","spells":0,"ash":true}
+DOORS {"count":18,"leaves":32,"groups":{"phase2_shutters":7,"room_doors":7,"phase3_evac":4},"missing":[]}
+SHARDS [{"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":34.5,"z":-31.5}},{"index":1,"cell":[16,7],"name":"南侧回廊","collected":false,"position":{"x":49.5,"z":-22.5}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":49.5,"z":-10.5}}]
+SHOT game_qa_01_start.png 3646476
+SPELL {"spells":1,"mode":"playing","attacking":true}
+SHOT game_qa_06_spell.png 3647524
+UI_STATE {"loaderHidden":true,"hudHidden":false,"title":"搜集余烬核心","counter":"0 / 3","promptHidden":true}
+PAUSED {"mode":"paused","pauseHidden":false}
+RESUMED {"mode":"playing","pauseHidden":true}
+NEAR_DOOR {"prompt":"E · 开启 匠坊院西大门","nearest":"WD03","pos":{"x":28.4,"y":0,"z":-31.5}}
+BLOCKED_BY_DOOR {"x":29.5364599999999,"y":0,"z":-31.5}
+DOOR_OPENED {"open":true,"raw":1,"target":1}
+PASSED_DOOR {"x":33.08000000000009,"y":0,"z":-31.5}
+SHOT game_qa_02_door_open.png 2887052
+SHARD_1 {"count":1,"shards":[{"index":0,"cell":[11,10],"name":"匠坊院","collected":true,"position":{"x":34.5,"z":-31.5}},{"index":1,"cell":[16,7],"name":"南侧回廊","collected":false,"position":{"x":49.5,"z":-22.5}},{"index":2,"cell":[16,3],"name":"撤离门前","collected":false,"position":{"x":49.5,"z":-10.5}}]}
+SHOT game_qa_03_shard1.png 2747744
+SHARDS_DONE {"count":3,"target":{"position":{"x":48,"y":0,"z":0},"label":"撤离门 · 南 · 11 m","title":"撤离门 · 南"},"objective":"撤离灰幕回廊"}
+SHOT game_qa_04_shards_done.png 3669140
+AT_EVAC {"prompt":"E · 通过撤离门离开灰幕回廊","nearest":"EVAC_S","pos":{"x":48,"y":0,"z":-2.3}}
+EXTRACTING {"mode":"extracting","winHidden":true}
+WIN {"mode":"won","winHidden":false,"time":"00:12","shards":"3 / 3","doors":"1"}
+SHOT game_qa_05_win.png 907900
+ISSUES []
+START_TO_PLAY /game/play/
+FINAL_ISSUES []

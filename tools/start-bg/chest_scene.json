@@ -1,0 +1,109 @@
+{
+  "camera": {
+    "pos": [
+      96.8,
+      1.55,
+      -63.6
+    ],
+    "target": [
+      93.4,
+      1.2,
+      -67.2
+    ],
+    "fov": 38
+  },
+  "focus": [
+    93.8,
+    0,
+    -67
+  ],
+  "exposure": 1.05,
+  "fogDensity": 0.011,
+  "time": 15,
+  "phase": 0.32,
+  "lights": {
+    "gateWarm": {
+      "pos": [
+        96,
+        3.6,
+        -85.4
+      ],
+      "intensity": 0,
+      "distance": 24,
+      "decay": 1.8,
+      "color": [
+        1,
+        0.6,
+        0.32
+      ]
+    },
+    "rightWarm": {
+      "pos": [
+        95.9,
+        2.1,
+        -63.8
+      ],
+      "intensity": 11,
+      "distance": 8,
+      "decay": 2,
+      "color": [
+        1,
+        0.78,
+        0.55
+      ]
+    },
+    "leftCool": {
+      "pos": [
+        90.6,
+        2.6,
+        -65
+      ],
+      "intensity": 7,
+      "distance": 10,
+      "decay": 2,
+      "color": [
+        0.5,
+        0.66,
+        1
+      ]
+    }
+  },
+  "torches": [],
+  "chest": {
+    "x": 92.4,
+    "y": 0,
+    "z": -67.3,
+    "yaw": 1,
+    "open": true,
+    "glow": 0.35,
+    "innerOpacity": 0.75,
+    "sparkleRotation": 0.6
+  },
+  "actors": {
+    "dania": {
+      "visible": false
+    },
+    "blonde": {
+      "x": 94.3,
+      "y": 0,
+      "z": -67.4,
+      "face": [
+        96.8,
+        -63.6
+      ],
+      "clip": "AN_Base_Idle",
+      "time": 0.2,
+      "lean": 0,
+      "visible": true
+    },
+    "robot": {
+      "visible": false
+    },
+    "ximang": {
+      "visible": false
+    },
+    "xiyi": {
+      "visible": false
+    }
+  }
+}

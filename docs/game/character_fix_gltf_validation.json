@@ -1,0 +1,74 @@
+[
+  {
+    "file": "D:\\软件工程设计\\3D-Game-TermProject\\game\\assets\\models\\characters\\blonde.glb",
+    "bytes": 36072604,
+    "errors": 0,
+    "warnings": 1,
+    "infos": 0,
+    "hints": 0,
+    "truncated": false,
+    "messages": [
+      {
+        "code": "NODE_SKINNED_MESH_NON_ROOT",
+        "severity": 1,
+        "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
+        "pointer": "/nodes/23"
+      }
+    ],
+    "info": {
+      "anims": 3,
+      "drawCalls": 1,
+      "materials": 1,
+      "hasSkins": true,
+      "hasMorphTargets": false
+    }
+  },
+  {
+    "file": "D:\\软件工程设计\\3D-Game-TermProject\\game\\assets\\models\\characters\\mint.glb",
+    "bytes": 18308552,
+    "errors": 0,
+    "warnings": 1,
+    "infos": 0,
+    "hints": 0,
+    "truncated": false,
+    "messages": [
+      {
+        "code": "NODE_SKINNED_MESH_NON_ROOT",
+        "severity": 1,
+        "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
+        "pointer": "/nodes/23"
+      }
+    ],
+    "info": {
+      "anims": 3,
+      "drawCalls": 1,
+      "materials": 1,
+      "hasSkins": true,
+      "hasMorphTargets": false
+    }
+  },
+  {
+    "file": "D:\\软件工程设计\\3D-Game-TermProject\\game\\assets\\models\\characters\\ram.glb",
+    "bytes": 24663988,
+    "errors": 0,
+    "warnings": 1,
+    "infos": 0,
+    "hints": 0,
+    "truncated": false,
+    "messages": [
+      {
+        "code": "NODE_SKINNED_MESH_NON_ROOT",
+        "severity": 1,
+        "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
+        "pointer": "/nodes/23"
+      }
+    ],
+    "info": {
+      "anims": 3,
+      "drawCalls": 1,
+      "materials": 1,
+      "hasSkins": true,
+      "hasMorphTargets": false
+    }
+  }
+]

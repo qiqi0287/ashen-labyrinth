@@ -1,0 +1,80 @@
+INITIAL {"count":5,"loaded":true,"error":null,"navReady":true,"navNodes":1024,"navWalkable":945,"navSpawnable":943,"blockedDoorEdges":9,"playerSpawn":{"x":18,"z":-18},"types":["robot_sentinel","robot_sentinel","robot_sentinel","ximang","xiyi"],"positions":[{"typeId":"robot_sentinel","x":80.68,"z":-21,"loaded":true},{"typeId":"robot_sentinel","x":3,"z":-105.32,"loaded":true},{"typeId":"robot_sentinel","x":111,"z":-92.68,"loaded":true},{"typeId":"ximang","x":189,"z":-165,"loaded":true},{"typeId":"xiyi","x":63,"z":-123,"loaded":true}]}
+CHECK monster system loaded PASS 
+CHECK navigation grid built PASS 1024 nodes
+CHECK five monsters spawn PASS 5
+CHECK type composition 3 robot / 1 Ximang / 1 Xiyi PASS { robot_sentinel: 3, ximang: 1, xiyi: 1 }
+CHECK all five monster models loaded and visible PASS 
+CHECK vision fans only on sight monsters PASS 
+CHECK initial spawns are >= 30m from player spawn PASS 62.76
+CHECK initial spawns are >= 8m apart PASS 56.77
+CELLS {"count":951,"maxDistance":241.83051916579927}
+CHECK standable QA cells found PASS 951
+CHECK far parking cells available PASS 241.83
+WALL_DETOUR {"found":{"meta":{"type":"v","x":1,"y":1},"a":{"cx":0,"cy":1},"b":{"cx":1,"cy":1},"pathLength":4},"attempts":1}
+CHECK nav A* detours around wall instead of crossing it PASS {
+  meta: { type: 'v', x: 1, y: 1 },
+  a: { cx: 0, cy: 1 },
+  b: { cx: 1, cy: 1 },
+  pathLength: 4
+}
+CHECK closed doors block nav edges PASS 9
+PARK_XIMANG_TEST {"placed":[{"index":0,"id":"sentinel_a","x":117,"z":-3,"facing":0},{"index":1,"id":"sentinel_b","x":117,"z":-33,"facing":0},{"index":2,"id":"sentinel_c","x":3,"z":-117,"facing":0},{"index":4,"id":"xiyi_1","x":33,"z":-117,"facing":0}],"maxDistance":241.83051916579927}
+CHECK parked other monsters far from player PASS 
+XIMANG_HEAR {"noise":{"ok":true,"seq":1,"log":[{"seq":1,"kind":"qa_run","x":18,"y":0,"z":-18,"elapsed":0.3889000000000014,"paused":false}]},"chosen":{"cx":10,"cy":2,"d":45.1},"plan":11,"state":"chase","lastHeardAge":0.04999999999999999,"navPathLength":5,"navDirect":false}
+CHECK Ximang enters chase after hearing a noise PASS chase
+XIMANG_KEEP {"state":"chase","age":0.25000000000000017}
+CHECK Ximang keeps chase while noises continue PASS chase
+XIMANG_KEEP2 {"state":"chase","age":0.2500000000000002}
+CHECK repeated noises refresh Ximang lock PASS chase
+XIMANG_STOP {"state":"patrol","age":0.9500000000000008,"x":58.02,"z":-11.41}
+CHECK Ximang loses lock after 0.5s of silence PASS patrol
+CHECK Ximang silence age exceeded grace PASS 0.9500000000000008
+PARK_XIYI_TEST {"placed":[{"index":0,"id":"sentinel_a","x":117,"z":-3,"facing":0},{"index":1,"id":"sentinel_b","x":117,"z":-33,"facing":0},{"index":2,"id":"sentinel_c","x":3,"z":-117,"facing":0},{"index":3,"id":"ximang_1","x":33,"z":-117,"facing":0}],"maxDistance":241.83051916579927}
+CHECK parked other monsters before Xiyi tests PASS 
+XIYI_IDLE {"state":"patrol","aggro":false,"effects":{"blinded":false,"ghostAggro":0},"x":21,"z":-18}
+CHECK Xiyi stays passive without core or attack PASS 
+XIYI_ATTACKED {"ok":true,"state":"chase","aggro":true,"remaining":7.400000000000002,"gone":false}
+CHECK attacking Xiyi makes it target the player PASS true
+XIYI_RESET {"state":"patrol","aggro":false,"remaining":0,"effects":{"blinded":false,"ghostAggro":0}}
+CHECK debug placement clears Xiyi aggro PASS 
+XIYI_CORE_BLIND {"n":1,"beforeCounts":{},"counts":{"ember_core_workshop":1},"aggro":true,"state":"chase","blinding":true,"effects":{"blinded":true,"ghostAggro":1},"blind":{"active":true,"cameraFov":24.09,"baseFov":52,"blindFov":24,"blindFactor":0.5,"effects":{"blinded":true,"ghostAggro":1}},"veilHidden":false,"fov":24.09,"fovShrunk":true,"movement":{"viewMode":"third","moving":false,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":1.3,"blind":true,"blindFactor":0.5,"playerGroundY":0},"coreSlots":[{"id":"ember_core_workshop","count":1}]}
+CHECK carrying a core aggroes Xiyi in detection radius PASS 
+CHECK Xiyi contact blinds the player PASS 
+CHECK player blind state active PASS 
+CHECK blind veil is shown PASS 
+CHECK camera FOV contracts when blinded PASS 24.09
+CHECK movement slow factor applied PASS {
+  viewMode: 'third',
+  moving: false,
+  running: false,
+  sprintToggled: false,
+  sprintMode: 'hold',
+  speed: 1.3,
+  blind: true,
+  blindFactor: 0.5,
+  playerGroundY: 0
+}
+SHOT v19_qa_xiyi_blind.png 1241780
+XIYI_CORE_DROP {"idx":0,"ok":true,"aggro":false,"state":"patrol","blinding":false,"effects":{"blinded":false,"ghostAggro":0},"inv":{"counts":{},"hotbar":[null,null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"blind":{"active":false,"cameraFov":44.92,"baseFov":52,"blindFov":24,"blindFactor":0.5,"effects":{"blinded":false,"ghostAggro":0}},"veilHidden":true,"drops":[]}
+CHECK dropping all cores removes Xiyi core aggro PASS 
+CHECK dropping cores clears Xiyi blindness PASS 
+CHECK core removed from inventory after drop PASS {}
+BLIND_RECOVER {"blind":{"active":false,"cameraFov":52,"baseFov":52,"blindFov":24,"blindFactor":0.5,"effects":{"blinded":false,"ghostAggro":0}},"movement":{"viewMode":"third","moving":false,"running":false,"sprintToggled":false,"sprintMode":"hold","speed":2.6,"blind":false,"blindFactor":0.5,"playerGroundY":0},"veil":true}
+CHECK camera FOV recovers after blindness ends PASS 52
+CHECK blind veil hides after recovery PASS 
+FLASH_SETUP {"idx":0,"spot":{"wx":18,"wz":-14,"dist":4,"ang":0},"centerY":1.375,"before":{"aggro":false,"blinding":false,"gone":false,"lightExposure":0,"state":"patrol"},"fl":{"on":false,"selected":true,"batterySeconds":20,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1},"view":{"yaw":-3.141592653589793,"fpPitch":-0.06117357754750909,"pitch":0.27,"viewMode":"first"}}
+CHECK found a clear flashlight test spot PASS { wx: 18, wz: -14, dist: 4, ang: 0 }
+CHECK Xiyi not exposed while flashlight is off PASS 
+FLASH_ON {"on":true,"fl":{"on":true,"selected":true,"batterySeconds":19.7,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1},"beam":{"active":true,"range":26,"halfAngleRad":0.34},"exposure":0.3,"gone":false,"state":"patrol","aggro":false}
+CHECK flashlight beam reaches the monster system PASS 
+CHECK Xiyi light exposure accumulates PASS 0.3
+SHOT v19_qa_flashlight_xiyi.png 3138560
+FLASH_DISPEL {"gone":true,"state":"gone","rootVisible":false,"fl":{"on":true,"selected":true,"batterySeconds":16.8,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1},"blind":{"active":false,"cameraFov":52,"baseFov":52,"blindFov":24,"blindFactor":0.5,"effects":{"blinded":false,"ghostAggro":0}}}
+CHECK Xiyi is dispelled after ~2s of flashlight PASS 
+CHECK flashlight battery drains while on PASS 16.8
+FLASH_RESPAWN {"gone":false,"state":"patrol","rootVisible":true,"dist":75.53806987208503,"fl":{"on":false,"selected":true,"batterySeconds":16.79,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}}
+CHECK Xiyi respawns after 5s dispelled PASS 
+CHECK Xiyi respawns at a random location away from player PASS 75.53806987208503
+CHECK respawned Xiyi returns to wandering PASS 
+ISSUES []
+SMOKE PASS []

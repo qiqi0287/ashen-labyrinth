@@ -1,0 +1,31 @@
+Updater live deployment verification - 2026-12-23 (v1.8)
+Deployment commit: 092ca77c4cde8d1103ba8e0f976a018791b0a0b7
+Pages build: built (github_pages_deploy_log.txt; commit 17c343c0 tree -> commit 092ca77c)
+
+Live endpoints (HTTP):
+- https://qiqi0287.github.io/ashen-labyrinth/updater/ -> HTTP 200
+- /updater/manifest.json -> HTTP 200; Access-Control-Allow-Origin: *
+- /updater/manifest.json: 64 files, totalBytes 183185940 (174.70 MB), label v1.8,
+  generatedAt 2026-12-23T07:22:16.917Z, managed game/tools/vendor/updater
+- deleteScopes: ['game/', 'updater/']; strictDeleteScopes: []; ignore includes '*.md'
+- manifest contains no Markdown docs; excludes updater/manifest.json
+- live entries: game/assets/models/characters/blonde.glb 26,269,580 B;
+  game/assets/models/characters/mint.glb 24,344,268 B; game/assets/characters/blonde_avatar.png 167,091 B
+- /updater/index.html contains hidden legacy option-strict input only; no visible "严格镜像" text;
+  cleanup text says only game/ and updater/ old files are deleted
+- /game/, /game/characters/, /updater/ -> HTTP 200
+- Live page post-JS state on the identical staging build was verified by updater_page_qa.mjs
+  (real manifest 64 files, label v1.8; no console issues); the live manifest is served with CORS *.
+
+Local QA (pre-deploy, final staging):
+- updater_core_qa.mjs: 12 checks, 0 failed
+- updater_page_qa.mjs: 49 checks, 0 failed, ISSUES []
+- Real-manifest facts: 64 files / 174.70 MB / label v1.8
+- Synthetic flow: initial 2 add / 2 update / 1 delete / 2 unchanged; after update 0/0/0/6.
+  tools/extra-source.mjs, vendor/obsolete.css, README.md and game/README.md preserved.
+- Start menu sixth item "检查更新" opens live updater equivalent; devnotes updater section present.
+- Character QA for this deployment (staging/local): character_opt_new_characters_qa.mjs exit 0 / ISSUES [];
+  character_opt_turnaround_qa.mjs exit 0 / ISSUES []; final GLBs glTF Validator 0 errors + 1 warning each.
+- Latest v1.7 source-package staging rechecked against the new safe manifest after hotfix: 0 add / 0 update / 0 delete / 64 unchanged.
+- Final v1.8 source-package staging against the live v1.8 manifest: 0 add / 0 update / 0 delete / 64 unchanged.
+- Release v1.8: tag v1.8, release id 494185253, asset DaniaAshenLabyrinth_Game_Source_v1.zip 484,445,933 B (asset id 926515267), sha256 7cb49170636e3c0635edacb6fbeb98fcdde5e7aa827b41b992f99873f03d067e; asset HEAD 200; latest release verified.

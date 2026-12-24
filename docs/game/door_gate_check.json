@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-12-22T08:03:00.580Z",
+  "groups": [
+    {
+      "id": "bell_court",
+      "name": "钟楼院",
+      "doors": [
+        "WD01",
+        "WD02"
+      ],
+      "targets": [
+        {
+          "name": "chest_bell",
+          "x": 21,
+          "y": 67.4,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    },
+    {
+      "id": "workshop_court",
+      "name": "匠坊院",
+      "doors": [
+        "WD03",
+        "WD04"
+      ],
+      "targets": [
+        {
+          "name": "core1",
+          "x": 34.5,
+          "y": 31.5,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        },
+        {
+          "name": "chest_workshop",
+          "x": 35.8,
+          "y": 29.2,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    },
+    {
+      "id": "quench_court",
+      "name": "淬火井院 + 熔炉院侧翼",
+      "doors": [
+        "WD05"
+      ],
+      "targets": [
+        {
+          "name": "chest_quench",
+          "x": 76.4,
+          "y": 58.8,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        },
+        {
+          "name": "e_plaza_annex",
+          "x": 67.5,
+          "y": 40.5,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    },
+    {
+      "id": "muster_yard",
+      "name": "堆场院",
+      "doors": [
+        "WD06",
+        "WD07"
+      ],
+      "targets": [
+        {
+          "name": "chest_muster",
+          "x": 71,
+          "y": 18,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    },
+    {
+      "id": "nw_t2",
+      "name": "西北封闭军械室",
+      "doors": [
+        "S06"
+      ],
+      "targets": [
+        {
+          "name": "chest_armory_nw",
+          "x": 30,
+          "y": 71.2,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    },
+    {
+      "id": "se_t2",
+      "name": "东南封闭军械室",
+      "doors": [
+        "S07"
+      ],
+      "targets": [
+        {
+          "name": "chest_armory_se",
+          "x": 63,
+          "y": 20.8,
+          "reachableWhenGroupClosed": false,
+          "reachableWhenGroupOpen": true
+        }
+      ]
+    }
+  ],
+  "passThroughDoors": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "passThroughActuallyOpenByCode": true,
+  "groupedDoors": [
+    "WD01",
+    "WD02",
+    "WD03",
+    "WD04",
+    "WD05",
+    "WD06",
+    "WD07",
+    "S06",
+    "S07"
+  ],
+  "ungroupedDoors": [],
+  "remainingInteriorInteractiveDoors": [
+    "S06",
+    "S07",
+    "WD01",
+    "WD02",
+    "WD03",
+    "WD04",
+    "WD05",
+    "WD06",
+    "WD07"
+  ],
+  "verdict": {
+    "everyGroupGatesContent": true,
+    "noUngroupedInteractiveDoors": true
+  }
+}

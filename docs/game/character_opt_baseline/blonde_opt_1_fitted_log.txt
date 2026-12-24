@@ -1,0 +1,13 @@
+BlenderMCP addon registered
+23:25:59 | INFO: Data are loaded, start creating Blender stuff
+23:25:59 | INFO: Blender create Mesh node tripo_mesh_3eeb875a-e458-433b-be72-ba24b42681b0
+23:25:59 | INFO: glTF import finished in 0.46s
+Warning: Bone Heat Weighting: failed to find solution for one or more bones
+BOUND_AUTO: ok
+Info: Saved as "chibi_blonde_opt_fitted.blend"
+SAVED D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_opt_fitted.blend
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\AshenCharacterBase_v1.blend"
+
+Blender quit

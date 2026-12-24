@@ -1,0 +1,38 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+20:47:14 | INFO: Data are loaded, start creating Blender stuff
+20:47:14 | INFO: Blender create Mesh node tripo_mesh_cee43409-d61d-4365-80e8-e1b6404304f6
+20:47:15 | INFO: glTF import finished in 0.92s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Fra:1 Mem:193.20M (Peak 223.69M) | Time:00:00.86 | Rendering 1 / 64 samples
+Fra:1 Mem:193.20M (Peak 223.69M) | Time:00:00.89 | Rendering 25 / 64 samples
+Fra:1 Mem:193.20M (Peak 223.69M) | Time:00:00.93 | Rendering 50 / 64 samples
+Fra:1 Mem:193.20M (Peak 223.69M) | Time:00:00.95 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_fix_final\final_mint_v0.png'
+Time: 00:01.01 (Saving: 00:00.03)
+
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.18 | Rendering 1 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.23 | Rendering 25 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.29 | Rendering 50 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.32 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_fix_final\final_mint_v90.png'
+Time: 00:00.37 (Saving: 00:00.03)
+
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.18 | Rendering 1 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.23 | Rendering 25 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.29 | Rendering 50 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.32 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_fix_final\final_mint_v180.png'
+Time: 00:00.37 (Saving: 00:00.03)
+
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.20 | Rendering 1 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.25 | Rendering 25 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.30 | Rendering 50 / 64 samples
+Fra:1 Mem:193.20M (Peak 220.27M) | Time:00:00.33 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_fix_final\final_mint_v270.png'
+Time: 00:00.39 (Saving: 00:00.03)
+
+GLB_BOUNDS (-0.9511, -1.0, -1.0) (0.9511, 1.0, 1.7945) size (1.9021, 2.0, 2.7945)
+GLB_TURN_DONE final_mint
+
+Blender quit

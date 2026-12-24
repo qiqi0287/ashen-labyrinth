@@ -4,8 +4,8 @@
 
 - **在线游玩：** <https://qiqi0287.github.io/ashen-labyrinth/>  
 - **源码仓库：** <https://github.com/qiqi0287/ashen-labyrinth>  
-- **最新源码包：** <https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.12.0>  
-- **本地运行：** 在项目根目录执行 `node tools/serve.mjs`，访问 <http://127.0.0.1:8123/game/>。
+- **最新源码包：** <https://github.com/qiqi0287/ashen-labyrinth/releases/tag/v1.14.0>  
+- **本地运行：** 在项目根目录执行 `node tools/serve.mjs`，访问 <http://127.0.0.1:8123/game/>；也是先双击根目录 `启动本地游戏.bat` 的方式。不要直接双击 `game/index.html`，`file://` 下浏览器只会列出 `game/play/` 目录，模块和资源也无法加载。
 
 ## 游戏内容
 

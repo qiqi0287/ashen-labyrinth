@@ -1,0 +1,32 @@
+BlenderMCP addon registered
+### old MAT tripo_material_376dd9d9-f90b-478b-bf6e-9365084ebfc3 SLOTS 1 polys 295294 verts 159429
+  Base Color <- IMAGE Color_376dd9d9-f90b-478b-bf6e-9365084ebfc3 size (4096, 4096) cs sRGB packed True
+   mean linear [0.7229999899864197, 0.6570000052452087, 0.628000020980835]
+  Metallic <- SEPARATE_COLOR Separate Color
+  Roughness <- SEPARATE_COLOR Separate Color
+  Normal <- NORMAL_MAP Normal Map
+  Alpha default 1.0
+ NODES [('TEX_IMAGE', 'Image Texture'), ('SEPARATE_COLOR', 'Separate Color'), ('TEX_IMAGE', 'Image Texture.001'), ('NORMAL_MAP', 'Normal Map'), ('TEX_IMAGE', 'Image Texture.002')]
+### new MAT tripo_material_cee43409-d61d-4365-80e8-e1b6404304f6 SLOTS 1 polys 296254 verts 159328
+  Base Color <- IMAGE Color_cee43409-d61d-4365-80e8-e1b6404304f6 size (2048, 2048) cs sRGB packed True
+   mean linear [0.7200000286102295, 0.6710000038146973, 0.6520000100135803]
+  Metallic <- SEPARATE_COLOR Separate Color
+  Roughness <- SEPARATE_COLOR Separate Color
+  Normal <- NORMAL_MAP Normal Map
+  Alpha default 1.0
+ NODES [('TEX_IMAGE', 'Image Texture'), ('SEPARATE_COLOR', 'Separate Color'), ('TEX_IMAGE', 'Image Texture.001'), ('NORMAL_MAP', 'Normal Map'), ('TEX_IMAGE', 'Image Texture.002')]
+### old_blonde MAT tripo_material_ea762151-e4be-40bc-af27-dffd72c2d13a SLOTS 1 polys 297553 verts 158579
+  Base Color <- IMAGE Color_ea762151-e4be-40bc-af27-dffd72c2d13a size (4096, 4096) cs sRGB packed True
+   mean linear [0.5540000200271606, 0.5320000052452087, 0.44600000977516174]
+  Metallic <- SEPARATE_COLOR Separate Color
+  Roughness <- SEPARATE_COLOR Separate Color
+  Normal <- NORMAL_MAP Normal Map
+  Alpha default 1.0
+ NODES [('TEX_IMAGE', 'Image Texture'), ('SEPARATE_COLOR', 'Separate Color'), ('TEX_IMAGE', 'Image Texture.001'), ('NORMAL_MAP', 'Normal Map'), ('TEX_IMAGE', 'Image Texture.002')]
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_final.blend"
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_v2_oriented.blend"
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_final.blend"
+
+Blender quit

@@ -1,0 +1,19 @@
+BlenderMCP addon registered
+HSV_COUNTS {'hair': 35052, 'skin': 1757, 'white': 37498, 'dark': 31337, 'purple': 11928, 'blue': 941}
+HSV_RANGES {'hair_mean': [0.9309999942779541, 0.902999997138977, 0.753000020980835], 'skin_mean': [0.8960000276565552, 0.8360000252723694, 0.7860000133514404]}
+GROUPS hair count 35052 top [('head', 21984.03), ('R_upperarm', 3591.67), ('L_upperarm', 3349.11), ('L_hand', 2555.38), ('R_lowerarm', 1464.15), ('L_lowerarm', 849.22), ('R_clavicle', 511.69), ('L_clavicle', 498.9)] arm_frac 0.367 leg_frac 0.001
+GROUPS skin count 1757 top [('head', 1119.64), ('R_upperarm', 118.64), ('chest', 103.79), ('L_upperarm', 88.53), ('R_hand', 76.58), ('R_lowerarm', 75.17), ('spine_02', 62.66), ('hips', 27.68)] arm_frac 0.23 leg_frac 0.022
+GROUPS white count 37498 top [('head', 24990.7), ('L_lowerarm', 1474.69), ('hips', 1453.61), ('L_thigh', 1363.45), ('R_hand', 1274.99), ('spine_02', 898.79), ('L_upperarm', 824.49), ('L_shin', 785.14)] arm_frac 0.143 leg_frac 0.108
+GROUPS purple count 11928 top [('head', 9543.46), ('spine_02', 746.07), ('chest', 351.0), ('R_hand', 340.36), ('hips', 246.65), ('L_upperarm', 201.62), ('R_upperarm', 159.16), ('L_lowerarm', 114.54)] arm_frac 0.078 leg_frac 0.002
+GROUPS blue count 941 top [('head', 277.33), ('spine_02', 266.55), ('R_hand', 148.45), ('chest', 111.13), ('hips', 100.12), ('spine_01', 23.27), ('R_upperarm', 13.92), ('R_clavicle', 0.2)] arm_frac 0.173 leg_frac 0.0
+GROUPS hair_z1.2_1.8 count 9251 top [('head', 9013.06), ('R_upperarm', 108.39), ('L_upperarm', 62.01), ('R_lowerarm', 28.08), ('R_clavicle', 23.19)] arm_frac 0.026 leg_frac 0.0
+GROUPS hair_z0.8_1.2 count 16093 top [('head', 12005.57), ('L_upperarm', 1398.53), ('R_upperarm', 986.16), ('L_clavicle', 404.77), ('L_lowerarm', 356.18)] arm_frac 0.249 leg_frac 0.0
+GROUPS hair_z0.4_0.8 count 8541 top [('L_hand', 2228.45), ('R_upperarm', 1993.37), ('L_upperarm', 1675.7), ('head', 957.22), ('R_lowerarm', 901.47)] arm_frac 0.878 leg_frac 0.001
+GROUPS hair_z0.0_0.4 count 1167 top [('R_upperarm', 503.75), ('L_upperarm', 212.88), ('R_lowerarm', 193.6), ('L_hand', 167.94), ('L_lowerarm', 26.4)] arm_frac 0.959 leg_frac 0.031
+GROUPS hair_back_lower count 9101 top [('head', 2197.63), ('R_upperarm', 1850.19), ('L_hand', 1600.64), ('L_upperarm', 1582.89), ('R_lowerarm', 870.91)] arm_frac 0.743 leg_frac 0.001
+GROUPS hair_top count 9251 top [('head', 9013.06), ('R_upperarm', 108.39), ('L_upperarm', 62.01), ('R_lowerarm', 28.08), ('R_clavicle', 23.19)] arm_frac 0.026 leg_frac 0.0
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_final.blend"
+
+Blender quit

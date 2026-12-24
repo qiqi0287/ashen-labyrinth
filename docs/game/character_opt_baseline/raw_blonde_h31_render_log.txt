@@ -1,0 +1,38 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+23:25:12 | INFO: Data are loaded, start creating Blender stuff
+23:25:12 | INFO: Blender create Mesh node tripo_mesh_3eeb875a-e458-433b-be72-ba24b42681b0
+23:25:13 | INFO: glTF import finished in 0.46s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Fra:1 Mem:306.75M (Peak 386.26M) | Time:00:01.53 | Rendering 1 / 64 samples
+Fra:1 Mem:306.75M (Peak 386.26M) | Time:00:01.57 | Rendering 25 / 64 samples
+Fra:1 Mem:306.75M (Peak 386.26M) | Time:00:01.62 | Rendering 50 / 64 samples
+Fra:1 Mem:306.75M (Peak 386.26M) | Time:00:01.64 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_baseline\raw_blonde_h31\raw_blonde_h31_v0.png'
+Time: 00:01.71 (Saving: 00:00.03)
+
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.18 | Rendering 1 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.24 | Rendering 25 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.31 | Rendering 50 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.34 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_baseline\raw_blonde_h31\raw_blonde_h31_v90.png'
+Time: 00:00.40 (Saving: 00:00.03)
+
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.18 | Rendering 1 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.24 | Rendering 25 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.30 | Rendering 50 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.33 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_baseline\raw_blonde_h31\raw_blonde_h31_v180.png'
+Time: 00:00.39 (Saving: 00:00.03)
+
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.15 | Rendering 1 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.21 | Rendering 25 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.27 | Rendering 50 / 64 samples
+Fra:1 Mem:320.44M (Peak 347.77M) | Time:00:00.31 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\docs\game\character_opt_baseline\raw_blonde_h31\raw_blonde_h31_v270.png'
+Time: 00:00.36 (Saving: 00:00.03)
+
+GLB_BOUNDS (-0.3331, -0.3679, -0.4896) (0.3331, 0.3677, 0.4898) size (0.6662, 0.7357, 0.9794)
+GLB_TURN_DONE raw_blonde_h31
+
+Blender quit

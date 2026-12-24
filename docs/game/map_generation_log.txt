@@ -1,0 +1,2 @@
+WROTE D:\����������\3D-Game-TermProject\docs\game\world_overview_map.png (3200, 2510)
+CHESTS 7 SHARDS 3 SEALS 21 PASS ['S01', 'S02', 'S03', 'S04', 'S05']

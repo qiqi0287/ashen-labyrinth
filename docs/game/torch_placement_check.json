@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-22T08:03:08.309Z",
+  "declaredCount": 60,
+  "actualCount": 60,
+  "tablePath": "game/data/torch_placements.json",
+  "geometryCheck": {
+    "allTorchesOnWall": true,
+    "allNormalsValid": true,
+    "noneOnDoorOrSeal": true,
+    "allPass": true
+  },
+  "primaryZoneMissingTorches": [],
+  "primaryZoneTorchCounts": {
+    "n_plaza": {
+      "type": "landmark_plaza",
+      "count": 1
+    },
+    "e_plaza": {
+      "type": "landmark_plaza",
+      "count": 2
+    },
+    "s_plaza": {
+      "type": "landmark_plaza",
+      "count": 1
+    },
+    "w_plaza": {
+      "type": "landmark_plaza",
+      "count": 1
+    },
+    "n_evac": {
+      "type": "evac",
+      "count": 1
+    },
+    "s_evac": {
+      "type": "evac",
+      "count": 1
+    },
+    "e_evac": {
+      "type": "evac",
+      "count": 1
+    },
+    "w_evac": {
+      "type": "evac",
+      "count": 1
+    },
+    "n_evac_conn": {
+      "type": "evac_link",
+      "count": 1
+    },
+    "s_evac_conn": {
+      "type": "evac_link",
+      "count": 1
+    },
+    "e_evac_conn": {
+      "type": "evac_link",
+      "count": 1
+    },
+    "w_evac_conn": {
+      "type": "evac_link",
+      "count": 1
+    },
+    "ne_drop": {
+      "type": "drop_court",
+      "count": 1
+    },
+    "nw_drop": {
+      "type": "drop_court",
+      "count": 1
+    },
+    "sw_drop": {
+      "type": "drop_court",
+      "count": 1
+    },
+    "se_drop": {
+      "type": "drop_court",
+      "count": 1
+    },
+    "ne_supply": {
+      "type": "supply",
+      "count": 1
+    },
+    "nw_supply": {
+      "type": "supply",
+      "count": 1
+    },
+    "sw_supply": {
+      "type": "supply",
+      "count": 1
+    },
+    "se_supply": {
+      "type": "supply",
+      "count": 1
+    },
+    "ne_t2": {
+      "type": "armory",
+      "count": 1
+    },
+    "nw_t2": {
+      "type": "armory",
+      "count": 1
+    },
+    "sw_t2": {
+      "type": "armory",
+      "count": 1
+    },
+    "se_t2": {
+      "type": "armory",
+      "count": 1
+    },
+    "hive": {
+      "type": "hive",
+      "count": 1
+    },
+    "hive_throat": {
+      "type": "hive_throat",
+      "count": 1
+    },
+    "bell_court": {
+      "type": "open_room",
+      "count": 1
+    },
+    "workshop_court": {
+      "type": "open_room",
+      "count": 1
+    },
+    "quench_court": {
+      "type": "open_room",
+      "count": 1
+    },
+    "muster_yard": {
+      "type": "open_room",
+      "count": 1
+    }
+  },
+  "fixedTable": true
+}

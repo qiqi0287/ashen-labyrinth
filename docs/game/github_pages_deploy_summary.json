@@ -1,0 +1,405 @@
+{
+  "generatedAt": "2026-12-23T19:29:24.742Z",
+  "owner": "qiqi0287",
+  "repo": "ashen-labyrinth",
+  "repoUrl": "https://github.com/qiqi0287/ashen-labyrinth",
+  "siteUrl": "https://qiqi0287.github.io/ashen-labyrinth/",
+  "pagesStatus": "built",
+  "commit": "6daddb5c2e52e2df2b9b617b47b6b2a8198ec54d",
+  "fileCount": 98,
+  "totalBytes": 201637516,
+  "files": [
+    {
+      "path": ".nojekyll",
+      "size": 0
+    },
+    {
+      "path": "game/launch_start.bat",
+      "size": 110
+    },
+    {
+      "path": "game/assets/models/RobotExpressive-README.md",
+      "size": 452
+    },
+    {
+      "path": "index.html",
+      "size": 598
+    },
+    {
+      "path": "game/create_desktop_shortcut.ps1",
+      "size": 1423
+    },
+    {
+      "path": "game/data/loot_tables.json",
+      "size": 1462
+    },
+    {
+      "path": "tools/character-base/AshenCharacterBase_v1_manifest.json",
+      "size": 1682
+    },
+    {
+      "path": "game/play/sealedRooms.js",
+      "size": 2505
+    },
+    {
+      "path": "game/data/items.json",
+      "size": 2585
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 2702
+    },
+    {
+      "path": "game/characters/presetStore.js",
+      "size": 2999
+    },
+    {
+      "path": "game/monsters/index.html",
+      "size": 3461
+    },
+    {
+      "path": "game/play/bubble.js",
+      "size": 3825
+    },
+    {
+      "path": "game/tutorial/index.html",
+      "size": 4643
+    },
+    {
+      "path": "updater/index.html",
+      "size": 4726
+    },
+    {
+      "path": "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+      "size": 4960
+    },
+    {
+      "path": "tools/dania-tripo/export/DaniaTripo_Game_v4_HQ_manifest.json",
+      "size": 5655
+    },
+    {
+      "path": "game/launch_start.ps1",
+      "size": 5881
+    },
+    {
+      "path": "game/README.md",
+      "size": 6269
+    },
+    {
+      "path": "updater/fs.js",
+      "size": 6299
+    },
+    {
+      "path": "README.md",
+      "size": 6393
+    },
+    {
+      "path": "updater/core.js",
+      "size": 7077
+    },
+    {
+      "path": "game/start.js",
+      "size": 7236
+    },
+    {
+      "path": "game/ambient.js",
+      "size": 8434
+    },
+    {
+      "path": "game/monsters/monsters.css",
+      "size": 8665
+    },
+    {
+      "path": "updater/updater.css",
+      "size": 8786
+    },
+    {
+      "path": "game/characters/index.html",
+      "size": 9050
+    },
+    {
+      "path": "tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ_manifest.json",
+      "size": 9338
+    },
+    {
+      "path": "game/assets/audio/flashlight_click.wav",
+      "size": 9746
+    },
+    {
+      "path": "game/data/monsters.json",
+      "size": 10388
+    },
+    {
+      "path": "game/play/audio.js",
+      "size": 10492
+    },
+    {
+      "path": "game/start.css",
+      "size": 10811
+    },
+    {
+      "path": "tools/character-base/README.md",
+      "size": 11126
+    },
+    {
+      "path": "vendor/three/examples/jsm/utils/SkeletonUtils.js",
+      "size": 11535
+    },
+    {
+      "path": "game/characters/characters.css",
+      "size": 13269
+    },
+    {
+      "path": "updater/updater.js",
+      "size": 15431
+    },
+    {
+      "path": "updater/manifest.json",
+      "size": 15485
+    },
+    {
+      "path": "game/data/torch_placements.json",
+      "size": 16414
+    },
+    {
+      "path": "game/play/coreTower.js",
+      "size": 17165
+    },
+    {
+      "path": "game/assets/audio/player_step.wav",
+      "size": 17684
+    },
+    {
+      "path": "game/tutorial/tutorial.css",
+      "size": 22678
+    },
+    {
+      "path": "game/play/nightSky.js",
+      "size": 24120
+    },
+    {
+      "path": "game/index.html",
+      "size": 26325
+    },
+    {
+      "path": "game/play/index.html",
+      "size": 27980
+    },
+    {
+      "path": "game/play/play.css",
+      "size": 29239
+    },
+    {
+      "path": "game/play/environment.js",
+      "size": 32086
+    },
+    {
+      "path": "game/assets/sky/blood_face.webp",
+      "size": 33024
+    },
+    {
+      "path": "game/assets/audio/bubble_cast.wav",
+      "size": 37088
+    },
+    {
+      "path": "game/start_icon_256.png",
+      "size": 38524
+    },
+    {
+      "path": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "size": 39153
+    },
+    {
+      "path": "game/monsters/monsters.js",
+      "size": 40184
+    },
+    {
+      "path": "game/assets/audio/item_drop.wav",
+      "size": 40616
+    },
+    {
+      "path": "game/assets/audio/item_pickup.wav",
+      "size": 45908
+    },
+    {
+      "path": "game/assets/audio/door_close.wav",
+      "size": 54728
+    },
+    {
+      "path": "game/characters/characters.js",
+      "size": 58300
+    },
+    {
+      "path": "game/start_icon.ico",
+      "size": 63433
+    },
+    {
+      "path": "game/assets/audio/item_use.wav",
+      "size": 63548
+    },
+    {
+      "path": "game/assets/audio/bubble_trap.wav",
+      "size": 66194
+    },
+    {
+      "path": "game/play/monsters.js",
+      "size": 66697
+    },
+    {
+      "path": "game/tutorial/tutorial.js",
+      "size": 67590
+    },
+    {
+      "path": "game/assets/audio/door_open.wav",
+      "size": 68840
+    },
+    {
+      "path": "game/assets/audio/chest_open.wav",
+      "size": 92654
+    },
+    {
+      "path": "game/assets/sky/night_moon.png",
+      "size": 109826
+    },
+    {
+      "path": "game/start_icon_512.png",
+      "size": 116521
+    },
+    {
+      "path": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+      "size": 119861
+    },
+    {
+      "path": "game/assets/audio/revive_armor.wav",
+      "size": 123522
+    },
+    {
+      "path": "game/assets/characters/mint_avatar.png",
+      "size": 128374
+    },
+    {
+      "path": "game/assets/characters/ram_avatar.png",
+      "size": 142167
+    },
+    {
+      "path": "game/assets/characters/blonde_avatar.png",
+      "size": 158025
+    },
+    {
+      "path": "game/assets/sky/blood_moon.png",
+      "size": 217843
+    },
+    {
+      "path": "game/assets/audio/monster_lock.wav",
+      "size": 232892
+    },
+    {
+      "path": "game/play/play.js",
+      "size": 247505
+    },
+    {
+      "path": "game/assets/sky/blood_face.png",
+      "size": 316631
+    },
+    {
+      "path": "game/assets/ui/loading-chase.webp",
+      "size": 319918
+    },
+    {
+      "path": "game/assets/ui/loading-chest.webp",
+      "size": 340614
+    },
+    {
+      "path": "tools/character-base/AshenCharacterBase_v1.glb",
+      "size": 391236
+    },
+    {
+      "path": "game/assets/ui/loading-chase.jpg",
+      "size": 403841
+    },
+    {
+      "path": "game/assets/ui/loading-chest.jpg",
+      "size": 426430
+    },
+    {
+      "path": "game/assets/models/RobotExpressive.glb",
+      "size": 463988
+    },
+    {
+      "path": "game/assets/audio/blood_moon_bgm.mp3",
+      "size": 525208
+    },
+    {
+      "path": "tools/dania-maze/data/maze_layout_v2.json",
+      "size": 530289
+    },
+    {
+      "path": "vendor/three/build/three.module.js",
+      "size": 658900
+    },
+    {
+      "path": "game/assets/ui/start-bg.webp",
+      "size": 833424
+    },
+    {
+      "path": "game/assets/ui/start-bg.jpg",
+      "size": 1073180
+    },
+    {
+      "path": "game/assets/models/characters/blonde_hat.glb",
+      "size": 1121384
+    },
+    {
+      "path": "vendor/three/build/three.core.js",
+      "size": 1474799
+    },
+    {
+      "path": "game/assets/models/monsters/xiyi.glb",
+      "size": 2571160
+    },
+    {
+      "path": "game/assets/audio/monster_chase_loop.wav",
+      "size": 2646044
+    },
+    {
+      "path": "game/assets/sky/night_clouds.png",
+      "size": 2675399
+    },
+    {
+      "path": "game/assets/models/monsters/ximang.glb",
+      "size": 3268260
+    },
+    {
+      "path": "game/assets/audio/ambient_grey_veil.wav",
+      "size": 7680044
+    },
+    {
+      "path": "tools/dania-tripo/export/DaniaTripo_Game_v3_LOD3.glb",
+      "size": 19706888
+    },
+    {
+      "path": "tools/dania-tripo/export/DaniaTripo_Game_v4_HQ.glb",
+      "size": 22290800
+    },
+    {
+      "path": "tools/dania-tripo/export/DaniaTripo_Game_v4_1_HQ.glb",
+      "size": 22290828
+    },
+    {
+      "path": "game/assets/models/characters/mint.glb",
+      "size": 23533840
+    },
+    {
+      "path": "game/assets/models/characters/ram.glb",
+      "size": 24686260
+    },
+    {
+      "path": "game/assets/models/characters/blonde.glb",
+      "size": 25701484
+    },
+    {
+      "path": "tools/dania-maze/DaniaMaze_v2.glb",
+      "size": 32784460
+    }
+  ]
+}

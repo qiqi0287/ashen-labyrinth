@@ -1,0 +1,611 @@
+{
+  "checkedAt": "2026-12-23T19:23:05.698Z",
+  "baseUrl": "http://127.0.0.1:8125",
+  "summary": {
+    "total": 23,
+    "failed": 0,
+    "passed": 23
+  },
+  "assets": {
+    "sky/blood_face.webp": 33024,
+    "sky/blood_moon.png": 217843,
+    "audio/blood_moon_bgm.mp3": 525208
+  },
+  "checks": [
+    {
+      "name": "sky: blood moon is in the same moon layer before the cloud layers",
+      "ok": true,
+      "detail": {
+        "normalMoonIndex": 7181,
+        "bloodMoonIndex": 7841,
+        "cloudIndex": 11337
+      }
+    },
+    {
+      "name": "base: event does not start at 10:00",
+      "ok": true,
+      "detail": {
+        "active": false,
+        "started": false,
+        "reason": "",
+        "elapsed": 0,
+        "progress": {
+          "blood": 0,
+          "bloodFlow": 0,
+          "bloodMoonOpacity": 0,
+          "whiteMoonOpacity": 1,
+          "faceReveal": 0,
+          "cloudReveal": 0
+        },
+        "whiteMoonDir": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "bloodMoonDir": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "faceDir": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "lightDir": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "bloodMoonRadius": 0.1296,
+        "faceSize": [
+          0.58,
+          0.238
+        ],
+        "buffSummary": null,
+        "ranges": {
+          "robotVisionM": 14,
+          "ximangHearingM": 80,
+          "xiyiDetectionM": 17.33
+        },
+        "audio": {
+          "requested": false,
+          "playing": false,
+          "ambientSuppressed": false
+        },
+        "skyTextures": {
+          "cloud": true,
+          "moon": true,
+          "face": true,
+          "bloodMoon": true
+        }
+      }
+    },
+    {
+      "name": "base: chest weights are one third each",
+      "ok": true,
+      "detail": [
+        {
+          "slot": 1,
+          "item": "white_eye",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "slot": 2,
+          "item": "revive_armor",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "slot": 3,
+          "item": "flashlight",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "name": "base: event HUD banner starts hidden",
+      "ok": true,
+      "detail": {
+        "bannerFound": true,
+        "hidden": true,
+        "hint": "按 Z 切换第一人称，抬头看天"
+      }
+    },
+    {
+      "name": "timer: event does not fire before the last two minutes",
+      "ok": true,
+      "detail": {
+        "elapsed": 121.69989999992549
+      }
+    },
+    {
+      "name": "timer: event fires when two minutes remain",
+      "ok": true,
+      "detail": {
+        "reason": "timer",
+        "elapsed": 1.31
+      }
+    },
+    {
+      "name": "timer: event banner becomes visible",
+      "ok": true,
+      "detail": {
+        "bannerFound": true,
+        "hidden": false,
+        "hint": "按 Z 切换第一人称，抬头看天"
+      }
+    },
+    {
+      "name": "cores: two collected cores occupy one stack",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "ember_core": 2
+        },
+        "hotbarCoreSlots": [
+          {
+            "id": "ember_core",
+            "count": 2
+          }
+        ],
+        "bagCoreSlots": [],
+        "hotbarOccupied": 1,
+        "bagUsed": 0,
+        "drops": 0,
+        "dropDetails": [],
+        "shards": 2,
+        "bloodmoon": {
+          "active": false,
+          "started": false,
+          "reason": "",
+          "elapsed": 0,
+          "progress": {
+            "blood": 0,
+            "bloodFlow": 0,
+            "bloodMoonOpacity": 0,
+            "whiteMoonOpacity": 1,
+            "faceReveal": 0,
+            "cloudReveal": 0
+          },
+          "whiteMoonDir": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "bloodMoonDir": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "faceDir": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "lightDir": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "bloodMoonRadius": 0.1296,
+          "faceSize": [
+            0.58,
+            0.238
+          ],
+          "buffSummary": null,
+          "ranges": {
+            "robotVisionM": 14,
+            "ximangHearingM": 80,
+            "xiyiDetectionM": 17.33
+          },
+          "audio": {
+            "requested": false,
+            "playing": false,
+            "ambientSuppressed": false
+          },
+          "skyTextures": {
+            "cloud": true,
+            "moon": true,
+            "face": true,
+            "bloodMoon": true
+          }
+        }
+      }
+    },
+    {
+      "name": "cores: three collected cores stack in one slot and trigger the blood moon",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "ember_core": 3
+        },
+        "hotbarCoreSlots": [
+          {
+            "id": "ember_core",
+            "count": 3
+          }
+        ],
+        "bagCoreSlots": [],
+        "hotbarOccupied": 1,
+        "bagUsed": 0,
+        "drops": 0,
+        "dropDetails": [],
+        "shards": 3,
+        "bloodmoon": {
+          "active": true,
+          "started": true,
+          "reason": "cores",
+          "elapsed": 0.25,
+          "progress": {
+            "blood": 0.0015,
+            "bloodFlow": 0,
+            "bloodMoonOpacity": 0.0303,
+            "whiteMoonOpacity": 1,
+            "faceReveal": 0,
+            "cloudReveal": 0
+          },
+          "whiteMoonDir": {
+            "x": 0.4865,
+            "y": 0.6564,
+            "z": -0.5766
+          },
+          "bloodMoonDir": {
+            "x": 0.7029,
+            "y": -0.3324,
+            "z": -0.6288
+          },
+          "faceDir": {
+            "x": 0.453,
+            "y": 0.7446,
+            "z": -0.4902
+          },
+          "lightDir": {
+            "x": 0.7331,
+            "y": 0.18,
+            "z": -0.6559
+          },
+          "bloodMoonRadius": 0.1296,
+          "faceSize": [
+            0.58,
+            0.238
+          ],
+          "buffSummary": {
+            "robotVisionM": 28,
+            "robotChaseSpeedMps": 3.834,
+            "ximangHearingM": 140,
+            "ximangChaseSpeedMps": 8.64,
+            "xiyiDetectionM": 26,
+            "xiyiAggroSpeedMps": 1.836
+          },
+          "ranges": {
+            "robotVisionM": 28,
+            "ximangHearingM": 140,
+            "xiyiDetectionM": 26
+          },
+          "audio": {
+            "requested": true,
+            "playing": true,
+            "ambientSuppressed": true
+          },
+          "skyTextures": {
+            "cloud": true,
+            "moon": true,
+            "face": true,
+            "bloodMoon": true
+          }
+        }
+      }
+    },
+    {
+      "name": "cores: dropping a stack restores exactly one core to the world",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "ember_core": 2
+        },
+        "hotbarCoreSlots": [
+          {
+            "id": "ember_core",
+            "count": 2
+          }
+        ],
+        "bagCoreSlots": [],
+        "hotbarOccupied": 1,
+        "bagUsed": 0,
+        "drops": 0,
+        "dropDetails": [],
+        "shards": 2,
+        "bloodmoon": {
+          "active": true,
+          "started": true,
+          "reason": "cores",
+          "elapsed": 0.28,
+          "progress": {
+            "blood": 0.002,
+            "bloodFlow": 0,
+            "bloodMoonOpacity": 0.0385,
+            "whiteMoonOpacity": 1,
+            "faceReveal": 0,
+            "cloudReveal": 0
+          },
+          "whiteMoonDir": {
+            "x": 0.4866,
+            "y": 0.6562,
+            "z": -0.5768
+          },
+          "bloodMoonDir": {
+            "x": 0.703,
+            "y": -0.3321,
+            "z": -0.6289
+          },
+          "faceDir": {
+            "x": 0.453,
+            "y": 0.7446,
+            "z": -0.4902
+          },
+          "lightDir": {
+            "x": 0.7331,
+            "y": 0.18,
+            "z": -0.6559
+          },
+          "bloodMoonRadius": 0.1296,
+          "faceSize": [
+            0.58,
+            0.238
+          ],
+          "buffSummary": {
+            "robotVisionM": 28,
+            "robotChaseSpeedMps": 3.834,
+            "ximangHearingM": 140,
+            "ximangChaseSpeedMps": 8.64,
+            "xiyiDetectionM": 26,
+            "xiyiAggroSpeedMps": 1.836
+          },
+          "ranges": {
+            "robotVisionM": 28,
+            "ximangHearingM": 140,
+            "xiyiDetectionM": 26
+          },
+          "audio": {
+            "requested": true,
+            "playing": true,
+            "ambientSuppressed": true
+          },
+          "skyTextures": {
+            "cloud": true,
+            "moon": true,
+            "face": true,
+            "bloodMoon": true
+          }
+        }
+      }
+    },
+    {
+      "name": "event: forced event starts from all-cores/QA path",
+      "ok": true,
+      "detail": {
+        "reason": "qa",
+        "progress": {
+          "blood": 0.011,
+          "bloodFlow": 0,
+          "bloodMoonOpacity": 0.1949,
+          "whiteMoonOpacity": 1,
+          "faceReveal": 0,
+          "cloudReveal": 0
+        }
+      }
+    },
+    {
+      "name": "event: sky face and blood moon textures are loaded",
+      "ok": true,
+      "detail": {
+        "cloud": true,
+        "moon": true,
+        "face": true,
+        "bloodMoon": true
+      }
+    },
+    {
+      "name": "event: blood-moon BGM replaces chase/ambient",
+      "ok": true,
+      "detail": {
+        "ready": true,
+        "failed": false,
+        "requested": true,
+        "playing": true,
+        "loaded": [
+          "lock",
+          "chase",
+          "bloodMoon",
+          "bubbleCast",
+          "bubbleTrap",
+          "revive",
+          "footstep",
+          "chest",
+          "pickup",
+          "itemUse",
+          "itemDrop",
+          "doorOpen",
+          "doorClose",
+          "flashlightClick"
+        ],
+        "ambientSuppressed": true
+      }
+    },
+    {
+      "name": "event: all monsters receive larger senses",
+      "ok": true,
+      "detail": {
+        "robot": 28,
+        "ximang": 140,
+        "xiyi": 26
+      }
+    },
+    {
+      "name": "event: monster movement speed is slightly increased",
+      "ok": true,
+      "detail": {
+        "robotVisionM": 28,
+        "robotChaseSpeedMps": 3.834,
+        "ximangHearingM": 140,
+        "ximangChaseSpeedMps": 8.64,
+        "xiyiDetectionM": 26,
+        "xiyiAggroSpeedMps": 1.836
+      }
+    },
+    {
+      "name": "event: banner is visible and gives the sky-view hint",
+      "ok": true,
+      "detail": {
+        "bannerFound": true,
+        "hidden": false,
+        "hint": "按 Z 切换第一人称，抬头看天"
+      }
+    },
+    {
+      "name": "sky: white moon starts at current moon and event begins uncolored",
+      "ok": true,
+      "detail": {
+        "blood": 0,
+        "bloodFlow": 0,
+        "bloodMoonOpacity": 0,
+        "whiteMoonOpacity": 1,
+        "faceReveal": 0,
+        "cloudReveal": 0
+      }
+    },
+    {
+      "name": "sky: white moon descends while blood moon rises",
+      "ok": true,
+      "detail": {
+        "white0": 0.657,
+        "white12": -0.2413,
+        "blood0": -0.3335,
+        "blood12": 0.8188,
+        "progress": {
+          "blood": 1,
+          "bloodFlow": 0.9077,
+          "bloodMoonOpacity": 1,
+          "whiteMoonOpacity": 0.8898,
+          "faceReveal": 0,
+          "cloudReveal": 0
+        }
+      }
+    },
+    {
+      "name": "sky: blood moon is at the top before the face reveal",
+      "ok": true,
+      "detail": {
+        "progress": {
+          "blood": 1,
+          "bloodFlow": 1,
+          "bloodMoonOpacity": 1,
+          "whiteMoonOpacity": 0,
+          "faceReveal": 0,
+          "cloudReveal": 0
+        },
+        "whiteY": -0.2955,
+        "bloodY": 0.932
+      }
+    },
+    {
+      "name": "sky: clouds begin to part and the face starts to emerge",
+      "ok": true,
+      "detail": {
+        "blood": 1,
+        "bloodFlow": 1,
+        "bloodMoonOpacity": 1,
+        "whiteMoonOpacity": 0,
+        "faceReveal": 0.1511,
+        "cloudReveal": 0.2427
+      }
+    },
+    {
+      "name": "sky: face is fully revealed after the moon reaches the top",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "started": true,
+        "reason": "qa",
+        "elapsed": 28.01,
+        "progress": {
+          "blood": 1,
+          "bloodFlow": 1,
+          "bloodMoonOpacity": 1,
+          "whiteMoonOpacity": 0,
+          "faceReveal": 1,
+          "cloudReveal": 1
+        },
+        "whiteMoonDir": {
+          "x": 0.5155,
+          "y": -0.2955,
+          "z": -0.8043
+        },
+        "bloodMoonDir": {
+          "x": 0.2698,
+          "y": 0.932,
+          "z": -0.2419
+        },
+        "faceDir": {
+          "x": 0.4525,
+          "y": 0.7446,
+          "z": -0.4906
+        },
+        "lightDir": {
+          "x": 0.2698,
+          "y": 0.932,
+          "z": -0.2419
+        },
+        "bloodMoonRadius": 0.1296,
+        "faceSize": [
+          0.58,
+          0.238
+        ],
+        "buffSummary": {
+          "robotVisionM": 28,
+          "robotChaseSpeedMps": 3.834,
+          "ximangHearingM": 140,
+          "ximangChaseSpeedMps": 8.64,
+          "xiyiDetectionM": 26,
+          "xiyiAggroSpeedMps": 1.836
+        },
+        "ranges": {
+          "robotVisionM": 28,
+          "ximangHearingM": 140,
+          "xiyiDetectionM": 26
+        },
+        "audio": {
+          "requested": true,
+          "playing": true,
+          "ambientSuppressed": true
+        },
+        "skyTextures": {
+          "cloud": true,
+          "moon": true,
+          "face": true,
+          "bloodMoon": true
+        }
+      }
+    },
+    {
+      "name": "event: HUD hint follows first/third-person mode",
+      "ok": true,
+      "detail": {
+        "third": "按 Z 切换第一人称，抬头看天",
+        "first": "抬头看天，血月正悬于天穹"
+      }
+    },
+    {
+      "name": "no page exceptions or console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "consoleMessages": []
+}

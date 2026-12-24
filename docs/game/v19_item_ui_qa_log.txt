@@ -1,0 +1,53 @@
+INITIAL {"fl":{"on":false,"selected":false,"batterySeconds":null,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":0},"inv":{"counts":{},"hotbar":[null,null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"pointerLockUnavailable":true,"monsters":5}
+CHECK v1.9 game has five monsters PASS 5
+FLASHLIGHT_SELECTED {"idx":0,"inv":{"counts":{"flashlight":1},"hotbar":[{"id":"flashlight","count":1,"batterySeconds":20},null,null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":0,"bagUsed":0,"bagSize":12},"fl":{"on":false,"selected":true,"batterySeconds":20,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1},"alt":false,"lock":true,"mode":"playing"}
+CHECK flashlight starts selected with 20s battery PASS {"on":false,"selected":true,"batterySeconds":20,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}
+LEFT_CLICK_ON {"fl":{"on":true,"selected":true,"batterySeconds":19.95,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1},"noise":1,"mode":"playing","alt":false,"pointerLocked":false}
+CHECK left mouse toggles a selected flashlight on (real light on) PASS {"on":true,"selected":true,"batterySeconds":19.95,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1}
+DRAIN_ON {"fl":{"on":true,"selected":true,"batterySeconds":17.9,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1},"noise":1}
+CHECK battery drains while flashlight is on PASS 17.9
+LEFT_CLICK_OFF {"fl":{"on":false,"selected":true,"batterySeconds":17.79,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1},"noise":2}
+CHECK left mouse toggles the flashlight off (light off) PASS {"on":false,"selected":true,"batterySeconds":17.79,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}
+CHECK flashlight toggle emits noise PASS 2
+DRAIN_OFF {"b":17.79,"after":17.79,"fl":{"on":false,"selected":true,"batterySeconds":17.79,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}}
+CHECK battery does not drain while flashlight is off PASS {"before":17.79,"after":17.79}
+AUTO_OFF {"before":{"on":true,"selected":true,"batterySeconds":17.59,"lightVisible":true,"beamVisible":true,"intensity":45,"itemCount":1},"after":{"on":false,"selected":true,"batterySeconds":0,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1},"mode":"playing"}
+CHECK flashlight drains to 0 and switches off automatically PASS {"on":false,"selected":true,"batterySeconds":0,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}
+CHECK depleted flashlight hides its lights PASS 
+DEPLETED_CLICK {"on":false,"selected":true,"batterySeconds":0,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}
+CHECK a depleted selected flashlight cannot be switched on PASS 
+FRESH_FLASHLIGHT {"before":{"on":false,"selected":true,"batterySeconds":0,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1},"idx":1,"fl":{"on":false,"selected":true,"batterySeconds":20,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":2},"inv":{"counts":{"flashlight":2},"hotbar":[{"id":"flashlight","count":1,"batterySeconds":0},{"id":"flashlight","count":1,"batterySeconds":20},null,null],"bag":[null,null,null,null,null,null,null,null,null,null,null,null],"selected":1,"bagUsed":0,"bagSize":12}}
+CHECK a fresh flashlight can be selected from the hotbar PASS {"on":false,"selected":true,"batterySeconds":20,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":2}
+G_DROP {"inv":{"flashlight":1},"drops":[{"id":"drop_1","itemId":"flashlight","count":1,"batterySeconds":20,"x":18,"y":0,"z":-18.55,"removed":false}],"noiseTail":[{"seq":3,"kind":"flashlight_toggle","x":18,"y":0,"z":-18,"elapsed":5.005399999999986,"paused":false},{"seq":4,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":23.440700000000202,"paused":false}],"fl":{"on":false,"selected":false,"batterySeconds":null,"lightVisible":false,"beamVisible":false,"intensity":0,"itemCount":1}}
+CHECK G quick-drops one selected flashlight PASS {"before":2,"after":1}
+CHECK quick-drop creates a world pickup PASS [{"itemId":"flashlight","count":1,"batterySeconds":20}]
+CHECK dropping emits a noise event PASS 
+PICKUP_DROP {"inv":{"flashlight":2},"drops":[],"noiseTail":[{"seq":4,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":23.440700000000202,"paused":false},{"seq":5,"kind":"pickup","x":18,"y":0,"z":-18,"elapsed":23.729600000000215,"paused":false}]}
+CHECK E picks up the dropped item again PASS {"wanted":2,"got":2}
+CHECK picked-up drop is removed from the world PASS 
+OPEN_BACKPACK {"mode":"inventory","backpackHidden":false}
+CHECK B opens the backpack PASS 
+FILL_BACKPACK {"counts":{"flashlight":5,"white_eye":3},"bagUsed":2,"bagSlots":2,"hotbarSlots":4}
+CHECK backpack now contains items (including a bag stack) PASS {"bagUsed":2,"bagSlots":2,"hotbarSlots":4}
+SHOT v19_qa_backpack_items.png 674888
+RIGHT_CLICK_MENU {"hidden":false,"title":"手电筒 ×1","drops":0}
+CHECK right-clicking a backpack item opens the drop menu PASS 手电筒 ×1
+SHOT v19_qa_inventory_menu.png 672424
+RIGHT_CLICK_DROP_ONE {"title":"手电筒 ×1","hidden":true,"counts":{"flashlight":4,"white_eye":3},"drops":[{"id":"drop_2","itemId":"flashlight","count":1,"batterySeconds":20,"x":18,"y":0,"z":-18.55,"removed":false}]}
+CHECK right-click drop menu closes after use PASS 
+CHECK right-click drop-one created a dropped flashlight PASS 
+DRAG_DROP {"before":{"flashlight":4,"white_eye":3},"after":{"flashlight":4},"drops":[{"id":"drop_2","itemId":"flashlight","count":1,"batterySeconds":20,"x":18,"y":0,"z":-18.55,"removed":false},{"id":"drop_3","itemId":"white_eye","count":3,"x":18,"y":0,"z":-18.55,"removed":false}],"zoneClass":"inventory-drop-zone"}
+CHECK dragging the white-eye stack to the drop zone drops it PASS {"flashlight":4}
+CHECK drag-drop keeps the correct stack quantity PASS [{"id":"drop_2","itemId":"flashlight","count":1,"batterySeconds":20,"x":18,"y":0,"z":-18.55,"removed":false},{"id":"drop_3","itemId":"white_eye","count":3,"x":18,"y":0,"z":-18.55,"removed":false}]
+CHECK drop zone highlight clears after drop PASS 
+CLOSE_BACKPACK {"mode":"playing","backpackHidden":true}
+CHECK B closes the backpack and resumes play PASS 
+CORE_COLLECT_FOR_UI {"shardCount":1,"counts":{"flashlight":4,"ember_core_workshop":1},"bagUsed":1,"shard":{"collected":true,"position":{"x":69,"y":0,"z":-63}}}
+CHECK collected core becomes a real bag item when the hotbar is full PASS {"counts":{"flashlight":4,"ember_core_workshop":1},"bagUsed":1}
+CORE_BAG_DRAG_DROP {"counts":{"flashlight":4},"bagUsed":0,"shard":{"collected":false,"position":{"x":18,"y":0,"z":-18.55}}}
+CHECK dragging a core from the bag restores it to the world PASS {"index":0,"cell":[11,10],"name":"匠坊院","collected":false,"position":{"x":18,"y":0,"z":-18.55}}
+NOISE_SUMMARY {"seq":9,"kinds":{"flashlight_toggle":3,"drop":4,"pickup":2},"recent":[{"seq":4,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":23.440700000000202,"paused":false},{"seq":5,"kind":"pickup","x":18,"y":0,"z":-18,"elapsed":23.729600000000215,"paused":false},{"seq":6,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":24.055500000000226,"paused":true},{"seq":7,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":24.055500000000226,"paused":true},{"seq":8,"kind":"pickup","x":18,"y":0,"z":-18,"elapsed":24.281500000000225,"paused":false},{"seq":9,"kind":"drop","x":18,"y":0,"z":-18,"elapsed":24.296200000000226,"paused":true}]}
+CHECK flashlight toggles and drops are recorded as noise PASS {"flashlight_toggle":3,"drop":4,"pickup":2}
+SHOT v19_ui_inventory_after_drops.png 1535144
+ISSUES []
+SMOKE PASS []

@@ -1,0 +1,17 @@
+CREATE blonde 200 {"code":0,"status":"success","data":{"type":"animate_rig","status":"queued","task_id":"d71e9416-911e-4eed-9443-d60c9976ae54"}}
+TASK blonde d71e9416-911e-4eed-9443-d60c9976ae54
+CREATE ram 200 {"code":0,"status":"success","data":{"type":"animate_rig","status":"queued","task_id":"7d328c27-28e3-4b89-844f-3f1a060750dd"}}
+TASK ram 7d328c27-28e3-4b89-844f-3f1a060750dd
+STATUS blonde running 3
+STATUS ram running 3
+STATUS blonde running 52
+STATUS ram running 52
+STATUS blonde running 99
+STATUS ram running 99
+STATUS blonde success 100
+OUTPUT blonde ['model_url', 'rendered_image_url'] credits 25.0
+DOWNLOADED blonde D:\软件工程设计\3D-Game-TermProject\tools\dania-tripo\chibi\blonde\rigged\blonde_rigged_tripo.glb 22755168
+STATUS ram success 100
+OUTPUT ram ['model_url', 'rendered_image_url'] credits 25.0
+DOWNLOADED ram D:\软件工程设计\3D-Game-TermProject\tools\dania-tripo\chibi\ram\rigged\ram_rigged_tripo.glb 22034748
+RIG_DONE ['blonde', 'ram'] pending []

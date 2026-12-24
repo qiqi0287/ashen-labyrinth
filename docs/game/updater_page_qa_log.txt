@@ -1,0 +1,70 @@
+PASS start-menu-update-link-present
+REAL_PAGE {"title":"灰幕回廊 · 增量更新器","factCount":"80","factSize":"187.93 MB","factTime":"2026/12/23 23:33:12 · v1.12.0","factSource":"http://127.0.0.1:8124/","managed":"game、tools、vendor、updater","manifestKind":"success","supportHidden":true,"supportText":"","chooseDisabled":false,"secure":true,"hasPicker":true,"folderReady":true}
+PASS page-title
+PASS real-manifest-file-count expected=80 got=80
+PASS manifest-includes-updater-bundle
+PASS manifest-excludes-itself-and-readme
+PASS real-manifest-excludes-markdown-docs
+PASS real-manifest-safe-delete-scopes
+PASS managed-scope-listed
+PASS manifest-source-is-site-server
+PASS secure-context-and-directory-picker
+PASS folder-picker-enabled
+PASS no-support-warning
+ISSUES_real_page []
+SHOT updater_page_qa_01_real_manifest.png 431228
+PASS qa-browser-module-imported
+PREPARE_RESULT {"metrics":[2,2,1,2],"plan":{"add":2,"update":2,"delete":1,"unchanged":2},"folder":"qa-updater-sync","planHidden":false,"startDisabled":false}
+PASS initial-plan-add-update-delete-unchanged 2,2,1,2
+PASS initial-plan-counts {"add":2,"update":2,"delete":1,"unchanged":2}
+PASS plan-panel-visible
+PASS start-update-enabled
+RESOLVE_ROOT_TEST {"resolved":{"nested":true,"name":"game-root"},"wrongFolderError":"没有在所选文件夹里找到 game/play/play.js。请选择包含 game/、tools/、vendor/ 的完整游戏根目录。"}
+PASS nested-game-root-auto-detected
+PASS wrong-folder-is-rejected-with-guidance
+SHOT updater_page_qa_02_plan.png 173008
+CLEANUP_OPTIONS "清理已废弃文件：只删除 game/、updater/ 中不存在于最新版的旧文件。"
+PASS cleanup-ui-states-safe-scope
+PASS strict-tools-ui-removed
+APPLY_RESULT {"statusKind":"success","statusText":"更新完成：写入 4 个文件（40 B），删除 1 个旧文件。请刷新游戏页面（Ctrl+F5）。","folderStatus":"本地文件已经同步。建议重新扫描一次确认。","state":{"busy":false,"scanned":true,"hasPlan":false},"startDisabled":true,"progressValue":1,"progressMax":1}
+PASS ui-update-complete
+PASS update-controls-after-success
+FILES_AFTER {"README.md":"KEEP README","game/README.md":"KEEP GAME README","game/story.txt":"SAME","game/engine.js":"NEW-ENGINE-V2","game/new-file.js":"BRAND NEW","game/obsolete.js":null,"game/debug.log":"KEEP LOG","tools/tool.bin":"TOOL-V2","tools/extra-source.mjs":"PRESERVE IN SAFE MODE","vendor/lib.js":"VENDOR-V2","vendor/obsolete.css":"REMOVE VENDOR","updater/theme.css":"NEW-THEME","updater/manifest.json":"{}"}
+PASS file-after-update-README-md "KEEP README"
+PASS file-after-update-game-README-md "KEEP GAME README"
+PASS file-after-update-game-story-txt "SAME"
+PASS file-after-update-game-engine-js "NEW-ENGINE-V2"
+PASS file-after-update-game-new-file-js "BRAND NEW"
+PASS file-after-update-game-obsolete-js null
+PASS file-after-update-game-debug-log "KEEP LOG"
+PASS file-after-update-tools-tool-bin "TOOL-V2"
+PASS file-after-update-tools-extra-source-mjs "PRESERVE IN SAFE MODE"
+PASS file-after-update-vendor-lib-js "VENDOR-V2"
+PASS file-after-update-vendor-obsolete-css "REMOVE VENDOR"
+PASS file-after-update-updater-theme-css "NEW-THEME"
+PASS file-after-update-updater-manifest-json "{}"
+FIXTURE_FILE_REQUESTS ["/updater/manifest.json","/game/new-file.js","/updater/theme.css","/game/engine.js","/vendor/lib.js"]
+PASS changed-files-downloaded
+PASS unchanged-files-not-downloaded
+PASS manifest-fetched-from-fixture
+PASS no-invalid-request
+SHOT updater_page_qa_03_after_sync.png 180484
+RESCAN_RESULT {"metrics":[0,0,0,6],"plan":{"add":0,"update":0,"delete":0,"unchanged":6}}
+PASS rescan-shows-clean-safe-state 0,0,0,6
+ISSUES_synthetic_flow []
+PASS qa-opfs-cleanup
+START_MENU_DEFAULT {"items":[{"id":"start-button","label":"开始游戏","href":"","target":"","tag":"BUTTON","top":314.859375,"bottom":374.796875,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"tutorial-button","label":"教程关","href":"http://127.0.0.1:8124/game/tutorial/","target":"","tag":"A","top":374.796875,"bottom":434.734375,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"preview-button","label":"角色预览","href":"","target":"","tag":"BUTTON","top":434.734375,"bottom":494.671875,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"monsters-button","label":"怪物档案","href":"","target":"","tag":"BUTTON","top":494.671875,"bottom":554.609375,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"settings-button","label":"设置","href":"","target":"","tag":"BUTTON","top":554.609375,"bottom":614.546875,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"devnotes-button","label":"开发者说明","href":"","target":"","tag":"BUTTON","top":614.546875,"bottom":674.484375,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},{"id":"update-button","label":"检查更新","href":"http://127.0.0.1:8124/updater/","target":"_blank","tag":"A","top":674.484375,"bottom":734.421875,"left":98.6875,"right":546.6875,"width":448,"height":59.9375}],"count":7,"viewport":{"width":1410,"height":905},"update":{"id":"update-button","label":"检查更新","href":"http://127.0.0.1:8124/updater/","target":"_blank","tag":"A","top":674.484375,"bottom":734.421875,"left":98.6875,"right":546.6875,"width":448,"height":59.9375},"fits":true}
+PASS start-menu-seven-items 7
+PASS start-menu-fits-default-viewport
+PASS start-menu-update-link
+PASS start-menu-update-label
+START_MENU_1366x768 {"items":[{"id":"start-button","label":"开始游戏","href":"","target":"","tag":"BUTTON","top":257.03125,"bottom":313.625,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"tutorial-button","label":"教程关","href":"http://127.0.0.1:8124/game/tutorial/","target":"","tag":"A","top":313.625,"bottom":370.21875,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"preview-button","label":"角色预览","href":"","target":"","tag":"BUTTON","top":370.21875,"bottom":426.8125,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"monsters-button","label":"怪物档案","href":"","target":"","tag":"BUTTON","top":426.8125,"bottom":483.40625,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"settings-button","label":"设置","href":"","target":"","tag":"BUTTON","top":483.40625,"bottom":540,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"devnotes-button","label":"开发者说明","href":"","target":"","tag":"BUTTON","top":540,"bottom":596.59375,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},{"id":"update-button","label":"检查更新","href":"http://127.0.0.1:8124/updater/","target":"_blank","tag":"A","top":596.59375,"bottom":653.1875,"left":95.609375,"right":543.609375,"width":448,"height":56.59375}],"count":7,"viewport":{"width":1366,"height":768},"update":{"id":"update-button","label":"检查更新","href":"http://127.0.0.1:8124/updater/","target":"_blank","tag":"A","top":596.59375,"bottom":653.1875,"left":95.609375,"right":543.609375,"width":448,"height":56.59375},"fits":true}
+PASS start-menu-fits-1366x768
+PASS start-menu-update-link-small
+SHOT updater_page_qa_04_start_menu.png 368620
+DEVNOTES {"hasSection":true,"hasUpdater":true,"title":"开发者说明"}
+PASS devnotes-mentions-updater
+ISSUES_start_menu []
+ISSUES []
+CHECKS {"failed":0}
+UPDATER_PAGE_QA PASS

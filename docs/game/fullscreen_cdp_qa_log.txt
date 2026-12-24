@@ -1,0 +1,5 @@
+BEFORE {"settings":{"defaultView":"third","sensitivity":1,"quality":"auto","windowMode":"fullscreen"},"fullscreen":false,"fullscreenElement":null,"hasFocus":true,"fullscreenEnabled":true,"pointerLocked":false}
+AFTER_CLICK {"settings":{"defaultView":"third","sensitivity":1,"quality":"auto","windowMode":"fullscreen"},"fullscreen":true,"fullscreenElement":"HTML","events":["entered"],"pointerLocked":false,"hasFocus":true,"toast":"鼠标锁定被浏览器拦截，请再次点击画面重试"}
+SHOT fullscreen_qa_01_after_click.png 7338308
+AFTER_EXIT {"settings":{"defaultView":"third","sensitivity":1,"quality":"auto","windowMode":"windowed"},"fullscreen":false,"fullscreenElement":null,"events":["entered","left"]}
+ISSUES []

@@ -1,0 +1,13 @@
+BlenderMCP addon registered
+20:39:55 | INFO: Data are loaded, start creating Blender stuff
+20:39:55 | INFO: Blender create Mesh node tripo_mesh_376dd9d9-f90b-478b-bf6e-9365084ebfc3
+20:39:56 | INFO: glTF import finished in 0.89s
+N 159328 159429 boundsT (-0.5847950577735901, 0.5847950577735901, -0.6587785482406616, 0.6587785482406616, 0.0, 1.7999999523162842) boundsS (-0.3036121129989624, 0.3036120533943176, -0.35456645488739014, 0.3545665144920349, -1.6380454326281324e-07, 0.9800108671188354)
+NN_DIST [0.0006, 0.0197, 0.0493, 0.0926, 0.139, 0.1697, 0.2279, 0.26]
+INDEX_DIST [0.0115, 0.5765, 0.8128, 1.0413, 1.2399, 1.358, 1.5571, 1.8313]
+NEAREST_SAME_INDEX 0.0
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_v2_retarget.blend"
+
+Blender quit

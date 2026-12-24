@@ -1,0 +1,149 @@
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_opt_final.blend"
+Fra:1 Mem:331.57M (Peak 397.40M) | Time:00:01.46 | Rendering 1 / 64 samples
+Fra:1 Mem:331.57M (Peak 397.40M) | Time:00:01.50 | Rendering 25 / 64 samples
+Fra:1 Mem:331.57M (Peak 397.40M) | Time:00:01.54 | Rendering 50 / 64 samples
+Fra:1 Mem:331.57M (Peak 397.40M) | Time:00:01.56 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_idle.png'
+Time: 00:01.62 (Saving: 00:00.02)
+
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.27 | Rendering 1 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.33 | Rendering 25 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.39 | Rendering 50 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.43 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_01.png'
+Time: 00:00.48 (Saving: 00:00.02)
+
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.30 | Rendering 1 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.36 | Rendering 25 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.42 | Rendering 50 / 64 samples
+Fra:1 Mem:330.66M (Peak 357.99M) | Time:00:00.46 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_01.png'
+Time: 00:00.50 (Saving: 00:00.02)
+
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.25 | Rendering 1 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.31 | Rendering 25 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.37 | Rendering 50 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.41 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_04.png'
+Time: 00:00.46 (Saving: 00:00.02)
+
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.24 | Rendering 1 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.30 | Rendering 25 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.36 | Rendering 50 / 64 samples
+Fra:4 Mem:330.66M (Peak 357.99M) | Time:00:00.39 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_04.png'
+Time: 00:00.43 (Saving: 00:00.02)
+
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.19 | Rendering 1 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.25 | Rendering 25 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.31 | Rendering 50 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.34 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_06.png'
+Time: 00:00.38 (Saving: 00:00.02)
+
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.21 | Rendering 1 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:6 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_06.png'
+Time: 00:00.39 (Saving: 00:00.02)
+
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.22 | Rendering 1 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.27 | Rendering 25 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.33 | Rendering 50 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.36 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_09.png'
+Time: 00:00.40 (Saving: 00:00.02)
+
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.20 | Rendering 1 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:9 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_09.png'
+Time: 00:00.40 (Saving: 00:00.02)
+
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.22 | Rendering 1 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.28 | Rendering 25 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.34 | Rendering 50 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.37 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_11.png'
+Time: 00:00.41 (Saving: 00:00.02)
+
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.22 | Rendering 1 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.27 | Rendering 25 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.33 | Rendering 50 / 64 samples
+Fra:11 Mem:330.66M (Peak 357.99M) | Time:00:00.36 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_11.png'
+Time: 00:00.41 (Saving: 00:00.02)
+
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.22 | Rendering 1 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.28 | Rendering 25 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.34 | Rendering 50 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.38 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_14.png'
+Time: 00:00.41 (Saving: 00:00.02)
+
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.21 | Rendering 1 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:14 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_14.png'
+Time: 00:00.40 (Saving: 00:00.02)
+
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.21 | Rendering 1 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_16.png'
+Time: 00:00.40 (Saving: 00:00.02)
+
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.21 | Rendering 1 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.33 | Rendering 50 / 64 samples
+Fra:16 Mem:330.66M (Peak 357.99M) | Time:00:00.36 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_16.png'
+Time: 00:00.40 (Saving: 00:00.02)
+
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.22 | Rendering 1 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.27 | Rendering 25 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.34 | Rendering 50 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.37 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_19.png'
+Time: 00:00.41 (Saving: 00:00.02)
+
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.20 | Rendering 1 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:19 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_19.png'
+Time: 00:00.39 (Saving: 00:00.02)
+
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.20 | Rendering 1 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.26 | Rendering 25 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.32 | Rendering 50 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.35 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_34_21.png'
+Time: 00:00.39 (Saving: 00:00.02)
+
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.20 | Rendering 1 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.25 | Rendering 25 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.31 | Rendering 50 / 64 samples
+Fra:21 Mem:330.66M (Peak 357.99M) | Time:00:00.34 | Rendering 64 / 64 samples
+Saved: 'D:\软件工程设计\3D-Game-TermProject\tools\character-base\renders\character_opt\blondeopt_new_run_side_21.png'
+Time: 00:00.38 (Saving: 00:00.02)
+
+BlenderMCP addon registered
+MESHES ['SM_ChibiCharacter']
+INFO Draco mesh compression is available, use library at C:\Users\qiqi\AppData\Local\Temp\blender\portable\blender-4.5.9-windows-x64\4.5\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+23:27:10 | INFO: Starting glTF 2.0 export
+23:27:10 | INFO: Extracting primitive: tripo_mesh_3eeb875a-e458-433b-be72-ba24b42681b0
+23:27:11 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+23:27:12 | INFO: Primitives created: 1
+23:27:12 | INFO: Finished glTF 2.0 export in 2.1220645904541016 s
+
+EXPORTED D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_blonde_opt_final.glb 26269580
+CHAR_READY
+BlenderMCP addon unregistered
+
+Blender quit

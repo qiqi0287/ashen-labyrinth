@@ -1,0 +1,225 @@
+{
+  "ximang": {
+    "file": "D:\\\u8f6f\u4ef6\u5de5\u7a0b\u8bbe\u8ba1\\3D-Game-TermProject\\game\\assets\\models\\monsters\\ximang.glb",
+    "bytes": 3268260,
+    "animations": {
+      "Attack": {
+        "duration_s": 1.600000023841858,
+        "channels": 78,
+        "loop": false,
+        "one_shot": true,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.97556,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.1056,
+          "vert_range_m": 0.0877,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "returns_to_start_pose": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Idle": {
+        "duration_s": 3.0,
+        "channels": 78,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.99997,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0086,
+          "vert_range_m": 0.014,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Run": {
+        "duration_s": 0.6666666865348816,
+        "channels": 78,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.98605,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0143,
+          "vert_range_m": 0.0584,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Walk": {
+        "duration_s": 1.0666667222976685,
+        "channels": 78,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.99807,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0749,
+          "vert_range_m": 0.0289,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      }
+    },
+    "all_ok": true
+  },
+  "xiyi": {
+    "file": "D:\\\u8f6f\u4ef6\u5de5\u7a0b\u8bbe\u8ba1\\3D-Game-TermProject\\game\\assets\\models\\monsters\\xiyi.glb",
+    "bytes": 2571160,
+    "animations": {
+      "Dispel": {
+        "duration_s": 2.0,
+        "channels": 51,
+        "loop": false,
+        "one_shot": true,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.97543,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0419,
+          "vert_range_m": 0.3695,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "returns_to_start_pose": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Drift": {
+        "duration_s": 2.6666667461395264,
+        "channels": 51,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.99983,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0347,
+          "vert_range_m": 0.052,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Float": {
+        "duration_s": 3.200000047683716,
+        "channels": 51,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.99997,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0094,
+          "vert_range_m": 0.0656,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      },
+      "Loom": {
+        "duration_s": 1.600000023841858,
+        "channels": 51,
+        "loop": true,
+        "one_shot": false,
+        "first_last_pose_diff": {
+          "rot_deg": 0.0,
+          "pos_or_scale": 0.0,
+          "node": null
+        },
+        "quat_min_consecutive_dot": 0.99786,
+        "quat_max_norm_error": 0.0,
+        "root": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.0
+        },
+        "pelvis": {
+          "horiz_range_m": 0.0,
+          "vert_range_m": 0.044,
+          "end_to_start_m": 0.0,
+          "horiz_end_to_start_m": 0.0
+        },
+        "loop_seam_ok": true,
+        "quat_continuity_ok": true,
+        "in_place_ok": true
+      }
+    },
+    "all_ok": true
+  },
+  "all_ok": true
+}

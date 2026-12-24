@@ -1,0 +1,493 @@
+{
+  "file": "D:\\软件工程设计\\3D-Game-TermProject\\game\\assets\\models\\monsters\\xiyi.glb",
+  "bytes": 2571160,
+  "generator": "Khronos glTF Blender I/O v4.5.51",
+  "extensionsUsed": [],
+  "animations": [
+    {
+      "name": "Dispel",
+      "duration_s": 2,
+      "channels": 51
+    },
+    {
+      "name": "Drift",
+      "duration_s": 2.6667,
+      "channels": 51
+    },
+    {
+      "name": "Float",
+      "duration_s": 3.2,
+      "channels": 51
+    },
+    {
+      "name": "Loom",
+      "duration_s": 1.6,
+      "channels": 51
+    }
+  ],
+  "mesh_primitives": [
+    {
+      "material": "MAT_xiyi_robe",
+      "tris": 4424,
+      "verts": 3758,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_xiyi_spirit",
+      "tris": 1948,
+      "verts": 1626,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_xiyi_mask",
+      "tris": 1140,
+      "verts": 844,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_xiyi_mist",
+      "tris": 1632,
+      "verts": 1488,
+      "skinned": true,
+      "has_uv": true
+    },
+    {
+      "material": "MAT_xiyi_void",
+      "tris": 456,
+      "verts": 319,
+      "skinned": true,
+      "has_uv": true
+    }
+  ],
+  "tris": 9600,
+  "vertex_records": 8035,
+  "position_bounds_min": [
+    -0.5267,
+    -0.0,
+    -0.2467
+  ],
+  "position_bounds_max": [
+    0.5197,
+    1.85,
+    0.3464
+  ],
+  "height": 1.85,
+  "materials": [
+    {
+      "name": "MAT_xiyi_robe",
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "baseColorTexture": 1,
+      "baseColorFactor": null,
+      "roughness": 0.8199999928474426,
+      "metallic": 0,
+      "emissiveFactor": [
+        0.30000001192092896,
+        0.30000001192092896,
+        0.30000001192092896
+      ],
+      "extensions": []
+    },
+    {
+      "name": "MAT_xiyi_spirit",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": null,
+      "baseColorFactor": [
+        0.012286487966775894,
+        0.11697066575288773,
+        0.18782077729701996,
+        1
+      ],
+      "roughness": 0.3799999952316284,
+      "metallic": 0,
+      "emissiveFactor": [
+        0.06645930968373825,
+        0.6083394698069924,
+        0.7761338600659045
+      ],
+      "extensions": []
+    },
+    {
+      "name": "MAT_xiyi_mask",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": 2,
+      "baseColorFactor": null,
+      "roughness": 0.41999998688697815,
+      "metallic": 0,
+      "emissiveFactor": [
+        0.050904419939172385,
+        0.092088844378587,
+        0.10490378710292703
+      ],
+      "extensions": []
+    },
+    {
+      "name": "MAT_xiyi_mist",
+      "alphaMode": "BLEND",
+      "doubleSided": false,
+      "baseColorTexture": 4,
+      "baseColorFactor": null,
+      "roughness": 0.550000011920929,
+      "metallic": 0,
+      "emissiveFactor": [
+        0.8500000238418579,
+        0.8500000238418579,
+        0.8500000238418579
+      ],
+      "extensions": []
+    },
+    {
+      "name": "MAT_xiyi_void",
+      "alphaMode": "OPAQUE",
+      "doubleSided": false,
+      "baseColorTexture": null,
+      "baseColorFactor": [
+        0.002124688820913434,
+        0.006512090563774109,
+        0.010960093699395657,
+        1
+      ],
+      "roughness": 0.9200000166893005,
+      "metallic": 0,
+      "emissiveFactor": null,
+      "extensions": []
+    }
+  ],
+  "images": [
+    {
+      "name": "xiyi_robe",
+      "mimeType": "image/png",
+      "bytes": 1058080
+    },
+    {
+      "name": "xiyi_mask",
+      "mimeType": "image/png",
+      "bytes": 174886
+    },
+    {
+      "name": "xiyi_mist",
+      "mimeType": "image/png",
+      "bytes": 607704
+    }
+  ],
+  "texture_count": 5,
+  "skins": [
+    {
+      "name": "ARM_Xiyi",
+      "joints": 17
+    }
+  ],
+  "key_nodes": [
+    {
+      "name": "neck",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        0
+      ],
+      "translation": [
+        0,
+        0.16022560000419617,
+        5.587935447692871e-09
+      ],
+      "rotation": [
+        0.023119254037737846,
+        0,
+        0,
+        0.9997326731681824
+      ]
+    },
+    {
+      "name": "L_forearm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        3
+      ],
+      "translation": [
+        7.82310962677002e-08,
+        0.29871150851249695,
+        2.60770320892334e-08
+      ],
+      "rotation": [
+        -0.2818741500377655,
+        -0.2784297466278076,
+        0.11348077654838562,
+        0.9111234545707703
+      ]
+    },
+    {
+      "name": "L_upperarm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        4
+      ],
+      "translation": [
+        0.18490006029605865,
+        0.12044962495565414,
+        0.0044888220727443695
+      ],
+      "rotation": [
+        0.9152492880821228,
+        0.2936222553253174,
+        0.2758438289165497,
+        0.0038616671226918697
+      ]
+    },
+    {
+      "name": "R_forearm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        6
+      ],
+      "translation": [
+        -7.82310962677002e-08,
+        0.29871150851249695,
+        2.60770320892334e-08
+      ],
+      "rotation": [
+        -0.2818741500377655,
+        0.2784297466278076,
+        -0.11348077654838562,
+        0.9111234545707703
+      ]
+    },
+    {
+      "name": "R_upperarm",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        7
+      ],
+      "translation": [
+        -0.18490006029605865,
+        0.12044962495565414,
+        0.0044888220727443695
+      ],
+      "rotation": [
+        0.9152492880821228,
+        -0.2936222553253174,
+        -0.2758438289165497,
+        0.0038616671226918697
+      ]
+    },
+    {
+      "name": "chest",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        1,
+        2,
+        5,
+        8
+      ],
+      "translation": [
+        0,
+        0.16011327505111694,
+        -9.313225746154785e-10
+      ],
+      "rotation": [
+        0.00623014010488987,
+        0,
+        0,
+        0.999980628490448
+      ]
+    },
+    {
+      "name": "spine_01",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        9
+      ],
+      "translation": [
+        0,
+        0.16990810632705688,
+        0
+      ],
+      "rotation": [
+        0.02497660554945469,
+        0,
+        0,
+        0.9996880292892456
+      ]
+    },
+    {
+      "name": "tail_03",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        11
+      ],
+      "translation": [
+        6.28642737865448e-09,
+        0.21989259123802185,
+        -6.984919309616089e-09
+      ],
+      "rotation": [
+        0.0164007768034935,
+        -0.11192035675048828,
+        0.13466908037662506,
+        0.9844130873680115
+      ]
+    },
+    {
+      "name": "tail_02",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        12
+      ],
+      "translation": [
+        0,
+        0.20628854632377625,
+        5.587935447692871e-09
+      ],
+      "rotation": [
+        0.14014296233654022,
+        0.07150837779045105,
+        -0.06362505257129669,
+        0.9854939579963684
+      ]
+    },
+    {
+      "name": "tail_01",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        13
+      ],
+      "translation": [
+        0,
+        0,
+        -0.01199351716786623
+      ],
+      "rotation": [
+        0.998302698135376,
+        0,
+        0,
+        0.05823846906423569
+      ]
+    },
+    {
+      "name": "pelvis",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        10,
+        14
+      ],
+      "translation": [
+        0,
+        0.9549837708473206,
+        0
+      ],
+      "rotation": null
+    },
+    {
+      "name": "root",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        15
+      ],
+      "translation": null,
+      "rotation": null
+    },
+    {
+      "name": "SM_Xiyi",
+      "mesh": 0,
+      "skin": 0,
+      "children": null,
+      "translation": null,
+      "rotation": null
+    },
+    {
+      "name": "ARM_Xiyi",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        17,
+        16
+      ],
+      "translation": null,
+      "rotation": null
+    }
+  ],
+  "has_skins": true,
+  "blend_scene": {
+    "mesh": {
+      "verts": 5073,
+      "tris": 9600,
+      "bbox_min": [
+        -0.5267,
+        -0.3464,
+        -0.0
+      ],
+      "bbox_max": [
+        0.5197,
+        0.2467,
+        1.85
+      ],
+      "height": 1.85,
+      "bones": 17
+    },
+    "materials": {
+      "robe": {
+        "name": "MAT_xiyi_robe",
+        "blend_method": "BLEND",
+        "texture": "xiyi_robe.png"
+      },
+      "spirit": {
+        "name": "MAT_xiyi_spirit",
+        "blend_method": "HASHED",
+        "texture": null
+      },
+      "mask": {
+        "name": "MAT_xiyi_mask",
+        "blend_method": "HASHED",
+        "texture": "xiyi_mask.png"
+      },
+      "mist": {
+        "name": "MAT_xiyi_mist",
+        "blend_method": "BLEND",
+        "texture": "xiyi_mist.png"
+      },
+      "void": {
+        "name": "MAT_xiyi_void",
+        "blend_method": "HASHED",
+        "texture": null
+      }
+    },
+    "actions": {
+      "Float": {
+        "frames": 97,
+        "duration_s": 3.2,
+        "loop": true
+      },
+      "Drift": {
+        "frames": 81,
+        "duration_s": 2.6667,
+        "loop": true
+      },
+      "Loom": {
+        "frames": 49,
+        "duration_s": 1.6,
+        "loop": true
+      },
+      "Dispel": {
+        "frames": 61,
+        "duration_s": 2.0,
+        "loop": false
+      }
+    },
+    "design": "Xiyi - ancient hovering soul: broken glowing halo, deep hood with cracked pale mask and cyan eye slits, semi-transparent rune-patterned ghost robe with a faint cyan inner glow, spectral hands, lower body dissolving into alpha-blended mist ribbons."
+  }
+}

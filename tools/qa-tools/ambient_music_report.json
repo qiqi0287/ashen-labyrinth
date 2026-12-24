@@ -1,0 +1,66 @@
+{
+  "title": "Grey Veil - Ember Nocturne",
+  "description": "Original global ambient loop: D minor / Bbmaj7 / Gm7 / A(add4) over a D pedal, slow 3/4 glass music-box motif, low drone, air and convolution hall.",
+  "file": "game/assets/audio/ambient_grey_veil.wav",
+  "bytes": 7680044,
+  "sha256": "449c563a161e3bc887b5f78781af4510638fe2335d3ae76798fb1ed33b01814b",
+  "durationSeconds": 60.0,
+  "sampleRate": 32000,
+  "channels": 2,
+  "sampleWidthBytes": 2,
+  "loop": true,
+  "bpm": 60,
+  "timeSignature": "3/4",
+  "sections": [
+    {
+      "start": 0,
+      "end": 15,
+      "pad": "Dm(add9) over D pedal"
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "pad": "Bbmaj7/D"
+    },
+    {
+      "start": 30,
+      "end": 45,
+      "pad": "Gm7/D"
+    },
+    {
+      "start": 45,
+      "end": 60,
+      "pad": "Asus4/D -> Dm"
+    }
+  ],
+  "melodyNotes": 52,
+  "layersRms": {
+    "pad": 0.105,
+    "drone": 0.075,
+    "musicBox": 0.04,
+    "toll": 0.02,
+    "wind": 0.024,
+    "swell": 0.013,
+    "hall": 0.033
+  },
+  "layerPeaks": {
+    "pad": 0.44770635927617286,
+    "drone": 0.23291733911844292,
+    "musicBox": 0.21072999227153402,
+    "toll": 0.16074799162087597,
+    "wind": 0.16038431670353745,
+    "swell": 0.22511486892538274,
+    "hall": 0.1743983105968015
+  },
+  "peakBeforeNormalize": 0.7480810560270543,
+  "rmsBeforeNormalize": 0.1460646814897677,
+  "peak": 0.7480810560270543,
+  "rms": 0.1460646814897677,
+  "seamMaxStep": 0.02014522568010517,
+  "seamVsMedianStep": 2.52597038891793,
+  "generator": "tools/qa-tools/generate_ambient_music.py",
+  "originalWork": true,
+  "thirdPartyAudio": false,
+  "styleReference": "Douyin / Qishui dark suspense and twisted-waltz tracks checked 2026-12-23 (no audio used)",
+  "generatedAt": "2026-12-23"
+}

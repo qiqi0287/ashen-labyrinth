@@ -1,0 +1,107 @@
+upload blonde_front.png 200 0 
+upload blonde_left.png 200 0 
+upload blonde_back.png 200 0 
+CREATE blonde 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"ea762151-e4be-40bc-af27-dffd72c2d13a"}}
+TASK blonde ea762151-e4be-40bc-af27-dffd72c2d13a
+upload mint_front.png 200 0 
+upload mint_left.png 200 0 
+upload mint_back.png 200 0 
+CREATE mint 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"376dd9d9-f90b-478b-bf6e-9365084ebfc3"}}
+TASK mint 376dd9d9-f90b-478b-bf6e-9365084ebfc3
+upload ram_front.png 200 0 
+upload ram_left.png 200 0 
+upload ram_back.png 200 0 
+CREATE ram 200 {"code":0,"status":"success","data":{"type":"multiview_to_model","status":"queued","task_id":"5b23431d-32ab-4711-bffa-7a75a8836616"}}
+TASK ram 5b23431d-32ab-4711-bffa-7a75a8836616
+STATUS blonde running 3
+STATUS mint running 2
+STATUS ram queued 0
+STATUS blonde running 6
+STATUS mint running 5
+STATUS ram running 5
+STATUS blonde running 9
+STATUS mint running 8
+STATUS ram running 8
+STATUS blonde running 12
+STATUS mint running 11
+STATUS ram running 11
+STATUS blonde running 15
+STATUS mint running 13
+STATUS ram running 15
+STATUS blonde running 17
+STATUS mint running 16
+STATUS ram running 18
+STATUS blonde running 20
+STATUS mint running 19
+STATUS ram running 22
+STATUS blonde running 24
+STATUS mint running 22
+STATUS ram running 26
+STATUS blonde running 26
+STATUS mint running 24
+STATUS ram running 29
+STATUS blonde running 29
+STATUS mint running 27
+STATUS ram running 32
+STATUS blonde running 32
+STATUS mint running 30
+STATUS ram running 36
+STATUS blonde running 35
+STATUS mint running 32
+STATUS ram running 40
+STATUS blonde running 38
+STATUS mint running 36
+STATUS ram running 43
+STATUS blonde running 41
+STATUS mint running 38
+STATUS ram running 47
+STATUS blonde running 44
+STATUS mint running 41
+STATUS ram running 50
+STATUS blonde running 47
+STATUS mint running 44
+STATUS ram running 53
+STATUS blonde running 49
+STATUS mint running 46
+STATUS ram running 57
+STATUS blonde running 52
+STATUS mint running 49
+STATUS ram running 61
+STATUS blonde running 55
+STATUS mint running 52
+STATUS ram running 64
+STATUS blonde running 58
+STATUS mint running 55
+STATUS ram running 68
+STATUS blonde running 61
+STATUS mint running 57
+STATUS ram running 71
+STATUS blonde running 64
+STATUS mint running 60
+STATUS ram running 74
+STATUS blonde running 67
+STATUS mint running 63
+STATUS ram running 78
+STATUS blonde running 70
+STATUS mint running 66
+STATUS ram running 82
+STATUS blonde running 73
+STATUS mint running 68
+STATUS ram running 85
+STATUS blonde running 76
+STATUS mint success 100
+OUTPUT mint ['model_url', 'rendered_image_url'] credits 60.0
+DOWNLOADED mint 21062444
+STATUS ram success 100
+OUTPUT ram ['model_url', 'rendered_image_url'] credits 60.0
+DOWNLOADED ram 19548376
+STATUS blonde running 85
+STATUS blonde running 88
+STATUS blonde running 91
+STATUS blonde running 93
+STATUS blonde running 96
+STATUS blonde running 99
+STATUS blonde success 100
+OUTPUT blonde ['model_url', 'rendered_image_url'] credits 60.0
+DOWNLOADED blonde 20197804
+DONE {'mint': 21062444, 'ram': 19548376, 'blonde': 20197804} remaining []

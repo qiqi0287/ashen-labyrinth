@@ -1,0 +1,16 @@
+BlenderMCP addon registered
+23:26:26 | INFO: Data are loaded, start creating Blender stuff
+23:26:26 | INFO: Blender create Mesh node tripo_mesh_376dd9d9-f90b-478b-bf6e-9365084ebfc3
+23:26:27 | INFO: glTF import finished in 0.99s
+SOURCE_MESHES [('Icosphere', 42), ('SRC_TripoRiggedMesh', 159429)] USE SRC_TripoRiggedMesh EXACT_COUNT False
+VCOUNT 156072 SOURCE_VCOUNT 159429 TARGET_H 1.8 SOURCE_H 0.98 ALIGN_NEAREST_FORCED
+TRANSFER_MODE nearest
+WEIGHTS_DONE zero 0 max_influences 4
+GROUP_WEIGHT_TOTALS {'head': 71653.4, 'R_upperarm': 14824.8, 'chest': 9612.6, 'spine_02': 9444.9, 'L_upperarm': 9240.2, 'R_clavicle': 6288.5, 'hips': 6088.0, 'R_lowerarm': 4668.1, 'L_lowerarm': 4446.2, 'L_thigh': 4143.7, 'spine_01': 4028.5, 'R_thigh': 3848.9, 'L_clavicle': 2734.4, 'R_hand': 1255.2, 'L_hand': 1203.6, 'L_foot': 930.1, 'R_foot': 900.9, 'neck': 356.6, 'L_shin': 197.4, 'R_shin': 195.2, 'R_toe': 10.9}
+Info: Saved as "chibi_mint_opt_weights.blend"
+WEIGHT_TRANSFER_SAVED D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_opt_weights.blend
+BlenderMCP addon unregistered
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "D:\软件工程设计\3D-Game-TermProject\tools\character-base\chibi_mint_opt_retarget.blend"
+
+Blender quit
